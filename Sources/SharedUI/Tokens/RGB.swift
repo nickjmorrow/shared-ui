@@ -1,0 +1,28 @@
+import SwiftUI
+
+/// A color as a 24-bit sRGB value. Palettes are written in these so tests can check contrast; views never build one.
+public struct RGB: Sendable, Hashable, CustomStringConvertible {
+    public let hex: UInt32
+
+    public init(_ hex: UInt32) { self.hex = hex & 0xFFFFFF }
+
+    public var red: Double { Double((hex >> 16) & 0xFF) / 255 }
+    public var green: Double { Double((hex >> 8) & 0xFF) / 255 }
+    public var blue: Double { Double(hex & 0xFF) / 255 }
+
+    public var description: String { "#" + String(format: "%06x", hex) }
+
+    /// WCAG 2 relative luminance, 0 (black) to 1 (white).
+    public var luminance: Double {
+        func linear(_ c: Double) -> Double { c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
+        return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+    }
+
+    /// WCAG 2 contrast ratio between two colors, 1 to 21. Order does not matter.
+    public func contrast(with other: RGB) -> Double {
+        let (a, b) = (luminance, other.luminance)
+        return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+    }
+
+    var color: Color { Color(.sRGB, red: red, green: green, blue: blue, opacity: 1) }
+}

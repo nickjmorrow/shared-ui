@@ -1,0 +1,5 @@
+.build/
+.swiftpm/
+*.noindex/
+DerivedData/
+.DS_Store

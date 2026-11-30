@@ -1,0 +1,61 @@
+import SwiftUI
+
+/// A color role resolved against the current theme and appearance. Use it anywhere SwiftUI takes a style:
+/// `.foregroundStyle(ThemeColor.dim)`, `.background(ThemeColor.card, in: shape)`, `.fill(ThemeColor.accent)`.
+/// Where SwiftUI wants a view (`listRowBackground`), use `ThemeColor.card.view`.
+public struct ThemeColor: ShapeStyle, Sendable, Hashable {
+    public let role: ColorRole
+
+    public init(_ role: ColorRole) { self.role = role }
+
+    public func resolve(in environment: EnvironmentValues) -> Color {
+        environment.sharedTheme.swatch(for: environment.colorScheme)[role].color
+    }
+
+    /// The color as a view filling its space, for APIs that take a view.
+    public var view: some View { Rectangle().fill(self) }
+
+    public static let background = ThemeColor(.background)
+    public static let bar = ThemeColor(.bar)
+    public static let card = ThemeColor(.card)
+    public static let field = ThemeColor(.field)
+    public static let raised = ThemeColor(.raised)
+    public static let line = ThemeColor(.line)
+    public static let text = ThemeColor(.text)
+    public static let dim = ThemeColor(.dim)
+    public static let faint = ThemeColor(.faint)
+    public static let accent = ThemeColor(.accent)
+    public static let accentBright = ThemeColor(.accentBright)
+    public static let onAccent = ThemeColor(.onAccent)
+    public static let done = ThemeColor(.done)
+    public static let danger = ThemeColor(.danger)
+    public static let info = ThemeColor(.info)
+    public static let record = ThemeColor(.record)
+}
+
+private struct ThemeRoot: ViewModifier {
+    let theme: SharedTheme
+    func body(content: Content) -> some View {
+        // The environment is set last (outermost) so the tint and the ground above resolve against this theme.
+        content
+            .tint(ThemeColor.accent)                // buttons and links take the tint; a root foregroundStyle would flatten them
+            .background(ThemeColor.background, ignoresSafeAreaEdges: .all)
+            .preferredColorScheme(theme.isDarkOnly ? .dark : nil)
+            .environment(\.sharedTheme, theme)
+    }
+}
+
+public extension View {
+    /// The app's root look: sets the theme for everything below, the accent tint, the screen ground,
+    /// and dark mode for a dark-only theme. Call it once, on the window's root view (and on each sheet's root on macOS).
+    func sharedTheme(_ theme: SharedTheme) -> some View { modifier(ThemeRoot(theme: theme)) }
+
+    /// For a `List` or `Form`: the theme's screen ground instead of the system gray. Rows still need
+    /// `.listRowBackground(ThemeColor.card.view)`.
+    func listSurface() -> some View {
+        scrollContentBackground(.hidden).background(ThemeColor.background, ignoresSafeAreaEdges: .all)
+    }
+
+    /// For a scrolling screen that is not a `List`: the theme's screen ground behind it.
+    func screenSurface() -> some View { background(ThemeColor.background, ignoresSafeAreaEdges: .all) }
+}
