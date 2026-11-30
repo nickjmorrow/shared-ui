@@ -1,0 +1,46 @@
+import Foundation
+import SharedUI
+import SwiftUI
+import Testing
+
+struct LayoutTests {
+    @Test func nestedRadiusIsConcentric() {
+        #expect(Radius.nested(in: 20, padding: 8) == 12)
+        #expect(Radius.nested(in: Radius.card, padding: Space.l) == 0)
+    }
+
+    @Test func spacingScaleIncreases() {
+        let scale = [Space.xxs, Space.xs, Space.s, Space.m, Space.l, Space.xl, Space.xxl]
+        #expect(scale == scale.sorted())
+        #expect(Set(scale).count == scale.count)
+    }
+
+    @Test func minimumTargetIsApples() { #expect(Target.minimum == 44) }
+}
+
+struct MotionTests {
+    @Test func reduceMotionSwapsToTheFade() {
+        #expect(Motion.resolved(Motion.settle, reduceMotion: true) == Motion.reduced)
+        #expect(Motion.resolved(Motion.settle, reduceMotion: false) == Motion.settle)
+    }
+
+    @Test func pressScaleStaysSubtle() { #expect((0.95...0.98).contains(Motion.pressScale)) }
+}
+
+struct TextRoleTests {
+    @Test func everyRoleIsADynamicTypeStyle() {
+        // Each role maps to a text style (so it scales), and roles don't silently share a style and weight.
+        let pairs = TextRole.allCases.map { "\($0.style)-\($0.weight)" }
+        #expect(Set(pairs).count >= TextRole.allCases.count - 1)    // figure and body share a style; digits differ
+    }
+
+    @Test func labelIsSmall() { #expect(TextRole.label.style == .caption2) }
+}
+
+struct ChipTests {
+    @Test func tonesMapToRoles() {
+        #expect(Chip.Tone.neutral.role == .dim)
+        #expect(Chip.Tone.accent.role == .accent)
+        #expect(Set(Chip.Tone.allCases.map(\.role)).count == Chip.Tone.allCases.count)
+    }
+}
