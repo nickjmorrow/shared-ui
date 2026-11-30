@@ -1,0 +1,36 @@
+#!/bin/sh
+# Everything a change must pass before it's done: formatting, lint, the consumer lint rules, tests, and an iOS build.
+# Usage: scripts/check          (about a minute once built)
+#        scripts/check --fast   (format, lint and the consumer lint rules only)
+set -e
+cd "$(dirname "$0")/.."
+
+step() { printf '\n==> %s\n' "$1"; }
+
+step "Format (SwiftFormat; run 'swiftformat .' to fix)"
+swiftformat --lint .
+
+step "Lint (SwiftLint)"
+swiftlint lint --quiet --strict
+
+step "Consumer lint rules flag every marked line in lint/fixtures and nothing else"
+cd lint/fixtures
+expected=$(grep -c '// expect$' Violations.swift)
+found=$(swiftlint lint --no-cache --quiet --config ../consumer.swiftlint.yml Violations.swift 2>/dev/null | grep -c 'shared_ui_' || true)
+clean=$(swiftlint lint --no-cache --quiet --config ../consumer.swiftlint.yml Clean.swift 2>/dev/null | grep -c 'shared_ui_' || true)
+cd ../..
+if [ "$found" -ne "$expected" ] || [ "$clean" -ne 0 ]; then
+    printf 'Consumer rules: flagged %s of %s marked lines in Violations.swift and %s in Clean.swift (want %s and 0).\n' "$found" "$expected" "$clean" "$expected"
+    exit 1
+fi
+echo "Flagged $found of $expected; Clean.swift is clean."
+
+[ "$1" = "--fast" ] && { printf '\nFormat and lint passed.\n'; exit 0; }
+
+step "Tests (macOS)"
+swift test --quiet
+
+step "Build for the iOS simulator"
+xcodebuild -scheme SharedUI -destination 'generic/platform=iOS Simulator' -derivedDataPath .build/ios.noindex -quiet build
+
+printf '\nAll checks passed.\n'

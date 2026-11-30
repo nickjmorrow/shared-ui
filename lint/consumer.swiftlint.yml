@@ -1,0 +1,23 @@
+# SwiftLint rules for app code that uses SharedUI. They catch the three ways a screen drifts off the theme:
+# a color written as a value, a font with a fixed size, and a corner radius written as a number.
+#
+# Adopt them in an app's .swiftlint.yml by copying `custom_rules` below. While an app moves over one screen at a time,
+# add `included: <regex of migrated files>` to each rule so older screens don't fail the check (see Forge's trial).
+# scripts/check in shared-ui proves these rules against lint/fixtures.
+custom_rules:
+  shared_ui_color_literal:
+    name: "Color literal"
+    regex: '\b(Color|UIColor|NSColor)\s*\(\s*(red:|hex|white:|light:|rgb|srgbRed:|\.sRGB|\.displayP3)|#colorLiteral|\.init\(hex'
+    message: "Use a ThemeColor role (ThemeColor.text, .dim, .accent…); add new colors to SharedUI's Themes.swift."
+    match_kinds: [identifier, typeidentifier, argument, keyword, objectliteral]
+    severity: error
+  shared_ui_fixed_font_size:
+    name: "Fixed font size"
+    regex: '(\.system|Font\.system)\(\s*size:|\.custom\([^)]*size:\s*[0-9.]+\s*\)|systemFont\(ofSize:'
+    message: "Use .textRole(…) (or a Font.TextStyle); a fixed size ignores Dynamic Type. Custom fonts need relativeTo:."
+    severity: error
+  shared_ui_literal_radius:
+    name: "Literal corner radius"
+    regex: 'cornerRadius:\s*[0-9]'
+    message: "Use a Radius token (Radius.card, .control, .small, .sheet) or Radius.nested(in:padding:)."
+    severity: error
