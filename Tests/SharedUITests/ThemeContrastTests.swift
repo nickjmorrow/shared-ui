@@ -43,10 +43,13 @@ struct ThemeContrastTests {
     }
 
     @Test func surfacesGetLighterInDarkMode() {
+        // The screen ground and the bars may go either way (Ledger's sidebar sits darker than its content);
+        // both sit below cards, and cards < fields < raised < lines.
         for theme in SharedTheme.all {
             let d = theme.dark
-            let order = [d.background, d.bar, d.card, d.field, d.raised, d.line].map(\.luminance)
-            #expect(order == order.sorted(), "\(theme.name): surfaces should go background < bar < card < field < raised < line")
+            let order = [d.card, d.field, d.raised, d.line].map(\.luminance)
+            #expect(order == order.sorted(), "\(theme.name): surfaces should go card < field < raised < line")
+            #expect(max(d.background.luminance, d.bar.luminance) < d.card.luminance, "\(theme.name): background and bar sit below card")
         }
     }
 

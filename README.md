@@ -8,7 +8,7 @@ It is written for coding agents as much as people: [AGENTS.md](AGENTS.md) is the
 
 | | |
 | --- | --- |
-| `SharedTheme` | An app's look: `dark` and optional `light` `Swatch`es, a title design and a figure design. Themes: `.midnightSun` (light and dark), `.forge`, `.coinbox`. All color values live in `Sources/SharedUI/Tokens/Themes.swift`. |
+| `SharedTheme` | An app's look: `dark` and optional `light` `Swatch`es, a title design and a figure design. Themes: `.midnightSun` (light and dark), `.forge`, `.coinbox`, `.ledger`. All color values live in `Sources/SharedUI/Tokens/Themes.swift`. |
 | `ThemeColor` | A color role resolved against the theme and appearance: `ThemeColor.text`, `.dim`, `.card`, `.accent`, `.warning`… |
 | `.textRole(_:)` | Fonts by job: display, title, headline, body, secondary, footnote, caption, columnHeader, label, figure, figureMedium, figureLarge |
 | `Space`, `Radius`, `Target` | Spacing scale, corner radii (with `Radius.nested(in:padding:)`), the 44 pt minimum |
@@ -28,14 +28,14 @@ Every component has a `#Preview`. Tests check every theme's contrast for each te
 Apps depend on a tagged release from GitHub. In the app's UI package (`UI/Package.swift`):
 
 ```swift
-dependencies: [.package(path: "../Core"), .package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.2.0")],
+dependencies: [.package(path: "../Core"), .package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.2.1")],
 targets: [
     .target(name: "ForgeUI", dependencies: [.product(name: "ForgeCore", package: "Core"),
                                             .product(name: "SharedUI", package: "shared-ui")]),
 ]
 ```
 
-An XcodeGen app without a UI package adds it under `packages:` in `project.yml` (`SharedUI: { url: https://github.com/nickjmorrow/shared-ui, from: 0.2.0 }`) and lists `- package: SharedUI` in each target's dependencies.
+An XcodeGen app without a UI package adds it under `packages:` in `project.yml` (`SharedUI: { url: https://github.com/nickjmorrow/shared-ui, from: 0.2.1 }`) and lists `- package: SharedUI` in each target's dependencies.
 
 Then, at the app's root view, `.sharedTheme(.forge)` (or the app's theme). Screens move over one at a time: Forge's Dashboard and Coinbox's Review screen were each done end to end in one commit.
 
@@ -57,4 +57,4 @@ The format and lint setup is Forge's. Rules for adding a component are at the en
 
 The interface rules draw on poteto's agent skills in [poteto/noodle](https://github.com/poteto/noodle) (MIT), adapted from the web to SwiftUI: `interaction-design` (timing scale, interruptible motion, Reduce Motion as non-negotiable), `make-interfaces-feel-better` (concentric radii, scale on press at 0.96, tabular numbers, minimum hit areas, softer exits than entrances), `frontend-design` (commit to one cohesive palette with a sharp accent; that skill is Apache 2.0 per its own LICENSE.txt) and `quality` (prove it works: tests for logic, a check script that must pass). No code was copied from them.
 
-The Midnight Sun values come from `dotfiles/themes/midnight-sun/palette.json` and Grimoire's light theme; the Forge and Coinbox values from each app's `Theme.swift`.
+The Midnight Sun values come from `dotfiles/themes/midnight-sun/palette.json` and Grimoire's light theme; the Forge, Coinbox and Ledger values from each app's `Theme.swift`.
