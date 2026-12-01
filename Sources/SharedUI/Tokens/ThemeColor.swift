@@ -29,6 +29,7 @@ public struct ThemeColor: ShapeStyle, Sendable, Hashable {
     public static let onAccent = ThemeColor(.onAccent)
     public static let done = ThemeColor(.done)
     public static let danger = ThemeColor(.danger)
+    public static let warning = ThemeColor(.warning)
     public static let info = ThemeColor(.info)
     public static let record = ThemeColor(.record)
 }

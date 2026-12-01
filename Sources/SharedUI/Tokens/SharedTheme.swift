@@ -23,6 +23,7 @@ public enum ColorRole: String, CaseIterable, Sendable {
     // Status
     case done
     case danger
+    case warning        // needs attention but isn't an error: "plan is short", "running low"
     case info
     case record         // personal bests and other rare highlights
 }
@@ -32,16 +33,16 @@ public struct Swatch: Sendable, Hashable {
     public var background, bar, card, field, raised, line: RGB
     public var text, dim, faint: RGB
     public var accent, accentBright, onAccent: RGB
-    public var done, danger, info, record: RGB
+    public var done, danger, warning, info, record: RGB
 
     public init(background: RGB, bar: RGB, card: RGB, field: RGB, raised: RGB, line: RGB,
                 text: RGB, dim: RGB, faint: RGB,
                 accent: RGB, accentBright: RGB, onAccent: RGB,
-                done: RGB, danger: RGB, info: RGB, record: RGB) {
+                done: RGB, danger: RGB, warning: RGB, info: RGB, record: RGB) {
         self.background = background; self.bar = bar; self.card = card; self.field = field; self.raised = raised; self.line = line
         self.text = text; self.dim = dim; self.faint = faint
         self.accent = accent; self.accentBright = accentBright; self.onAccent = onAccent
-        self.done = done; self.danger = danger; self.info = info; self.record = record
+        self.done = done; self.danger = danger; self.warning = warning; self.info = info; self.record = record
     }
 
     public subscript(role: ColorRole) -> RGB {
@@ -60,28 +61,34 @@ public struct Swatch: Sendable, Hashable {
         case .onAccent: onAccent
         case .done: done
         case .danger: danger
+        case .warning: warning
         case .info: info
         case .record: record
         }
     }
 }
 
-/// An app's look: its colors in dark and (optionally) light, and the design of its titles.
+/// An app's look: its colors in dark and (optionally) light, and the design of its titles and figures.
 /// Set it once at the root with `.sharedTheme(_:)`; everything below reads it from the environment.
 public struct SharedTheme: Sendable, Hashable {
+    /// A font design for titles or figures.
     public enum TitleDesign: Sendable, Hashable { case standard, serif, rounded }
 
     public var name: String
     public var dark: Swatch
     /// nil means the app is dark only: `.sharedTheme(_:)` then forces dark mode.
     public var light: Swatch?
+    /// The design of `.display` and `.title` text.
     public var titleDesign: TitleDesign
+    /// The design of the figure roles (`.figure`, `.figureMedium`, `.figureLarge`), e.g. rounded money figures.
+    public var figureDesign: TitleDesign
 
-    public init(name: String, dark: Swatch, light: Swatch? = nil, titleDesign: TitleDesign = .standard) {
+    public init(name: String, dark: Swatch, light: Swatch? = nil, titleDesign: TitleDesign = .standard, figureDesign: TitleDesign = .standard) {
         self.name = name
         self.dark = dark
         self.light = light
         self.titleDesign = titleDesign
+        self.figureDesign = figureDesign
     }
 
     public var isDarkOnly: Bool { light == nil }

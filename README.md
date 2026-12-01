@@ -8,9 +8,9 @@ It is written for coding agents as much as people: [AGENTS.md](AGENTS.md) is the
 
 | | |
 | --- | --- |
-| `SharedTheme` | An app's look: `dark` and optional `light` `Swatch`es and a title design. Themes: `.midnightSun` (light and dark), `.forge`, `.coinbox`. All color values live in `Sources/SharedUI/Tokens/Themes.swift`. |
-| `ThemeColor` | A color role resolved against the theme and appearance: `ThemeColor.text`, `.dim`, `.card`, `.accent`… |
-| `.textRole(_:)` | Fonts by job: display, title, headline, body, secondary, footnote, caption, label, figure, figureLarge |
+| `SharedTheme` | An app's look: `dark` and optional `light` `Swatch`es, a title design and a figure design. Themes: `.midnightSun` (light and dark), `.forge`, `.coinbox`. All color values live in `Sources/SharedUI/Tokens/Themes.swift`. |
+| `ThemeColor` | A color role resolved against the theme and appearance: `ThemeColor.text`, `.dim`, `.card`, `.accent`, `.warning`… |
+| `.textRole(_:)` | Fonts by job: display, title, headline, body, secondary, footnote, caption, columnHeader, label, figure, figureMedium, figureLarge |
 | `Space`, `Radius`, `Target` | Spacing scale, corner radii (with `Radius.nested(in:padding:)`), the 44 pt minimum |
 | `Motion`, `.animate(_:value:)`, `.enters(from:)` | Durations and Reduce Motion fallbacks |
 | `.buttonStyle(.primary / .secondary / .pressable)` | The main action, other actions, custom-drawn tappables |
@@ -25,23 +25,23 @@ Every component has a `#Preview`. Tests check every theme's contrast for each te
 
 ## Adding it to an app
 
-The package is local, next to the apps in `~/Projects`. In the app's UI package (`UI/Package.swift`):
+Apps depend on a tagged release from GitHub. In the app's UI package (`UI/Package.swift`):
 
 ```swift
-dependencies: [.package(path: "../Core"), .package(path: "../../shared-ui")],
+dependencies: [.package(path: "../Core"), .package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.2.0")],
 targets: [
     .target(name: "ForgeUI", dependencies: [.product(name: "ForgeCore", package: "Core"),
                                             .product(name: "SharedUI", package: "shared-ui")]),
 ]
 ```
 
-An XcodeGen app without a UI package adds it under `packages:` in `project.yml` (`SharedUI: { path: ../../shared-ui }`) and lists `- package: SharedUI` in each target's dependencies.
+An XcodeGen app without a UI package adds it under `packages:` in `project.yml` (`SharedUI: { url: https://github.com/nickjmorrow/shared-ui, from: 0.2.0 }`) and lists `- package: SharedUI` in each target's dependencies.
 
-Then, at the app's root view, `.sharedTheme(.forge)` (or the app's theme). Screens move over one at a time: see the trial on Forge's `trial/shared-ui` branch for one screen done end to end.
+Then, at the app's root view, `.sharedTheme(.forge)` (or the app's theme). Screens move over one at a time: Forge's Dashboard and Coinbox's Review screen were each done end to end in one commit.
 
 To enforce the rules, copy `custom_rules` from [lint/consumer.swiftlint.yml](lint/consumer.swiftlint.yml) into the app's `.swiftlint.yml`, scoped with `included:` to the screens already moved.
 
-A local path dependency only builds where shared-ui sits beside the app, so an app's CI needs shared-ui checked out next to it (or the dependency switched to a git URL) before a migrated app is pushed.
+To release, tag `main` (`git tag -a 0.2.0 -m …`), push the tag, then bump each app's `from:` and its `Package.resolved`.
 
 ## Working on it
 

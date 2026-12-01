@@ -35,6 +35,21 @@ struct TextRoleTests {
     }
 
     @Test func labelIsSmall() { #expect(TextRole.label.style == .caption2) }
+
+    @Test func columnHeaderIsASemiboldCaption() {
+        #expect(TextRole.columnHeader.style == .caption)
+        #expect(TextRole.columnHeader.weight == .semibold)
+        #expect(!TextRole.columnHeader.isFigure)
+    }
+
+    @Test func figuresTakeTheThemesFigureDesign() {
+        #expect(TextRole.figure.design(in: .coinbox) == .rounded)
+        #expect(TextRole.figureMedium.design(in: .coinbox) == .rounded)
+        #expect(TextRole.figureLarge.design(in: .coinbox) == .rounded)
+        #expect(TextRole.figure.design(in: .forge) == .default)
+        #expect(TextRole.body.design(in: .coinbox) == .default)
+        #expect(TextRole.figureMedium.style == .title3 && TextRole.figureMedium.weight == .semibold)
+    }
 }
 
 struct ChipTests {

@@ -23,6 +23,8 @@ struct ThemeContrastTests {
         Pair(fg: .onAccent, bg: .accentBright, minimum: 4.5),
         Pair(fg: .done, bg: .card, minimum: 4.5),
         Pair(fg: .danger, bg: .card, minimum: 4.5),
+        Pair(fg: .warning, bg: .card, minimum: 4.5),
+        Pair(fg: .warning, bg: .background, minimum: 4.5),
         Pair(fg: .info, bg: .card, minimum: 4.5),
         Pair(fg: .record, bg: .card, minimum: 4.5),
     ]

@@ -9,12 +9,12 @@ Rules for any agent writing SwiftUI in an app that depends on SharedUI. Follow t
 
 ## Tokens, never literals
 
-- Color: `ThemeColor.<role>` only. Roles: `background` (screens), `bar` (bars, sheets), `card` (grouped content), `field` (inputs, secondary buttons), `raised` (pressed, selected), `line` (separators), `text`, `dim` (secondary text), `faint` (decoration and disabled only, never text to read), `accent` (what you can act on), `accentBright`, `onAccent` (text on an accent fill), `done`, `danger`, `info`, `record` (rare highlights such as personal bests).
+- Color: `ThemeColor.<role>` only. Roles: `background` (screens), `bar` (bars, sheets), `card` (grouped content), `field` (inputs, secondary buttons), `raised` (pressed, selected), `line` (separators), `text`, `dim` (secondary text), `faint` (decoration and disabled only, never text to read), `accent` (what you can act on), `accentBright`, `onAccent` (text on an accent fill), `done`, `danger`, `warning` (needs attention but isn't an error: a plan that falls short, something running low; pair it with a symbol or word), `info`, `record` (rare highlights such as personal bests).
 - Where SwiftUI wants a view, not a style: `ThemeColor.card.view` (e.g. `.listRowBackground(ThemeColor.card.view)`).
 - Never write `Color(red:…)`, `Color(hex:…)`, `Color(white:…)`, `#colorLiteral`, `.system(size:)` or `cornerRadius: 12`. The consumer lint rules fail the check on them.
 - Each app keeps its own palette as its theme; what apps share is the roles, type, spacing, radius and motion. Never move one app onto another app's theme.
 - A color you need doesn't exist? Add a role or a theme value in `Sources/SharedUI/Tokens/Themes.swift`, then run the contrast tests. Don't add it in the app.
-- Text: `.textRole(.display | .title | .headline | .body | .secondary | .footnote | .caption | .label | .figure | .figureLarge)`. `.figure` for any number that changes. System text styles (`.font(.subheadline)`) are allowed; fixed sizes are not.
+- Text: `.textRole(.display | .title | .headline | .body | .secondary | .footnote | .caption | .columnHeader | .label | .figure | .figureMedium | .figureLarge)`. `.figure` for any number that changes, `.figureMedium` for summary totals (a header's In / Out / Net), `.figureLarge` for the one big number. Figures take the theme's `figureDesign` (Coinbox's are rounded), so never set a design on a number by hand. `.columnHeader` names a table's columns (semibold caption, not capitals; `.label` is the capitals). System text styles (`.font(.subheadline)`) are allowed; fixed sizes are not.
 - Spacing: `Space.xxs 2, xs 4, s 8, m 12, l 16, xl 24, xxl 32`. Screen gutters and card padding are `Space.l`; between sections `Space.xl`.
 - Radius: `Radius.small 6, control 10, card 12, sheet 20`, always `style: .continuous`. A fill inside a rounded shape uses `Radius.nested(in: outer, padding: p)` so corners stay concentric.
 

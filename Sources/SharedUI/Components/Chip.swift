@@ -4,7 +4,7 @@ import SwiftUI
 /// `Button { } label: { Chip(...) }.buttonStyle(.pressable)` when tapping it does something.
 public struct Chip: View {
     public enum Tone: Sendable, CaseIterable {
-        case neutral, accent, done, danger, info, record
+        case neutral, accent, done, danger, warning, info, record
 
         /// The role the chip's text (soft) or fill (filled) takes.
         public var role: ColorRole {
@@ -13,6 +13,7 @@ public struct Chip: View {
             case .accent: .accent
             case .done: .done
             case .danger: .danger
+            case .warning: .warning
             case .info: .info
             case .record: .record
             }

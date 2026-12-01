@@ -9,8 +9,10 @@ public enum TextRole: String, CaseIterable, Sendable {
     case secondary      // supporting lines under a title
     case footnote       // explanations under a control
     case caption        // metadata: dates, counts
+    case columnHeader   // a table's column names: semibold caption, not capitals
     case label          // small capitals over a group: "NEW RECORDS"
     case figure         // numbers that change: weights, money, timers (tabular digits)
+    case figureMedium   // summary figures: totals in a header ("In / Out / Net")
     case figureLarge    // the one big number on a screen
 
     public var style: Font.TextStyle {
@@ -21,9 +23,10 @@ public enum TextRole: String, CaseIterable, Sendable {
         case .body: .body
         case .secondary: .subheadline
         case .footnote: .footnote
-        case .caption: .caption
+        case .caption, .columnHeader: .caption
         case .label: .caption2
         case .figure: .body
+        case .figureMedium: .title3
         case .figureLarge: .title
         }
     }
@@ -31,15 +34,25 @@ public enum TextRole: String, CaseIterable, Sendable {
     public var weight: Font.Weight {
         switch self {
         case .display: .bold
-        case .title, .headline, .label, .figureLarge: .semibold
+        case .title, .headline, .columnHeader, .label, .figureMedium, .figureLarge: .semibold
         default: .regular
         }
     }
 
-    /// Titles take the theme's title design (serif for some apps); everything else stays in the system face.
+    /// Titles take the theme's title design (serif for some apps).
     var usesTitleDesign: Bool { self == .display || self == .title }
 
-    var tabularDigits: Bool { self == .figure || self == .figureLarge }
+    /// Figures take the theme's figure design (rounded for some apps) and tabular digits. Everything else stays in the system face.
+    public var isFigure: Bool { self == .figure || self == .figureMedium || self == .figureLarge }
+}
+
+extension TextRole {
+    /// The font design this role takes under `theme`.
+    public func design(in theme: SharedTheme) -> Font.Design {
+        if usesTitleDesign { return theme.titleDesign.font }
+        if isFigure { return theme.figureDesign.font }
+        return .default
+    }
 }
 
 private struct TextRoleModifier: ViewModifier {
@@ -47,12 +60,11 @@ private struct TextRoleModifier: ViewModifier {
     let role: TextRole
 
     func body(content: Content) -> some View {
-        let design: Font.Design = role.usesTitleDesign ? theme.titleDesign.font : .default
-        let font = Font.system(role.style, design: design, weight: role.weight)
+        let font = Font.system(role.style, design: role.design(in: theme), weight: role.weight)
         if role == .label {
             content.font(font).textCase(.uppercase).tracking(1.2)
         } else {
-            content.font(role.tabularDigits ? font.monospacedDigit() : font)
+            content.font(role.isFigure ? font.monospacedDigit() : font)
         }
     }
 }
@@ -66,12 +78,12 @@ public extension View {
     ScrollView {
         VStack(alignment: .leading, spacing: Space.s) {
             ForEach(TextRole.allCases, id: \.self) { role in
-                Text(role == .figure || role == .figureLarge ? "1,234.50" : role.rawValue.capitalized)
+                Text(role.isFigure ? "1,234.50" : role.rawValue.capitalized)
                     .textRole(role)
                     .foregroundStyle(ThemeColor.text)
             }
         }
         .padding(Space.l)
     }
-    .sharedTheme(.midnightSun)
+    .sharedTheme(.coinbox)
 }
