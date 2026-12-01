@@ -11,6 +11,7 @@ public enum TextRole: String, CaseIterable, Sendable {
     case caption        // metadata: dates, counts
     case columnHeader   // a table's column names: semibold caption, not capitals
     case label          // small capitals over a group: "NEW RECORDS"
+    case figureSmall    // small numbers and ids beside text: "4 open / 7" (caption size, tabular digits)
     case figure         // numbers that change: weights, money, timers (tabular digits)
     case figureMedium   // summary figures: totals in a header ("In / Out / Net")
     case figureLarge    // the one big number on a screen
@@ -25,6 +26,7 @@ public enum TextRole: String, CaseIterable, Sendable {
         case .footnote: .footnote
         case .caption, .columnHeader: .caption
         case .label: .caption2
+        case .figureSmall: .caption
         case .figure: .body
         case .figureMedium: .title3
         case .figureLarge: .title
@@ -43,7 +45,7 @@ public enum TextRole: String, CaseIterable, Sendable {
     var usesTitleDesign: Bool { self == .display || self == .title }
 
     /// Figures take the theme's figure design (rounded for some apps) and tabular digits. Everything else stays in the system face.
-    public var isFigure: Bool { self == .figure || self == .figureMedium || self == .figureLarge }
+    public var isFigure: Bool { self == .figureSmall || self == .figure || self == .figureMedium || self == .figureLarge }
 }
 
 extension TextRole {

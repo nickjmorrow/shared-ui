@@ -10,7 +10,7 @@ It is written for coding agents as much as people: [AGENTS.md](AGENTS.md) is the
 | --- | --- |
 | `SharedTheme` | An app's look: `dark` and optional `light` `Swatch`es, a title design and a figure design. Themes: `.midnightSun` (light and dark), `.forge`, `.coinbox`, `.ledger`. All color values live in `Sources/SharedUI/Tokens/Themes.swift`. |
 | `ThemeColor` | A color role resolved against the theme and appearance: `ThemeColor.text`, `.dim`, `.card`, `.accent`, `.warning`… |
-| `.textRole(_:)` | Fonts by job: display, title, headline, body, secondary, footnote, caption, columnHeader, label, figure, figureMedium, figureLarge |
+| `.textRole(_:)` | Fonts by job: display, title, headline, body, secondary, footnote, caption, columnHeader, label, figureSmall, figure, figureMedium, figureLarge |
 | `Space`, `Radius`, `Target` | Spacing scale, corner radii (with `Radius.nested(in:padding:)`), the 44 pt minimum |
 | `Motion`, `.animate(_:value:)`, `.enters(from:)` | Durations and Reduce Motion fallbacks |
 | `.buttonStyle(.primary / .secondary / .pressable)` | The main action, other actions, custom-drawn tappables |

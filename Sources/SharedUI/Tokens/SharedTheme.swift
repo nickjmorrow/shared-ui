@@ -72,7 +72,7 @@ public struct Swatch: Sendable, Hashable {
 /// Set it once at the root with `.sharedTheme(_:)`; everything below reads it from the environment.
 public struct SharedTheme: Sendable, Hashable {
     /// A font design for titles or figures.
-    public enum TitleDesign: Sendable, Hashable { case standard, serif, rounded }
+    public enum TitleDesign: Sendable, Hashable { case standard, serif, rounded, monospaced }
 
     public var name: String
     public var dark: Swatch
@@ -80,7 +80,7 @@ public struct SharedTheme: Sendable, Hashable {
     public var light: Swatch?
     /// The design of `.display` and `.title` text.
     public var titleDesign: TitleDesign
-    /// The design of the figure roles (`.figure`, `.figureMedium`, `.figureLarge`), e.g. rounded money figures.
+    /// The design of the figure roles (`.figureSmall`, `.figure`, `.figureMedium`, `.figureLarge`), e.g. rounded money figures.
     public var figureDesign: TitleDesign
 
     public init(name: String, dark: Swatch, light: Swatch? = nil, titleDesign: TitleDesign = .standard, figureDesign: TitleDesign = .standard) {
@@ -107,6 +107,7 @@ extension SharedTheme.TitleDesign {
         case .standard: .default
         case .serif: .serif
         case .rounded: .rounded
+        case .monospaced: .monospaced
         }
     }
 }

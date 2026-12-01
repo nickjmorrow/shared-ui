@@ -40,7 +40,7 @@ public extension SharedTheme {
         figureDesign: .rounded)
 
     /// Ledger's Vault: warm graphite and ivory with gold leaf, serif titles. Its bars and sidebar sit darker than the
-    /// content ground. Dark only. accentBright and record are Ledger's yellow, warning its orange, onAccent its bar.
+    /// content ground. Dark only, figures monospaced. accentBright and record are Ledger's yellow, warning its orange, onAccent its bar.
     static let ledger = SharedTheme(
         name: "Ledger",
         dark: Swatch(
@@ -49,7 +49,7 @@ public extension SharedTheme {
             text: RGB(0xEDE5D4), dim: RGB(0xB7AD9A), faint: RGB(0x8C8371),
             accent: RGB(0xC9A55A), accentBright: RGB(0xD6BF72), onAccent: RGB(0x0F0D0B),
             done: RGB(0x8FB68A), danger: RGB(0xD47C68), warning: RGB(0xD39A5E), info: RGB(0x90A8CA), record: RGB(0xD6BF72)),
-        titleDesign: .serif)
+        titleDesign: .serif, figureDesign: .monospaced)
 
     /// Every theme above, for tests and previews.
     static let all: [SharedTheme] = [.midnightSun, .forge, .coinbox, .ledger]

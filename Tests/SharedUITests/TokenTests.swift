@@ -30,8 +30,8 @@ struct MotionTests {
 struct TextRoleTests {
     @Test func everyRoleIsADynamicTypeStyle() {
         // Each role maps to a text style (so it scales), and roles don't silently share a style and weight.
-        let pairs = TextRole.allCases.map { "\($0.style)-\($0.weight)" }
-        #expect(Set(pairs).count >= TextRole.allCases.count - 1)    // figure and body share a style; digits differ
+        let pairs = TextRole.allCases.map { "\($0.style)-\($0.weight)-\($0.isFigure)" }
+        #expect(Set(pairs).count == TextRole.allCases.count)    // a figure shares a style with text but has tabular digits
     }
 
     @Test func labelIsSmall() { #expect(TextRole.label.style == .caption2) }
@@ -40,6 +40,13 @@ struct TextRoleTests {
         #expect(TextRole.columnHeader.style == .caption)
         #expect(TextRole.columnHeader.weight == .semibold)
         #expect(!TextRole.columnHeader.isFigure)
+    }
+
+    @Test func figureSmallIsACaptionFigureInTheThemesDesign() {
+        #expect(TextRole.figureSmall.style == .caption && TextRole.figureSmall.weight == .regular)
+        #expect(TextRole.figureSmall.isFigure)
+        #expect(TextRole.figureSmall.design(in: .ledger) == .monospaced)
+        #expect(TextRole.figureSmall.design(in: .coinbox) == .rounded)
     }
 
     @Test func figuresTakeTheThemesFigureDesign() {
