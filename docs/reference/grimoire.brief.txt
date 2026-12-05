@@ -18,6 +18,6 @@ Current Grimoire values, as the starting point:
 - Dark: background #0E1014, bar #13161C, card #171B22, field #1F242E, raised #242A35, line #262C38, text #EDF0F5, dim #96A0B2, faint #677185, accent #5FA8FF, accentBright #82BCFF, onAccent #0E1014, done #64D99B, danger #F27272, warning #F2C15A, info #5FA8FF, record #F2C15A
 - Light: background #F4F5F7, bar #ECEDF0, card #FFFFFF, field #E6E8ED, raised #DFE2E8, line #D8DCE3, text #11151C, dim #4C5566, faint #757F91, accent #185ADB, accentBright #2468EC, onAccent #FFFFFF, done #187544, danger #C42B2B, warning #946200, info #185ADB, record #946200
 - Extra colors: code #F09C67, codeBackground #1C212B, tag #B794F4
-- Title face: system sans. Figure face: system sans.
+- Title face: PlusJakartaSans-SemiBold (carried by SharedUI; HelveticaNeue-Medium if it cannot load). Figure face: system sans.
 
 In the HTML you return, declare the palette as CSS custom properties named --color-<role> (for example --color-accent, --color-on-accent) on :root, so the values can be read back.

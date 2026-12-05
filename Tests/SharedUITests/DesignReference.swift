@@ -227,9 +227,20 @@ enum DesignReference {
 
     static func themeCSS(_ theme: SharedTheme) -> String {
         var css = ""
-        // A title face SharedUI carries draws in the reference from the package's own file.
-        if let face = theme.titleFace, FontRegistry.bundledFontURLs.contains(where: { $0.deletingPathExtension().lastPathComponent == face.regular }) {
-            css += "@font-face { font-family: '\(face.regular)'; src: url('../../Sources/SharedUI/Resources/Fonts/\(face.regular).ttf'); }\n"
+        // A title face SharedUI carries draws in the reference from the package's own files: the web font in
+        // docs/reference/fonts where there is one (a web view vendors it), else the app's TTF. One family, the
+        // regular file up to weight 650 and the bold file above, so titles never take a synthesized bold.
+        if let face = theme.titleFace {
+            let bundled = Set(FontRegistry.bundledFontURLs.map { $0.deletingPathExtension().lastPathComponent })
+            let files = face.bold != face.regular && bundled.contains(face.bold)
+                ? [(face.regular, "100 650"), (face.bold, "651 900")] : [(face.regular, "100 900")]
+            for (name, weights) in files where bundled.contains(name) {
+                var sources = ["url('../../Sources/SharedUI/Resources/Fonts/\(name).ttf') format('truetype')"]
+                if FileManager.default.fileExists(atPath: directory.appendingPathComponent("fonts/\(name).woff2").path) {
+                    sources.insert("url('fonts/\(name).woff2') format('woff2')", at: 0)
+                }
+                css += "@font-face { font-family: '\(face.regular)'; font-weight: \(weights); src: \(sources.joined(separator: ", ")); }\n"
+            }
         }
         css += ":root {\n  --font-title: \(titleStack(theme));\n  --font-figure: \(stack(theme.figureDesign));\n}\n"
         css += ".scheme-dark {\n\(colorVars(theme, scheme: .dark))\(cardVars(theme, scheme: .dark))}\n"

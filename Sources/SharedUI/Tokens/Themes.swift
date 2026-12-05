@@ -88,7 +88,8 @@ public extension SharedTheme {
     /// accent, every value as drawn (`scripts/juice-palette` proposed no change) but dark raised, moved from the
     /// mockup's `#282F3C` to `#242A35` so it sits under the line color, as separators on it need. info is the accent, as in the mockup;
     /// record is warning. Cards are outlined in both appearances (journal days and page bodies sit in framed cards,
-    /// `CardDensity.roomy`). Titles are the system sans until Plus Jakarta Sans is bundled. Extras: tag, code and the
+    /// `CardDensity.roomy`). Titles are Plus Jakarta Sans, SemiBold and Bold, which SharedUI carries (SIL OFL); Helvetica
+    /// Neue if it cannot load. Extras: tag, code and the
     /// code block's ground.
     static let grimoire = SharedTheme(
         name: "Grimoire",
@@ -109,6 +110,8 @@ public extension SharedTheme {
             "code": Extra(dark: RGB(0xF09C67), light: RGB(0xA64714)),
             "codeBackground": Extra(dark: RGB(0x1C212B), light: RGB(0xECEEF2), isSurface: true),
         ],
+        titleFace: TitleFace(regular: "PlusJakartaSans-SemiBold", bold: "PlusJakartaSans-Bold",
+                             fallbackRegular: "HelveticaNeue-Medium", fallbackBold: "HelveticaNeue-Bold"),
         cardStyle: .outlined)
 
     /// Practice's Nightshade: violet-black ground with one quiet violet light; light is the same violet on lavender

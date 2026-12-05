@@ -50,13 +50,13 @@ Every component has a `#Preview`. Tests check every theme's contrast for each te
 
 [docs/adopting.md](docs/adopting.md) is the full recipe. In short:
 
-1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.5.15")`, or `packages:` in an XcodeGen `project.yml`.
+1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.5.16")`, or `packages:` in an XcodeGen `project.yml`.
 2. Set `.sharedTheme(.<app>)` on the root view.
 3. Make the app's old `Theme` enum pass through to the shared values (`SharedTheme.<app>.color(.background)`), so every screen draws from SharedUI at once with nothing changing on screen.
 4. Copy the lint rules and checker into the app with `lint/sync <app folder>`, and run `lint/shared-ui/shared-ui-lint <UI folders>` from the app's `scripts/check`. It applies [the rules](lint/consumer.swiftlint.yml) and fails on suppressions not listed in the app's `lint/suppressions.allow`, which can also leave a file out of the rules (`file | exclude | reason`). The copy carries a hash, so a rule weakened inside an app fails that app's check.
 5. Replace what the rules flag, then swap in the shared components, one screen at a time.
 
-To release, tag `main` (`git tag -a 0.5.15 -m …`), push the tag, then in each app bump `from:`, update `Package.resolved` and run `lint/sync` again. What each app can drop on the way from 0.4.0 to 0.5.0, from 0.5.0 to 0.5.1, from 0.5.1 to 0.5.2, from 0.5.2 to 0.5.3, from 0.5.3 to 0.5.4, from 0.5.4 to 0.5.5, from 0.5.5 to 0.5.6, from 0.5.6 to 0.5.7, from 0.5.7 to 0.5.8, from 0.5.8 to 0.5.9, from 0.5.9 to 0.5.10, from 0.5.10 to 0.5.11, from 0.5.11 to 0.5.12, from 0.5.12 to 0.5.13, from 0.5.13 to 0.5.14, and from 0.5.14 to 0.5.15, is at the end of [docs/adopting.md](docs/adopting.md). A redesign from a design tool starts from the generated reference in [docs/reference](docs/reference): see [docs/juice.md](docs/juice.md).
+To release, tag `main` (`git tag -a 0.5.16 -m …`), push the tag, then in each app bump `from:`, update `Package.resolved` and run `lint/sync` again. What each app can drop on the way from 0.4.0 to 0.5.0, from 0.5.0 to 0.5.1, from 0.5.1 to 0.5.2, from 0.5.2 to 0.5.3, from 0.5.3 to 0.5.4, from 0.5.4 to 0.5.5, from 0.5.5 to 0.5.6, from 0.5.6 to 0.5.7, from 0.5.7 to 0.5.8, from 0.5.8 to 0.5.9, from 0.5.9 to 0.5.10, from 0.5.10 to 0.5.11, from 0.5.11 to 0.5.12, from 0.5.12 to 0.5.13, from 0.5.13 to 0.5.14, from 0.5.14 to 0.5.15, and from 0.5.15 to 0.5.16, is at the end of [docs/adopting.md](docs/adopting.md). A redesign from a design tool starts from the generated reference in [docs/reference](docs/reference): see [docs/juice.md](docs/juice.md).
 
 ## Working on it
 
@@ -75,4 +75,4 @@ The interface rules draw on poteto's agent skills in [poteto/noodle](https://git
 
 The Midnight Sun values come from `dotfiles/themes/midnight-sun/palette.json` and Grimoire's light theme; the other themes' values from each app's own `Theme` or `Palette` file. The outdated-call rules follow Paul Hudson's [What to fix in AI-generated Swift code](https://www.hackingwithswift.com/articles/281/what-to-fix-in-ai-generated-swift-code).
 
-The package carries one font, [Libre Caslon Display](https://github.com/impallari/Libre-Caslon-Display) by Pablo Impallari, under the SIL Open Font License 1.1 (its licence is beside the file in `Sources/SharedUI/Resources/Fonts`); the repository's own licence does not cover it.
+The package carries two fonts, [Libre Caslon Display](https://github.com/impallari/Libre-Caslon-Display) by Pablo Impallari and [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) by Tokotype (SemiBold and Bold, with web copies in `docs/reference/fonts`), both under the SIL Open Font License 1.1 (each licence is beside its files in `Sources/SharedUI/Resources/Fonts`); the repository's own licence does not cover them.

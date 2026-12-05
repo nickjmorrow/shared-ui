@@ -722,3 +722,21 @@ field fill at `--radius-small`, and while editing a 1 px accent outline inside a
 |---|---|
 | Grimoire | its web view takes the new `tokens.css` and moves day cards to `.card.roomy` and blocks to `.edit-highlight` |
 | others | nothing |
+
+## Moving from 0.5.15 to 0.5.16
+
+Grimoire's titles are **Plus Jakarta Sans** (his yes, 5 Dec 2026), as Quiet Studio draws them: SemiBold for the title
+roles, Bold where a title is bold. SharedUI carries both files (SIL Open Font License 1.1; the licence sits beside them
+in `Sources/SharedUI/Resources/Fonts`) and registers them the first time a title asks, as it does Libre Caslon
+Display, so the apps need nothing: no font file in the target, no `UIAppFonts`. Helvetica Neue is the fallback if the
+files can't load. About 260 KB more in every app that links SharedUI.
+
+For a web view whose content security policy allows only its own origin, the web fonts are in
+`docs/reference/fonts/` (`PlusJakartaSans-SemiBold.woff2`, `PlusJakartaSans-Bold.woff2` and the licence). Vendor
+them next to `grimoire.html`'s CSS; its `@font-face` block names one family, `'PlusJakartaSans-SemiBold'`, with the
+SemiBold file up to weight 650 and the Bold file above, so titles never take a synthesized bold.
+
+| App | 0.5.16 |
+|---|---|
+| Grimoire | bump; nothing in the apps; the web view vendors `docs/reference/fonts/*.woff2` with the faces block from `grimoire.html` |
+| others | nothing |

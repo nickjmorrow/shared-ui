@@ -295,11 +295,19 @@ struct SharedThemeTests {
 
     /// SharedUI carries Libre Caslon Display, so Almanac's titles draw it with nothing added to the app.
     @Test func caslonIsCarriedAndRegistersItself() throws {
-        #expect(FontRegistry.bundledFontURLs.map(\.lastPathComponent) == ["LibreCaslonDisplay-Regular.ttf"])
+        #expect(Set(FontRegistry.bundledFontURLs.map(\.lastPathComponent))
+            == ["LibreCaslonDisplay-Regular.ttf", "PlusJakartaSans-SemiBold.ttf", "PlusJakartaSans-Bold.ttf"])
         #expect(FontRegistry.isRegistered("LibreCaslonDisplay-Regular"))
         let face = try #require(SharedTheme.almanac.titleFace)
         #expect(face.name(bold: false) == "LibreCaslonDisplay-Regular")
         #expect(!FontRegistry.isRegistered("No-Such-Font-Regular"))
+    }
+
+    @Test func jakartaIsCarriedForGrimoiresTitles() throws {
+        #expect(FontRegistry.isRegistered("PlusJakartaSans-SemiBold"))
+        #expect(FontRegistry.isRegistered("PlusJakartaSans-Bold"))
+        let face = try #require(SharedTheme.grimoire.titleFace)
+        #expect(face.name(bold: false) == "PlusJakartaSans-SemiBold" && face.name(bold: true) == "PlusJakartaSans-Bold")
     }
 
     @Test func aFaceWithNoFallbackIsDrawnAsNamed() {

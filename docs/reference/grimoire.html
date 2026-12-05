@@ -132,8 +132,10 @@
 .screen { background: var(--screen-ground, var(--color-background)); color: var(--color-text); padding: var(--space-l); display: flex; flex-direction: column; gap: var(--space-xl); font: 400 17px var(--font-text); }
 .bar { background: var(--color-bar); }
 
+@font-face { font-family: 'PlusJakartaSans-SemiBold'; font-weight: 100 650; src: url('fonts/PlusJakartaSans-SemiBold.woff2') format('woff2'), url('../../Sources/SharedUI/Resources/Fonts/PlusJakartaSans-SemiBold.ttf') format('truetype'); }
+@font-face { font-family: 'PlusJakartaSans-SemiBold'; font-weight: 651 900; src: url('fonts/PlusJakartaSans-Bold.woff2') format('woff2'), url('../../Sources/SharedUI/Resources/Fonts/PlusJakartaSans-Bold.ttf') format('truetype'); }
 :root {
-  --font-title: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  --font-title: 'PlusJakartaSans-SemiBold', 'HelveticaNeue-Medium', -apple-system, 'SF Pro Text', system-ui, sans-serif;
   --font-figure: -apple-system, 'SF Pro Text', system-ui, sans-serif;
 }
 .scheme-dark {
@@ -207,7 +209,7 @@ body { margin: 0; display: flex; flex-wrap: wrap; align-items: flex-start; backg
 <section class="scheme scheme-dark">
 <div class="screen">
 <div class="role-display">Grimoire</div>
-<div class="role-secondary" style="color: var(--color-dim)">dark · titles in system sans · figures in system sans</div>
+<div class="role-secondary" style="color: var(--color-dim)">dark · titles in PlusJakartaSans-SemiBold (carried by SharedUI; HelveticaNeue-Medium if it cannot load) · figures in system sans</div>
 <div class="role-label section-label">Color roles</div>
 <div class="swatches">
 <div class="swatch"><i style="background: var(--color-background)"></i><b>background</b><span>#0E1014</span></div>
@@ -287,7 +289,7 @@ body { margin: 0; display: flex; flex-wrap: wrap; align-items: flex-start; backg
 <section class="scheme scheme-light">
 <div class="screen">
 <div class="role-display">Grimoire</div>
-<div class="role-secondary" style="color: var(--color-dim)">light · titles in system sans · figures in system sans</div>
+<div class="role-secondary" style="color: var(--color-dim)">light · titles in PlusJakartaSans-SemiBold (carried by SharedUI; HelveticaNeue-Medium if it cannot load) · figures in system sans</div>
 <div class="role-label section-label">Color roles</div>
 <div class="swatches">
 <div class="swatch"><i style="background: var(--color-background)"></i><b>background</b><span>#F4F5F7</span></div>
