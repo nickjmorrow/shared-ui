@@ -35,15 +35,21 @@ public struct Swatch: Sendable, Hashable {
     public var text, dim, faint: RGB
     public var accent, accentBright, onAccent: RGB
     public var done, danger, warning, info, record: RGB
+    /// The fill of a primary button while it is pressed, for a theme that darkens it. Nil draws the accent, as
+    /// every theme did before this existed. It carries `onAccent`, so it is held to the same 4.5:1.
+    public var accentPressed: RGB?
+    /// What a pressed primary button is filled with: `accentPressed`, else the accent.
+    public var pressedAccent: RGB { accentPressed ?? accent }
 
     public init(background: RGB, bar: RGB, card: RGB, field: RGB, raised: RGB, line: RGB,
                 text: RGB, dim: RGB, faint: RGB,
                 accent: RGB, accentBright: RGB, onAccent: RGB,
-                done: RGB, danger: RGB, warning: RGB, info: RGB, record: RGB) {
+                done: RGB, danger: RGB, warning: RGB, info: RGB, record: RGB, accentPressed: RGB? = nil) {
         self.background = background; self.bar = bar; self.card = card; self.field = field; self.raised = raised; self.line = line
         self.text = text; self.dim = dim; self.faint = faint
         self.accent = accent; self.accentBright = accentBright; self.onAccent = onAccent
         self.done = done; self.danger = danger; self.warning = warning; self.info = info; self.record = record
+        self.accentPressed = accentPressed
     }
 
     public subscript(role: ColorRole) -> RGB {
@@ -259,10 +265,11 @@ public extension SharedTheme {
     func contrastProblems() -> [String] {
         let swatches = [("dark", dark)] + (light.map { [("light", $0)] } ?? [])
         return swatches.flatMap { label, swatch in
-            Self.contrastPairs.compactMap { pair in
+            let pressed = swatch.onAccent.contrast(with: swatch.pressedAccent)
+            return Self.contrastPairs.compactMap { pair in
                 let ratio = swatch[pair.fg].contrast(with: swatch[pair.bg])
                 return ratio >= pair.minimum ? nil : "\(name) \(label): \(pair) failed at \((ratio * 100).rounded() / 100)"
-            }
+            } + (pressed >= 4.5 ? [] : ["\(name) \(label): onAccent on accentPressed ≥ 4.5 failed at \((pressed * 100).rounded() / 100)"])
         }
     }
 }

@@ -294,3 +294,35 @@ struct CardEdgeTests {
         }
     }
 }
+
+struct TileAndPillTests {
+    /// The pill is drawn shorter than a touch target and sits inside one.
+    @Test func aCapsuleButtonIsDrawnShortInAFullTapArea() {
+        #expect(ButtonMetrics.pillHeight == FilterChip.phoneHeight)
+        #expect(ButtonMetrics.drawnHeight(.regular, capsule: true) < ButtonMetrics.minHeight(.regular))
+        #expect(ButtonMetrics.minHeight(.regular) == Target.minimum)
+        #expect(ButtonMetrics.drawnHeight(.regular, capsule: false) == Target.minimum)
+        #expect(PrimaryButtonStyle().capsule == false)
+    }
+
+    /// No theme sets a pressed accent yet, so a pressed primary button draws the accent, as it always has. One that
+    /// does must keep the label readable on it.
+    @Test func thePressedAccentIsTheAccentUnlessAThemeSetsOne() {
+        for theme in SharedTheme.all {
+            for swatch in [theme.dark] + (theme.light.map { [$0] } ?? []) {
+                #expect(swatch.accentPressed == nil && swatch.pressedAccent == swatch.accent, "\(theme.name)")
+            }
+        }
+        var forge = SharedTheme.forge
+        forge.dark.accentPressed = RGB(0xC96236)
+        #expect(forge.dark.pressedAccent == RGB(0xC96236))
+        #expect(forge.contrastProblems().isEmpty)
+        forge.dark.accentPressed = forge.dark.onAccent
+        #expect(forge.contrastProblems() == ["Forge dark: onAccent on accentPressed ≥ 4.5 failed at 1.0"])
+    }
+
+    @Test func tilesKeepTheirSizes() {
+        #expect(IconTile.side == 30)
+        #expect(StatTile.minimumScale < 1)
+    }
+}
