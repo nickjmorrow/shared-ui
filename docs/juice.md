@@ -126,7 +126,8 @@ of a pick is not allowed: the lint rules fail most of it, and the rest is review
 | App | Direction | Where it stands |
 |---|---|---|
 | Almanac | A, ivory serif | In the theme since 0.5.4 (values above), band 0.5.5. Libre Caslon Display is not bundled; fetching the font needs the owner's yes (a dashboard question). Not seen on a device |
-| Forge | "Studio Glass" (his pick) | Waiting for the Forge chat's palette and glass needs, through the orchestrator. The earlier "Precision Dark" values are dropped |
+| Forge | "Studio Glass" (his pick) | In the theme since 0.5.9: palette, glass cards, list rows and tiles, the ambient ground, glowing primary buttons (what changed from the mockup is in docs/adopting.md). Drawn offscreen in tests only; not yet built in Forge or seen on a device |
+| Sprig | Inbox topic grid (a test generation, `gen_kkjLBx73jyghmsaxmfzYUCmz`) | Not picked; a dashboard question asks which apps get a pass next |
 | Stacks | A, in its existing theme | Its components are 0.5.7 (SegmentedPill, Scrubber, ProgressLine, UndoToast); 0.5.8 makes the pill's thumb hold at large text sizes |
 
 ## First case: Almanac, direction A
