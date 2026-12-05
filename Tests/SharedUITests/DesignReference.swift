@@ -156,6 +156,7 @@ enum DesignReference {
         .filter-row { display: flex; gap: var(--space-s); align-items: center; min-height: var(--target-minimum); flex-wrap: wrap; }
         .card { padding: \(px(CardDensity.regular.padding)); border-radius: var(--card-radius, \(px(CardDensity.regular.radius))); background: var(--card-fill, var(--color-card)); color: var(--color-text); box-shadow: var(--card-border), var(--card-shadow); }
         .card.compact { padding: \(px(CardDensity.compact.padding)); border-radius: var(--card-radius-compact, \(px(CardDensity.compact.radius))); }
+        .card.roomy { padding: \(px(CardDensity.roomy.padding)); border-radius: var(--card-radius, \(px(CardDensity.roomy.radius))); }
         .card.rows { padding: 0; overflow: hidden; }
         .card.rows > .row + .row { border-top: 1px solid var(--color-line); }
         .card.hugs { display: inline-block; }
@@ -168,6 +169,9 @@ enum DesignReference {
         .section-label { display: flex; align-items: baseline; gap: var(--space-s); color: var(--color-dim); }
         .empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-s); padding: var(--space-xl); text-align: center; color: var(--color-dim); }
         .empty-state .title { color: var(--color-text); }
+        .edit-highlight { border-radius: var(--radius-small); transition: background var(--motion-press) ease, box-shadow var(--motion-press) ease; }
+        .edit-highlight.hovered, .edit-highlight:hover, .edit-highlight.editing { background: var(--field-fill, var(--color-field)); }
+        .edit-highlight.editing { box-shadow: inset 0 0 0 1px var(--color-accent), 0 0 0 \(px(EditHighlight.ringWidth)) color-mix(in srgb, var(--color-accent) var(--soft-chip), transparent); }
         .selected { background: color-mix(in srgb, var(--color-accent) var(--overlay-selection), transparent); }
         .band { background: var(--band); }
         .screen { background: var(--screen-ground, var(--color-background)); color: var(--color-text); padding: var(--space-l); display: flex; flex-direction: column; gap: var(--space-xl); font: 400 \(px(Font.TextStyle.body.phoneSize)) var(--font-text); }

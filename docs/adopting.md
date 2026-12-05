@@ -710,3 +710,15 @@ draw the hairline by hand.
 |---|---|
 | Ledger | bump; groups that should show the outline move from `List` sections to `.cardSurface(.rows)`, or stay sections without it |
 | others | nothing |
+
+## Moving from 0.5.14 to 0.5.15
+
+The web reference catches up with 0.5.13: `docs/reference/tokens.css` (and each theme's HTML) gains `.card.roomy`
+(`--space-xl` padding, card radius) and `.edit-highlight`, with `.hovered` (or `:hover`) and `.editing` states: the
+field fill at `--radius-small`, and while editing a 1 px accent outline inside and a 3 px ring of the accent at
+`--soft-chip` outside, so the row never changes size. Nothing changes in Swift.
+
+| App | 0.5.15 |
+|---|---|
+| Grimoire | its web view takes the new `tokens.css` and moves day cards to `.card.roomy` and blocks to `.edit-highlight` |
+| others | nothing |
