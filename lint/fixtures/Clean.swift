@@ -23,7 +23,13 @@ struct Clean: View {
             Chip("Bug", color: RGB(hex: "#D97BB0")?.color ?? SharedTheme.ledger.color(.dim))
             RoundedRectangle(cornerRadius: Radius.xs, style: .continuous).fill(ThemeOverlay.selection)
             ContainerRelativeShape().fill(ThemeExtra("plateInk")).shadow(color: ThemeOverlay.shadowColor, radius: Space.s)
-            // .cornerRadius( and .tabItem in a comment are fine
+            Text("Labels").foregroundStyle(.primary).background(.secondary.opacity(0.1))
+            Text(".foregroundStyle(.red) and Color.blue in a string are fine").foregroundStyle(.white)
+            Button("Delete", role: .destructive) {}.tint(ThemeColor.danger)
+            Chip("Tone", tone: .warning).background(ThemeColor.warning.soft(), in: Capsule())
+            FilterChip("Fruit", isOn: true, look: .soft) {}.shadow(color: ThemeOverlay.liftColor, radius: Space.s)
+            Text(Mood.blue.rawValue + Mood.orange.rawValue).fill(tone: .red)
+            // .cornerRadius( and .tabItem in a comment are fine; so is .fill(.red)
         }
     }
 }

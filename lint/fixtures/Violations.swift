@@ -12,12 +12,18 @@ struct Violations: View {
             Text("e").font(.system(size: 13)) // expect
             Text("f").font(Font.system(size: 13, weight: .bold)) // expect
             Text("g").font(.custom("Baskerville", size: 18)) // expect
-            RoundedRectangle(cornerRadius: 12).fill(.red) // expect
-            Text("h").foregroundColor(.red) // expect
-            Text("i").background(.red).cornerRadius(Radius.card) // expect
+            RoundedRectangle(cornerRadius: 12).fill(ThemeColor.card) // expect
+            Text("h").foregroundColor(ThemeColor.danger) // expect
+            Text("i").background(ThemeColor.card).cornerRadius(Radius.card) // expect
             NavigationView { Text("j") } // expect
             TabView { Text("k").tabItem { Label("K", systemImage: "k.circle") } } // expect
             Text("l").onChange(of: count) { newValue in print(newValue) } // expect
+            Text("n").foregroundStyle(.red) // expect
+            Text("o").foregroundStyle(Color.orange) // expect
+            Circle().fill(.green) // expect
+            Button("p") {}.tint(.indigo) // expect
+            Text("q").background(Color.blue.opacity(0.2)) // expect
+            Text("r").shadow(color: .gray, radius: Space.xs) // expect
             Text("m").task { try? await Task.sleep(nanoseconds: 1_000_000_000) } // expect
         }
     }
