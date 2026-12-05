@@ -25,6 +25,13 @@ struct DisplayFormatTests {
         #expect(day(Self.date(2026, 11, 28, 1)) == "Yesterday")
     }
 
+    @Test func weekdayGoesFirstOnDatedForms() {
+        func day(_ date: Date) -> String { DisplayFormat.day(date, now: Self.now, calendar: Self.calendar, locale: Self.locale, weekday: true) }
+        #expect(day(Self.date(2026, 11, 5)) == "Thu, Nov 5")
+        #expect(day(Self.date(2025, 11, 5)) == "Wed, Nov 5, 2025")
+        #expect(day(Self.date(2026, 11, 30, 0)) == "Tomorrow")
+    }
+
     @Test func otherDaysShowMonthAndDay() {
         #expect(day(Self.date(2026, 11, 5)) == "Nov 5")
         #expect(day(Self.date(2025, 11, 5)) == "Nov 5, 2025")

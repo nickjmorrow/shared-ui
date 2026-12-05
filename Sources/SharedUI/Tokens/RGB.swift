@@ -6,6 +6,16 @@ public struct RGB: Sendable, Hashable, CustomStringConvertible {
 
     public init(_ hex: UInt32) { self.hex = hex & 0xFFFFFF }
 
+    /// From text a person or a server stored: "#1F6F62", "1f6f62" or the short "#2a8". nil when it isn't a color,
+    /// so the caller picks the fallback: `RGB(hex: label.color)?.color ?? theme.color(.dim)`.
+    public init?(hex text: String) {
+        var digits = Substring(text.trimmingCharacters(in: .whitespacesAndNewlines))
+        if digits.hasPrefix("#") { digits = digits.dropFirst() }
+        if digits.count == 3 { digits = Substring(digits.map { "\($0)\($0)" }.joined()) }
+        guard digits.count == 6, digits.allSatisfy(\.isHexDigit), let value = UInt32(digits, radix: 16) else { return nil }
+        self.init(value)
+    }
+
     public var red: Double { Double((hex >> 16) & 0xFF) / 255 }
     public var green: Double { Double((hex >> 8) & 0xFF) / 255 }
     public var blue: Double { Double(hex & 0xFF) / 255 }
@@ -24,7 +34,9 @@ public struct RGB: Sendable, Hashable, CustomStringConvertible {
         return (max(a, b) + 0.05) / (min(a, b) + 0.05)
     }
 
-    var color: Color { Color(.sRGB, red: red, green: green, blue: blue, opacity: 1) }
+    /// The value as a SwiftUI color, for a color that is data (a label's stored color, a chart stop computed from the
+    /// theme's numbers). A theme's own colors are drawn with `ThemeColor` and `ThemeExtra`, never through this.
+    public var color: Color { Color(.sRGB, red: red, green: green, blue: blue, opacity: 1) }
 }
 
 #if canImport(UIKit)

@@ -20,33 +20,93 @@ public struct Chip: View {
         }
     }
 
+    public enum Size: Sendable, CaseIterable {
+        /// Caption text: a tag or status in a row.
+        case regular
+        /// Body text with more padding: an amount or state that is the row's main fact.
+        case large
+
+        var style: Font.TextStyle { self == .regular ? .caption : .body }
+        var horizontal: CGFloat { self == .regular ? Space.s : Space.m }
+        var vertical: CGFloat { self == .regular ? Space.xxs : Space.xs }
+    }
+
+    private enum Paint { case tone(Tone), custom(Color) }
+
+    @Environment(\.self) private var environment
     let text: String
     let systemImage: String?
-    let tone: Tone
+    private let paint: Paint
     let filled: Bool
+    let size: Size
+    private var iconOnly = false
 
     /// `filled: false` (the default) is a soft tint behind colored text; `filled: true` is a solid fill, for the one
     /// chip on a row that must stand out.
-    public init(_ text: String, systemImage: String? = nil, tone: Tone = .neutral, filled: Bool = false) {
+    public init(_ text: String, systemImage: String? = nil, tone: Tone = .neutral, filled: Bool = false, size: Size = .regular) {
         self.text = text
         self.systemImage = systemImage
-        self.tone = tone
+        paint = .tone(tone)
         self.filled = filled
+        self.size = size
+    }
+
+    /// A chip in a color that is data, not the theme's: a label's or calendar's stored color
+    /// (`RGB(hex: label.color)?.color`). Filled, its text is black or white, whichever reads on the color.
+    public init(_ text: String, systemImage: String? = nil, color: Color, filled: Bool = false, size: Size = .regular) {
+        self.text = text
+        self.systemImage = systemImage
+        paint = .custom(color)
+        self.filled = filled
+        self.size = size
+    }
+
+    /// A chip that is only a symbol: a state mark in a dense row. `label` is what VoiceOver reads.
+    public init(systemImage: String, label: String, tone: Tone = .neutral, filled: Bool = false, size: Size = .regular) {
+        text = label
+        self.systemImage = systemImage
+        paint = .tone(tone)
+        self.filled = filled
+        self.size = size
+        iconOnly = true
+    }
+
+    /// Black or white, whichever has more contrast on a fill of this WCAG luminance (0 to 1).
+    public static func ink(onLuminance luminance: Double) -> RGB {
+        luminance > 0.179 ? RGB(0x000000) : RGB(0xFFFFFF)
+    }
+
+    private var color: AnyShapeStyle {
+        switch paint {
+        case let .tone(tone): AnyShapeStyle(ThemeColor(tone.role))
+        case let .custom(color): AnyShapeStyle(color)
+        }
+    }
+
+    private var ink: AnyShapeStyle {
+        guard filled else { return color }
+        switch paint {
+        case .tone: return AnyShapeStyle(ThemeColor.onAccent)
+        case let .custom(color):
+            let c = color.resolve(in: environment)
+            let luminance = 0.2126 * Double(c.linearRed) + 0.7152 * Double(c.linearGreen) + 0.0722 * Double(c.linearBlue)
+            return AnyShapeStyle(Self.ink(onLuminance: luminance).color)
+        }
     }
 
     public var body: some View {
-        let color = ThemeColor(tone.role)
         HStack(spacing: Space.xs) {
             if let systemImage { Image(systemName: systemImage).imageScale(.small) }
-            Text(text).lineLimit(1)
+            if !iconOnly { Text(text).lineLimit(1) }
         }
-        .font(.caption.weight(.semibold))
+        .modifier(RoleFont(style: size.style, weight: .semibold))
         .monospacedDigit()
-        .foregroundStyle(filled ? AnyShapeStyle(ThemeColor.onAccent) : AnyShapeStyle(color))
-        .padding(.horizontal, Space.s)
-        .padding(.vertical, Space.xxs)
-        .background(filled ? AnyShapeStyle(color) : AnyShapeStyle(color.opacity(0.16)), in: Capsule())
+        .foregroundStyle(ink)
+        .padding(.horizontal, size.horizontal)
+        .padding(.vertical, size.vertical)
+        .background(filled ? color : AnyShapeStyle(color.opacity(0.16)), in: Capsule())
         .accessibilityElement(children: .combine)
+        .accessibilityLabel(text)
     }
 }
 
@@ -56,6 +116,12 @@ public struct Chip: View {
         HStack {
             Chip("Today", systemImage: "sun.max.fill", tone: .accent, filled: true)
             Chip("PR", systemImage: "trophy.fill", tone: .record)
+            Chip(systemImage: "arrow.triangle.2.circlepath", label: "Syncing", tone: .info)
+        }
+        HStack {
+            Chip("Bug", color: RGB(0xD97BB0).color)
+            Chip("Design", color: RGB(0x7FD6CF).color, filled: true)
+            Chip("$42.10", tone: .done, filled: true, size: .large)
         }
     }
     .padding(Space.l)

@@ -1,19 +1,68 @@
 import SwiftUI
 
 /// The one main action on a screen: an accent gradient, `onAccent` label, at least 44 pt tall, full width unless compact.
-/// `.buttonStyle(.primary)` or `.buttonStyle(.primary(compact: true))`.
+/// `.buttonStyle(.primary)` or `.buttonStyle(.primary(compact: true))`. Disabled, it is a field-colored fill with a
+/// faint label. On the Mac, `.controlSize(.small)` makes it a 28 pt control for toolbars and inspectors.
 public struct PrimaryButtonStyle: ButtonStyle {
     public var compact: Bool
     public init(compact: Bool = false) { self.compact = compact }
 
     public func makeBody(configuration: Configuration) -> some View {
+        ButtonBody(configuration: configuration, kind: .primary, fills: !compact)
+    }
+}
+
+/// A secondary action: a field-colored fill with an accent label. Use beside or below a primary button, or alone for
+/// actions that aren't the screen's main job. Disabled, its label is faint. `.controlSize(.small)` as for primary.
+public struct SecondaryButtonStyle: ButtonStyle {
+    public var fills: Bool
+    public init(fills: Bool = true) { self.fills = fills }
+
+    public func makeBody(configuration: Configuration) -> some View {
+        ButtonBody(configuration: configuration, kind: .secondary, fills: fills)
+    }
+}
+
+/// The size of a primary or secondary button for a control size. iOS has one size, because a touch target is never
+/// under 44 pt; on the Mac `.small` and `.mini` are a 28 pt control.
+public enum ButtonMetrics {
+    public static func isSmall(_ controlSize: ControlSize) -> Bool {
+        #if os(macOS)
+        controlSize == .small || controlSize == .mini
+        #else
+        false
+        #endif
+    }
+
+    public static func minHeight(_ controlSize: ControlSize) -> CGFloat { isSmall(controlSize) ? 28 : Target.minimum }
+    public static func radius(_ controlSize: ControlSize) -> CGFloat { isSmall(controlSize) ? Radius.small : Radius.card }
+}
+
+private struct ButtonBody: View {
+    enum Kind { case primary, secondary }
+
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.controlSize) private var controlSize
+    let configuration: ButtonStyleConfiguration
+    let kind: Kind
+    let fills: Bool
+
+    var body: some View {
+        let small = ButtonMetrics.isSmall(controlSize)
+        let shape = RoundedRectangle(cornerRadius: ButtonMetrics.radius(controlSize), style: .continuous)
         PressBody(configuration: configuration) {
             configuration.label
-                .textRole(.headline)
-                .foregroundStyle(ThemeColor.onAccent)
-                .frame(maxWidth: compact ? nil : .infinity, minHeight: Target.minimum)
-                .padding(.horizontal, Space.m)
-                .background(PrimaryFill(pressed: configuration.isPressed))
+                .modifier(RoleFont(style: kind == .primary && !small ? .headline : .subheadline, weight: .semibold))
+                .foregroundStyle(isEnabled ? (kind == .primary ? ThemeColor.onAccent : ThemeColor.accent) : ThemeColor.faint)
+                .frame(maxWidth: fills ? .infinity : nil, minHeight: ButtonMetrics.minHeight(controlSize))
+                .padding(.horizontal, small ? Space.s : Space.m)
+                .background {
+                    if kind == .primary, isEnabled {
+                        PrimaryFill(pressed: configuration.isPressed, shape: shape)
+                    } else {
+                        shape.fill(configuration.isPressed && isEnabled ? ThemeColor.raised : ThemeColor.field)
+                    }
+                }
         }
     }
 }
@@ -23,30 +72,11 @@ private struct PrimaryFill: View {
     @Environment(\.sharedTheme) private var theme
     @Environment(\.colorScheme) private var scheme
     let pressed: Bool
+    let shape: RoundedRectangle
     var body: some View {
         let s = theme.swatch(for: scheme)
-        RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-            .fill(LinearGradient(colors: pressed ? [s.accent.color, s.accent.color] : [s.accentBright.color, s.accent.color],
-                                 startPoint: .top, endPoint: .bottom))
-    }
-}
-
-/// A secondary action: a field-colored fill with an accent label. Use beside or below a primary button, or alone for
-/// actions that aren't the screen's main job.
-public struct SecondaryButtonStyle: ButtonStyle {
-    public var fills: Bool
-    public init(fills: Bool = true) { self.fills = fills }
-
-    public func makeBody(configuration: Configuration) -> some View {
-        PressBody(configuration: configuration) {
-            configuration.label
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(ThemeColor.accent)
-                .frame(maxWidth: fills ? .infinity : nil, minHeight: Target.minimum)
-                .padding(.horizontal, Space.m)
-                .background(configuration.isPressed ? ThemeColor.raised : ThemeColor.field,
-                            in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-        }
+        shape.fill(LinearGradient(colors: pressed ? [s.accent.color, s.accent.color] : [s.accentBright.color, s.accent.color],
+                                  startPoint: .top, endPoint: .bottom))
     }
 }
 
@@ -90,6 +120,13 @@ public extension ButtonStyle where Self == PressableButtonStyle {
         Button("Start workout") {}.buttonStyle(.primary)
         Button("Save") {}.buttonStyle(.primary(compact: true))
         Button("Add exercise") {}.buttonStyle(.secondary)
+        Button("Finish") {}.buttonStyle(.primary).disabled(true)
+        Button("Skip") {}.buttonStyle(.secondary).disabled(true)
+        HStack {
+            Button("Small") {}.buttonStyle(.primary(compact: true))
+            Button("Small") {}.buttonStyle(.secondary(fills: false))
+        }
+        .controlSize(.small)
         Button {} label: { Chip("Tap me", tone: .accent) }.buttonStyle(.pressable)
     }
     .padding(Space.l)

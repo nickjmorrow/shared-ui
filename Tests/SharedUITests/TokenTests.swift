@@ -15,6 +15,13 @@ struct LayoutTests {
         #expect(Set(scale).count == scale.count)
     }
 
+    @Test func radiusScaleIncreases() {
+        let scale = [Radius.xxs, Radius.xs, Radius.small, Radius.control, Radius.card, Radius.widgetInset, Radius.sheet, Radius.widget]
+        #expect(scale == scale.sorted() && Set(scale).count == scale.count)
+        #expect(Radius.xxs == 2 && Radius.xs == 4)
+        #expect(Radius.nested(in: Radius.widget, padding: 6) == Radius.widgetInset)
+    }
+
     @Test func minimumTargetIsApples() { #expect(Target.minimum == 44) }
 }
 
@@ -30,8 +37,60 @@ struct MotionTests {
 struct TextRoleTests {
     @Test func everyRoleIsADynamicTypeStyle() {
         // Each role maps to a text style (so it scales), and roles don't silently share a style and weight.
-        let pairs = TextRole.allCases.map { "\($0.style)-\($0.weight)-\($0.isFigure)" }
+        let pairs = TextRole.allCases.map { "\($0.style)-\($0.weight)-\($0.isFigure)-\($0.isTitle)" }
         #expect(Set(pairs).count == TextRole.allCases.count)    // a figure shares a style with text but has tabular digits
+    }
+
+    @Test func newRolesSitWhereTheirNamesSay() {
+        #expect(TextRole.callout.style == .callout && TextRole.callout.weight == .regular)
+        #expect(TextRole.figureCallout.style == .callout && TextRole.figureCallout.isFigure)
+        #expect(TextRole.figureSecondary.style == .subheadline && TextRole.figureSecondary.isFigure)
+        #expect(TextRole.figureFootnote.style == .footnote && TextRole.figureFootnote.isFigure)
+        #expect(TextRole.titleSmall.style == .title3 && TextRole.titleSmall.isTitle)
+        #expect(TextRole.titleSmall.design(in: .ledger) == .serif)
+        #expect(TextRole.fine.style == .caption2 && TextRole.fine.weight == .regular && !TextRole.fine.isFigure)
+        #expect(!TextRole.body.isFigure && !TextRole.body.isTitle)
+    }
+
+    @Test func heroFigureIsFiftyTwoPointBold() {
+        #expect(TextRole.figureHero.baseSize == 52 && TextRole.figureHero.weight == .bold)
+        #expect(TextRole.figureHero.style == .largeTitle && TextRole.figureHero.isFigure)
+        #expect(TextRole.figureHero.design(in: .coinbox) == .rounded)
+    }
+
+    @Test func baseSizesAreThePlatformsAndNeverUnderTen() {
+        for role in TextRole.allCases { #expect(role.baseSize >= 10, "\(role)") }
+        #expect(TextRole.display.baseSize > TextRole.title.baseSize)
+        #expect(TextRole.title.baseSize > TextRole.body.baseSize)
+        #expect(TextRole.body.baseSize >= TextRole.caption.baseSize)
+        #if os(iOS)
+        #expect(TextRole.body.baseSize == 17 && TextRole.fine.baseSize == 11)
+        #else
+        #expect(TextRole.body.baseSize == 13)
+        #endif
+    }
+
+    @Test func compactDensityIsTheMacsSizesEverywhere() {
+        #expect(TextRole.body.size(in: .compact) == 13)
+        #expect(TextRole.callout.size(in: .compact) == 12)
+        #expect(TextRole.secondary.size(in: .compact) == 11)
+        #expect(TextRole.title.size(in: .compact) == 17)
+        #expect(TextRole.figureHero.size(in: .compact) == 52)
+        #if os(iOS)
+        for role in TextRole.allCases { #expect(role.size(in: .compact) >= 11, "\(role)") }
+        #endif
+        #expect(EnvironmentValues().sharedTextDensity == .standard)
+    }
+
+    @Test func textScaleDefaultsToOne() {
+        var environment = EnvironmentValues()
+        #expect(environment.sharedTextScale == 1)
+        environment.sharedTextScale = 1.4
+        #expect(environment.sharedTextScale == 1.4)
+    }
+
+    @Test func drawingFontIsTheFixedSystemFont() {
+        #expect(Font.drawing(size: 8.5, weight: .medium, design: .serif) == Font.system(size: 8.5, weight: .medium, design: .serif))
     }
 
     @Test func labelIsSmall() { #expect(TextRole.label.style == .caption2) }
@@ -59,7 +118,28 @@ struct TextRoleTests {
     }
 }
 
+struct ButtonMetricsTests {
+    @Test func smallIsAMacSizeOnly() {
+        #expect(ButtonMetrics.minHeight(.regular) == Target.minimum)
+        #expect(ButtonMetrics.minHeight(.large) == Target.minimum)
+        #if os(macOS)
+        #expect(ButtonMetrics.minHeight(.small) == 28 && ButtonMetrics.radius(.small) == Radius.small)
+        #else
+        #expect(ButtonMetrics.minHeight(.small) == Target.minimum && ButtonMetrics.radius(.small) == Radius.card)
+        #endif
+    }
+}
+
 struct ChipTests {
+    @Test func customFillsGetReadableInk() {
+        for fill in [RGB(0xFFCC33), RGB(0x7FD6CF), RGB(0x1F6F62), RGB(0x5C5EDB), RGB(0x000000), RGB(0xFFFFFF), RGB(0x777777)] {
+            let ink = Chip.ink(onLuminance: fill.luminance)
+            #expect(ink.contrast(with: fill) >= 4.5, "\(fill)")
+        }
+    }
+
+    @Test func sizesAreRegularAndLarge() { #expect(Chip.Size.allCases == [.regular, .large]) }
+
     @Test func tonesMapToRoles() {
         #expect(Chip.Tone.neutral.role == .dim)
         #expect(Chip.Tone.accent.role == .accent)

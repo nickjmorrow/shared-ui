@@ -9,7 +9,9 @@ public struct ThemeColor: ShapeStyle, Sendable, Hashable {
     public init(_ role: ColorRole) { self.role = role }
 
     public func resolve(in environment: EnvironmentValues) -> Color {
-        environment.sharedTheme.swatch(for: environment.colorScheme)[role].color
+        let theme = environment.sharedTheme
+        if theme.systemRoles.contains(role), let system = role.systemColor { return system }
+        return theme.swatch(for: environment.colorScheme)[role].color
     }
 
     /// The color as a view filling its space, for APIs that take a view.
@@ -44,11 +46,44 @@ public struct ThemeExtra: ShapeStyle, Sendable, Hashable {
     public init(_ name: String) { self.name = name }
 
     public func resolve(in environment: EnvironmentValues) -> Color {
-        (environment.sharedTheme.extra(name, for: environment.colorScheme) ?? RGB(0xFF00FF)).color
+        let theme = environment.sharedTheme
+        let rgb = theme.extra(name, for: environment.colorScheme) ?? RGB(0xFF00FF)
+        return rgb.color.opacity(theme.extras[name]?.opacity ?? 1)
     }
 
     /// The color as a view filling its space, for APIs that take a view.
     public var view: some View { Rectangle().fill(self) }
+}
+
+/// The see-through fills: what sits over other content instead of replacing it. Use like a role:
+/// `.background(ThemeOverlay.selection, in: shape)`, `ThemeOverlay.scrim.view.ignoresSafeArea()`.
+public enum ThemeOverlay: ShapeStyle, Sendable, Hashable, CaseIterable {
+    /// A selected row or cell that keeps its content readable: the accent at 18%. Over a card, body text stays
+    /// 4.5:1 and secondary text 3:1, so give a selected row's supporting line `ThemeColor.text`.
+    case selection
+    /// Behind a sheet, palette or drawer the app draws itself: black at 35%.
+    case scrim
+    /// A floating panel's shadow: black at 40%. `.shadow` takes a `Color`: `theme.color(.shadow)`, or
+    /// `ThemeOverlay.shadowColor`, which is the same in every theme.
+    case shadow
+
+    public var opacity: Double {
+        switch self {
+        case .selection: 0.18
+        case .scrim: 0.35
+        case .shadow: 0.4
+        }
+    }
+
+    public func resolve(in environment: EnvironmentValues) -> Color {
+        self == .selection ? ThemeColor.accent.resolve(in: environment).opacity(opacity) : Color.black.opacity(opacity)
+    }
+
+    /// The overlay as a view filling its space.
+    public var view: some View { Rectangle().fill(self) }
+
+    public static let scrimColor = Color.black.opacity(ThemeOverlay.scrim.opacity)
+    public static let shadowColor = Color.black.opacity(ThemeOverlay.shadow.opacity)
 }
 
 private struct ThemeRoot: ViewModifier {
@@ -63,16 +98,30 @@ private struct ThemeRoot: ViewModifier {
     }
 }
 
+private struct ListSurface: ViewModifier {
+    @Environment(\.sharedTheme) private var theme
+    func body(content: Content) -> some View {
+        if theme.systemRoles.contains(.background) {
+            content
+        } else {
+            content.scrollContentBackground(.hidden).background(ThemeColor.background, ignoresSafeAreaEdges: .all)
+        }
+    }
+}
+
 public extension View {
     /// The app's root look: sets the theme for everything below, the accent tint, the screen ground,
     /// and dark mode for a dark-only theme. Call it once, on the window's root view (and on each sheet's root on macOS).
     func sharedTheme(_ theme: SharedTheme) -> some View { modifier(ThemeRoot(theme: theme)) }
 
+    /// The theme for a view that draws its own ground: a widget's root (inside its `containerBackground`), a
+    /// toolbar item, a popover. Sets the theme and the accent tint and paints nothing.
+    func themeOnly(_ theme: SharedTheme) -> some View { tint(ThemeColor.accent).environment(\.sharedTheme, theme) }
+
     /// For a `List` or `Form`: the theme's screen ground instead of the system gray. Rows still need
-    /// `.listRowBackground(ThemeColor.card.view)`.
-    func listSurface() -> some View {
-        scrollContentBackground(.hidden).background(ThemeColor.background, ignoresSafeAreaEdges: .all)
-    }
+    /// `.listRowBackground(ThemeColor.card.view)`. Under a system theme it changes nothing: the list keeps the
+    /// platform's own grounds, and its rows need no background.
+    func listSurface() -> some View { modifier(ListSurface()) }
 
     /// For a scrolling screen that is not a `List`: the theme's screen ground behind it.
     func screenSurface() -> some View { background(ThemeColor.background, ignoresSafeAreaEdges: .all) }
@@ -82,12 +131,20 @@ public extension SharedTheme {
     /// A role as a plain `Color` that follows light and dark on its own. This is what an app's old `Theme` enum
     /// passes through while its screens still expect `Color` (see docs/adopting.md); new code uses `ThemeColor`,
     /// which also follows the theme in the environment.
-    func color(_ role: ColorRole) -> Color { adaptive(dark: dark[role], light: light?[role]) }
+    func color(_ role: ColorRole) -> Color {
+        if systemRoles.contains(role), let system = role.systemColor { return system }
+        return adaptive(dark: dark[role], light: light?[role])
+    }
 
     /// One of the theme's own colors as a plain `Color`; magenta if the theme has none by that name.
     func color(extra name: String) -> Color {
         guard let extra = extras[name] else { return RGB(0xFF00FF).color }
-        return adaptive(dark: extra.dark, light: isDarkOnly ? nil : extra.light)
+        return adaptive(dark: extra.dark, light: isDarkOnly ? nil : extra.light).opacity(extra.opacity)
+    }
+
+    /// An overlay as a plain `Color`, for APIs that take one: `.shadow(color: theme.color(.shadow), radius: 24, y: 10)`.
+    func color(_ overlay: ThemeOverlay) -> Color {
+        overlay == .selection ? color(.accent).opacity(overlay.opacity) : Color.black.opacity(overlay.opacity)
     }
 
     private func adaptive(dark: RGB, light: RGB?) -> Color {

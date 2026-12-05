@@ -83,14 +83,33 @@ public struct SharedTheme: Sendable, Hashable {
         /// true for a fill other things sit on (a highlight, a code block's ground); false for something drawn on a
         /// card (an icon, a dot, a tag's text), which must reach 3:1 there.
         public var isSurface: Bool
+        /// The name of another extra this one is drawn on instead of a card (a widget plate's ground): it must reach
+        /// 3:1 there.
+        public var on: String?
+        /// 1 unless the color is drawn see-through (a wash over text, a tint over a photo). Below 1 it is checked as a
+        /// surface is: nothing is promised about reading it as text.
+        public var opacity: Double
 
-        public init(dark: RGB, light: RGB? = nil, isSurface: Bool = false) {
+        public init(dark: RGB, light: RGB? = nil, isSurface: Bool = false, on: String? = nil, opacity: Double = 1) {
             self.dark = dark
             self.light = light
             self.isSurface = isSurface
+            self.on = on
+            self.opacity = opacity
         }
 
         public func rgb(for scheme: ColorScheme) -> RGB { scheme == .light ? light ?? dark : dark }
+    }
+
+    /// A font family for titles in place of a system design, by PostScript name: Almanac's Baskerville.
+    public struct TitleFace: Sendable, Hashable {
+        public var regular: String
+        public var bold: String
+
+        public init(regular: String, bold: String) {
+            self.regular = regular
+            self.bold = bold
+        }
     }
 
     public var name: String
@@ -103,16 +122,29 @@ public struct SharedTheme: Sendable, Hashable {
     public var figureDesign: TitleDesign
     /// The app's own colors by name, beyond the shared roles. Views read them with `ThemeExtra("name")`.
     public var extras: [String: Extra]
+    /// A named font for the title roles and `.titleFace(_:)`, used instead of `titleDesign` when set.
+    public var titleFace: TitleFace?
+    /// The roles drawn with the platform's own semantic colors (grounds, separators, labels) instead of the swatch's
+    /// values, so they follow Increase Contrast and the system's appearance. Empty for a theme with its own palette;
+    /// `SharedTheme.system(…)` fills it. The swatch still holds a close fixed value for each, for the contrast tests
+    /// and for code that needs a number.
+    public var systemRoles: Set<ColorRole>
 
     public init(name: String, dark: Swatch, light: Swatch? = nil, titleDesign: TitleDesign = .standard,
-                figureDesign: TitleDesign = .standard, extras: [String: Extra] = [:]) {
+                figureDesign: TitleDesign = .standard, extras: [String: Extra] = [:], titleFace: TitleFace? = nil,
+                systemRoles: Set<ColorRole> = []) {
         self.name = name
         self.dark = dark
         self.light = light
         self.titleDesign = titleDesign
         self.figureDesign = figureDesign
         self.extras = extras
+        self.titleFace = titleFace
+        self.systemRoles = systemRoles
     }
+
+    /// true when the theme's grounds and labels are the platform's (`SharedTheme.system(…)`).
+    public var usesSystemColors: Bool { !systemRoles.isEmpty }
 
     public var isDarkOnly: Bool { light == nil }
 
@@ -126,9 +158,58 @@ public struct SharedTheme: Sendable, Hashable {
     }
 }
 
+public extension SharedTheme {
+    /// A text-on-fill pair every theme must reach, as a WCAG 2 ratio.
+    struct ContrastPair: Sendable, CustomStringConvertible {
+        public let fg: ColorRole, bg: ColorRole, minimum: Double
+        public var description: String { "\(fg) on \(bg) ≥ \(minimum)" }
+    }
+
+    static let contrastPairs: [ContrastPair] = [
+        ContrastPair(fg: .text, bg: .background, minimum: 7),
+        ContrastPair(fg: .text, bg: .card, minimum: 7),
+        ContrastPair(fg: .text, bg: .raised, minimum: 4.5),
+        ContrastPair(fg: .dim, bg: .background, minimum: 4.5),
+        ContrastPair(fg: .dim, bg: .card, minimum: 4.5),
+        ContrastPair(fg: .dim, bg: .field, minimum: 4.5),
+        ContrastPair(fg: .faint, bg: .card, minimum: 3),
+        ContrastPair(fg: .accent, bg: .card, minimum: 4.5),
+        ContrastPair(fg: .accent, bg: .field, minimum: 4.5),
+        ContrastPair(fg: .onAccent, bg: .accent, minimum: 4.5),
+        ContrastPair(fg: .onAccent, bg: .accentBright, minimum: 4.5),
+        ContrastPair(fg: .done, bg: .card, minimum: 4.5),
+        ContrastPair(fg: .danger, bg: .card, minimum: 4.5),
+        ContrastPair(fg: .warning, bg: .card, minimum: 4.5),
+        ContrastPair(fg: .warning, bg: .background, minimum: 4.5),
+        ContrastPair(fg: .info, bg: .card, minimum: 4.5),
+        ContrastPair(fg: .record, bg: .card, minimum: 4.5),
+    ]
+
+    /// Every contrast minimum this theme misses, one line each; empty when it is readable. The tests run this on the
+    /// built-in themes. An app that builds a theme at run time (from a file the user edits: `RGB(hex:)` for each
+    /// value, then `SharedTheme(name:dark:light:)`) runs it before `.sharedTheme(_:)` and falls back to its built-in
+    /// theme, or shows the lines, when it isn't empty.
+    func contrastProblems() -> [String] {
+        let swatches = [("dark", dark)] + (light.map { [("light", $0)] } ?? [])
+        return swatches.flatMap { label, swatch in
+            Self.contrastPairs.compactMap { pair in
+                let ratio = swatch[pair.fg].contrast(with: swatch[pair.bg])
+                return ratio >= pair.minimum ? nil : "\(name) \(label): \(pair) failed at \((ratio * 100).rounded() / 100)"
+            }
+        }
+    }
+}
+
 extension EnvironmentValues {
     /// The theme `ThemeColor` and the components read. Midnight Sun until an app sets its own.
     @Entry public var sharedTheme: SharedTheme = .midnightSun
+
+    /// Multiplies the size of every text role, chip and button label below. 1 unless the app sets it: for an app's
+    /// own text zoom (Practice's on the Mac), on top of the reader's Dynamic Type size.
+    @Entry public var sharedTextScale: CGFloat = 1
+
+    /// The size table text roles use: the platform's, or the Mac's everywhere for dense chrome.
+    @Entry public var sharedTextDensity: TextDensity = .standard
 }
 
 extension SharedTheme.TitleDesign {

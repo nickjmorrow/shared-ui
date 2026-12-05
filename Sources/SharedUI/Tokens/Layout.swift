@@ -13,10 +13,14 @@ public enum Space {
 
 /// Corner radii. Always continuous corners: `RoundedRectangle(cornerRadius: Radius.card, style: .continuous)`.
 public enum Radius {
+    public static let xxs: CGFloat = 2       // chart bars, progress ticks, the thinnest strokes' ends
+    public static let xs: CGFloat = 4        // grid cells, color swatches, checkboxes, thumbnails in a row
     public static let small: CGFloat = 6     // chips with corners, compact fields
     public static let control: CGFloat = 10  // text fields and compact controls
     public static let card: CGFloat = 12     // cards, primary buttons and grouped content
     public static let sheet: CGFloat = 20
+    public static let widget: CGFloat = 22       // the system's widget container, when a widget draws its own edge
+    public static let widgetInset: CGFloat = 16  // a frame drawn inside the widget container
 
     /// The radius of something inset `padding` inside a shape with radius `outer`: outer = inner + padding,
     /// so nested corners stay concentric. Never below zero.

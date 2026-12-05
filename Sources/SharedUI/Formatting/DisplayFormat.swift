@@ -3,14 +3,15 @@ import Foundation
 /// Text for dates and durations, the same in every app. Money, weights and other units stay in the apps.
 public enum DisplayFormat {
     /// "Today", "Tomorrow", "Yesterday", else "Nov 5", with the year when it isn't this year: "Nov 5, 2025".
-    public static func day(_ date: Date, now: Date = .now, calendar: Calendar = .current, locale: Locale = .current) -> String {
+    /// `weekday: true` puts the day's short name first on the dated forms: "Wed, Nov 5".
+    public static func day(_ date: Date, now: Date = .now, calendar: Calendar = .current, locale: Locale = .current,
+                           weekday: Bool = false) -> String {
         if calendar.isDate(date, inSameDayAs: now) { return "Today" }
         if let next = calendar.date(byAdding: .day, value: 1, to: now), calendar.isDate(date, inSameDayAs: next) { return "Tomorrow" }
         if let prev = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(date, inSameDayAs: prev) { return "Yesterday" }
-        var style = Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, calendar: calendar, timeZone: calendar.timeZone)
-        if calendar.component(.year, from: date) == calendar.component(.year, from: now) {
-            style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone).month(.abbreviated).day()
-        }
+        var style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone).month(.abbreviated).day()
+        if calendar.component(.year, from: date) != calendar.component(.year, from: now) { style = style.year() }
+        if weekday { style = style.weekday(.abbreviated) }
         return date.formatted(style)
     }
 

@@ -5,31 +5,6 @@ import Testing
 /// Every theme, in every appearance it has, must meet these contrast minimums (WCAG 2). A new theme or a changed
 /// value that fails here is not readable enough; fix the value, not the test.
 struct ThemeContrastTests {
-    struct Pair: CustomStringConvertible {
-        let fg: ColorRole, bg: ColorRole, minimum: Double
-        var description: String { "\(fg) on \(bg) ≥ \(minimum)" }
-    }
-
-    static let pairs: [Pair] = [
-        Pair(fg: .text, bg: .background, minimum: 7),
-        Pair(fg: .text, bg: .card, minimum: 7),
-        Pair(fg: .text, bg: .raised, minimum: 4.5),
-        Pair(fg: .dim, bg: .background, minimum: 4.5),
-        Pair(fg: .dim, bg: .card, minimum: 4.5),
-        Pair(fg: .dim, bg: .field, minimum: 4.5),
-        Pair(fg: .faint, bg: .card, minimum: 3),
-        Pair(fg: .accent, bg: .card, minimum: 4.5),
-        Pair(fg: .accent, bg: .field, minimum: 4.5),
-        Pair(fg: .onAccent, bg: .accent, minimum: 4.5),
-        Pair(fg: .onAccent, bg: .accentBright, minimum: 4.5),
-        Pair(fg: .done, bg: .card, minimum: 4.5),
-        Pair(fg: .danger, bg: .card, minimum: 4.5),
-        Pair(fg: .warning, bg: .card, minimum: 4.5),
-        Pair(fg: .warning, bg: .background, minimum: 4.5),
-        Pair(fg: .info, bg: .card, minimum: 4.5),
-        Pair(fg: .record, bg: .card, minimum: 4.5),
-    ]
-
     static var swatches: [(String, Swatch)] {
         SharedTheme.all.flatMap { theme in [("\(theme.name) dark", theme.dark)] + (theme.light.map { [("\(theme.name) light", $0)] } ?? []) }
     }
@@ -37,7 +12,7 @@ struct ThemeContrastTests {
     @Test(arguments: swatches.map(\.0))
     func meetsContrastMinimums(_ name: String) throws {
         let swatch = try #require(Self.swatches.first { $0.0 == name }?.1)
-        for pair in Self.pairs {
+        for pair in SharedTheme.contrastPairs {
             let ratio = swatch[pair.fg].contrast(with: swatch[pair.bg])
             #expect(ratio >= pair.minimum, "\(name): \(pair) failed at \(ratio)")
         }
@@ -46,7 +21,19 @@ struct ThemeContrastTests {
     /// A theme's own colors are drawn on cards (icons, dots, tags), so each must reach 3:1 there unless it is a surface.
     @Test func extrasReadOnACard() {
         for theme in SharedTheme.all {
-            for (name, extra) in theme.extras where !extra.isSurface {
+            for (name, extra) in theme.extras where !extra.isSurface && extra.opacity == 1 {
+                if let groundName = extra.on {
+                    // Drawn on another extra (a widget plate's ground), the same in both appearances unless it has a light value.
+                    guard let ground = theme.extras[groundName] else {
+                        Issue.record("\(theme.name): extra \(name) sits on \(groundName), which the theme doesn't have")
+                        continue
+                    }
+                    for scheme in [ColorScheme.dark, .light] {
+                        let ratio = extra.rgb(for: scheme).contrast(with: ground.rgb(for: scheme))
+                        #expect(ratio >= 3, "\(theme.name): extra \(name) on \(groundName) is \(ratio)")
+                    }
+                    continue
+                }
                 let dark = extra.dark.contrast(with: theme.dark.card)
                 #expect(dark >= 3, "\(theme.name): extra \(name) on a dark card is \(dark)")
                 if let light = theme.light {
@@ -55,6 +42,46 @@ struct ThemeContrastTests {
                 }
             }
         }
+    }
+
+    /// The check an app runs on a theme it builds at run time is the one above.
+    @Test func contrastProblemsNamesWhatFails() {
+        for theme in SharedTheme.all { #expect(theme.contrastProblems().isEmpty, "\(theme.contrastProblems())") }
+        var bad = SharedTheme.forge
+        bad.dark.dim = bad.dark.card
+        let problems = bad.contrastProblems()
+        #expect(problems.contains("Forge dark: dim on card ≥ 4.5 failed at 1.0"), "\(problems)")
+        #expect(problems.allSatisfy { $0.hasPrefix("Forge dark: dim on ") })
+    }
+
+    /// A selected row keeps its text: body text stays 4.5:1 on the selection wash over a card; secondary text only 3:1.
+    @Test func textReadsOnASelectedCard() {
+        func blend(_ top: RGB, over bottom: RGB, _ alpha: Double) -> RGB {
+            func mix(_ a: Double, _ b: Double) -> UInt32 { UInt32(((a * alpha + b * (1 - alpha)) * 255).rounded()) }
+            return RGB(mix(top.red, bottom.red) << 16 | mix(top.green, bottom.green) << 8 | mix(top.blue, bottom.blue))
+        }
+        for (name, swatch) in Self.swatches {
+            let ground = blend(swatch.accent, over: swatch.card, ThemeOverlay.selection.opacity)
+            #expect(swatch.text.contrast(with: ground) >= 4.5, "\(name): text on a selected card is \(swatch.text.contrast(with: ground))")
+            #expect(swatch.dim.contrast(with: ground) >= 3, "\(name): dim on a selected card is \(swatch.dim.contrast(with: ground))")
+        }
+    }
+
+    @Test func overlaysAreSeeThrough() {
+        #expect(ThemeOverlay.allCases.allSatisfy { $0.opacity > 0 && $0.opacity < 0.5 })
+        #expect(ThemeOverlay.scrimColor == Color.black.opacity(0.35))
+        #expect(SharedTheme.forge.color(.shadow) == ThemeOverlay.shadowColor)
+        #expect(SharedTheme.forge.color(.selection) == SharedTheme.forge.color(.accent).opacity(0.18))
+    }
+
+    @Test func extrasCanBeSeeThrough() {
+        var theme = SharedTheme.forge
+        theme.extras["wash"] = .init(dark: RGB(0xFFCC33), opacity: 0.3)
+        var environment = EnvironmentValues()
+        environment.sharedTheme = theme
+        #expect(ThemeExtra("wash").resolve(in: environment) == RGB(0xFFCC33).color.opacity(0.3))
+        #expect(theme.color(extra: "wash") == RGB(0xFFCC33).color.opacity(0.3))
+        #expect(SharedTheme.Extra(dark: RGB(0)).opacity == 1)
     }
 
     @Test func surfacesGetLighterInDarkMode() {
@@ -78,6 +105,14 @@ struct RGBTests {
         #expect(abs(RGB(0x000000).contrast(with: RGB(0xFFFFFF)) - 21) < 0.01)
         #expect(abs(RGB(0x777777).contrast(with: RGB(0xFFFFFF)) - 4.48) < 0.01)
         #expect(RGB(0x123456).contrast(with: RGB(0x123456)) == 1)
+    }
+
+    @Test func readsStoredHexText() {
+        #expect(RGB(hex: "#1F6F62") == RGB(0x1F6F62))
+        #expect(RGB(hex: " 1f6f62\n") == RGB(0x1F6F62))
+        #expect(RGB(hex: "#2a8") == RGB(0x22AA88))
+        for bad in ["", "#", "red", "#12345", "#1234567", "#12345G", "+12345"] { #expect(RGB(hex: bad) == nil, "\(bad)") }
+        #expect(RGB(0x336699).color == Color(.sRGB, red: 0.2, green: 0.4, blue: 0.6, opacity: 1))
     }
 
     @Test func dropsBitsAboveTwentyFour() {
@@ -125,6 +160,53 @@ struct SharedThemeTests {
         #expect(hex(SharedTheme.forge.color(.accent)) == RGB(0xE8794A))
         #expect(hex(SharedTheme.omen.color(extra: "aqua")) == RGB(0x7FD6CF))
         #expect(hex(SharedTheme.omen.color(extra: "no such color")) == RGB(0xFF00FF))
+    }
+
+    /// A system theme leaves grounds and labels to the platform and keeps its accent and status roles as values, so
+    /// those are what the contrast tests above hold to the minimums (against the system's standard grounds).
+    @Test func systemThemesLeaveGroundsAndLabelsToThePlatform() {
+        for theme in [SharedTheme.sprig, .tend, .haunt] {
+            #expect(theme.usesSystemColors && !theme.isDarkOnly, "\(theme.name)")
+            #expect(theme.systemRoles == SharedTheme.platformRoles)
+            #expect(theme.systemRoles.isDisjoint(with: [.accent, .accentBright, .onAccent, .done, .danger, .warning, .info, .record]))
+        }
+        #expect(!SharedTheme.forge.usesSystemColors)
+        #expect(SharedTheme.sprig.dark.accent == RGB(0x6AA89A))
+        #expect(SharedTheme.tend.light?.accent == RGB(0x2E6B4A))
+        #expect(SharedTheme.haunt.light?.accent == RGB(0x5759D6))
+        let made = SharedTheme.system(name: "x", dark: .init(RGB(0x8E90F5), on: RGB(0x0F1030)), light: .init(RGB(0x5C5EDB), on: RGB(0xFFFFFF)))
+        #expect(made.dark.accentBright == made.dark.accent, "bright defaults to the accent")
+        #expect(made.light?.onAccent == RGB(0xFFFFFF))
+    }
+
+    /// A platform role of a system theme is the platform's color, not the swatch's stand-in; an accent is the value.
+    @Test func systemThemeColorsComeFromThePlatform() {
+        let environment = EnvironmentValues()
+        var system = environment
+        system.sharedTheme = .sprig
+        system.colorScheme = .dark
+        var fixed = environment
+        fixed.sharedTheme = .forge
+        #expect(ThemeColor.text.resolve(in: system) == Color.primary)
+        #expect(ThemeColor.dim.resolve(in: system) == Color.secondary)
+        #expect(SharedTheme.sprig.color(.text) == Color.primary)
+        #expect(ThemeColor.text.resolve(in: fixed) != Color.primary)
+        #expect(ThemeColor.accent.resolve(in: system) == RGB(0x6AA89A).color)
+    }
+
+    @Test func widgetPlatesShareTheirNames() {
+        for theme in [SharedTheme.forge, .coinbox, .ledger, .almanac, .omen] {
+            #expect(theme.extras["plateInk"]?.isSurface == true, "\(theme.name)")
+            for name in ["brass", "bone"] { #expect(theme.extras[name] != nil, "\(theme.name) \(name)") }
+        }
+        #expect(SharedTheme.forge.extra("ember", for: .dark) == RGB(0xCF6F45))
+        #expect(SharedTheme.ledger.extra("sage", for: .light) == RGB(0x6AA89A))
+        #expect(SharedTheme.coinbox.extras["brass"]?.on == "plateInk")
+    }
+
+    @Test func almanacTitlesAreBaskerville() {
+        #expect(SharedTheme.almanac.titleFace == SharedTheme.TitleFace(regular: "Baskerville", bold: "Baskerville-SemiBold"))
+        #expect(SharedTheme.ledger.titleFace == nil)
     }
 
     @Test func everyRoleResolves() {

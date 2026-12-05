@@ -19,6 +19,7 @@ public extension SharedTheme {
             done: RGB(0x1D7A45), danger: RGB(0xC23030), warning: RGB(0x9C4A00), info: RGB(0x1F5FC4), record: RGB(0x8A5D00)))
 
     /// Forge's plate: oxblood ground, vermilion accent, brass for records and warnings, patina for done. Dark only.
+    /// Extras: the widget and Live Activity plate (plateInk is its ground).
     static let forge = SharedTheme(
         name: "Forge",
         dark: Swatch(
@@ -26,9 +27,17 @@ public extension SharedTheme {
             field: RGB(0x2E191E), raised: RGB(0x42242B), line: RGB(0x57323A),
             text: RGB(0xF1E7D3), dim: RGB(0xC4AB9C), faint: RGB(0x8C706A),
             accent: RGB(0xE8794A), accentBright: RGB(0xF08C55), onAccent: RGB(0x140A0C),
-            done: RGB(0x86D3AA), danger: RGB(0xFF6B8F), warning: RGB(0xDCB565), info: RGB(0x86B9D8), record: RGB(0xDCB565)))
+            done: RGB(0x86D3AA), danger: RGB(0xFF6B8F), warning: RGB(0xDCB565), info: RGB(0x86B9D8), record: RGB(0xDCB565)),
+        extras: [
+            "plateInk": Extra(dark: RGB(0x2A1518), isSurface: true),
+            "ember": Extra(dark: RGB(0xCF6F45), on: "plateInk"),
+            "bone": Extra(dark: RGB(0xE8DCC0), on: "plateInk"),
+            "brass": Extra(dark: RGB(0xC9A85C), on: "plateInk"),
+        ])
 
     /// Coinbox's ember: indigo ink with a fire accent, gold for warnings and records, rounded money figures. Dark only.
+    /// Extras: the widget's plate (plateInk is its ground; the widget's old names ember, mint, rose and dim are brass,
+    /// bone, ember and plateMuted).
     static let coinbox = SharedTheme(
         name: "Coinbox",
         dark: Swatch(
@@ -37,10 +46,18 @@ public extension SharedTheme {
             text: RGB(0xE8EAF8), dim: RGB(0xA6ABCF), faint: RGB(0x6F7499),
             accent: RGB(0xFF8A3D), accentBright: RGB(0xFFA55C), onAccent: RGB(0x0A0B19),
             done: RGB(0x5FE3B4), danger: RGB(0xFF5C8A), warning: RGB(0xFFD25A), info: RGB(0x67C6FF), record: RGB(0xFFD25A)),
-        figureDesign: .rounded)
+        figureDesign: .rounded,
+        extras: [
+            "plateInk": Extra(dark: RGB(0x161B2E), isSurface: true),
+            "brass": Extra(dark: RGB(0xC9A85C), on: "plateInk"),
+            "bone": Extra(dark: RGB(0xE8DCC0), on: "plateInk"),
+            "ember": Extra(dark: RGB(0xCF6F45), on: "plateInk"),
+            "plateMuted": Extra(dark: RGB(0x8D8A80), on: "plateInk"),
+        ])
 
     /// Ledger's Vault: warm graphite and ivory with gold leaf, serif titles. Its bars and sidebar sit darker than the
     /// content ground. Dark only, figures monospaced. accentBright and record are Ledger's yellow, warning its orange, onAccent its bar.
+    /// Extras: the widget's plate (plateInk is its ground).
     static let ledger = SharedTheme(
         name: "Ledger",
         dark: Swatch(
@@ -49,7 +66,14 @@ public extension SharedTheme {
             text: RGB(0xEDE5D4), dim: RGB(0xB7AD9A), faint: RGB(0x8C8371),
             accent: RGB(0xC9A55A), accentBright: RGB(0xD6BF72), onAccent: RGB(0x0F0D0B),
             done: RGB(0x8FB68A), danger: RGB(0xD47C68), warning: RGB(0xD39A5E), info: RGB(0x90A8CA), record: RGB(0xD6BF72)),
-        titleDesign: .serif, figureDesign: .monospaced)
+        titleDesign: .serif, figureDesign: .monospaced,
+        extras: [
+            "plateInk": Extra(dark: RGB(0x0F2321), isSurface: true),
+            "brass": Extra(dark: RGB(0xC9A85C), on: "plateInk"),
+            "bone": Extra(dark: RGB(0xE8DCC0), on: "plateInk"),
+            "sage": Extra(dark: RGB(0x6AA89A), on: "plateInk"),
+            "plateMuted": Extra(dark: RGB(0x8D8A80), on: "plateInk"),
+        ])
 
     /// Grimoire's Midnight Sun: the shared theme with Grimoire's own surfaces (its panels are the bar color in dark and
     /// white in light, its borders the raised color) and its warning, which is the accent. Extras: tag, code and the
@@ -101,6 +125,7 @@ public extension SharedTheme {
     /// Almanac's tarot deck: black card stock, gold foil, warm white ink, serif titles. Dark only. Its muted text was
     /// the ink at 62%; here it is that blend as a solid. The field, raised, faint and status values are new: the app
     /// had none.
+    /// Titles are set in Baskerville. Extras: the widget's plate (plateInk is its ground).
     static let almanac = SharedTheme(
         name: "Almanac",
         dark: Swatch(
@@ -109,7 +134,14 @@ public extension SharedTheme {
             text: RGB(0xF2EDE3), dim: RGB(0x9A9790), faint: RGB(0x6E6B64),
             accent: RGB(0xC2A453), accentBright: RGB(0xD0B56A), onAccent: RGB(0x0B0A08),
             done: RGB(0x8FB68A), danger: RGB(0xD47C68), warning: RGB(0xD39A5E), info: RGB(0x90A8CA), record: RGB(0xC2A453)),
-        titleDesign: .serif)
+        titleDesign: .serif,
+        extras: [
+            "plateInk": Extra(dark: RGB(0x161B2E), isSurface: true),
+            "brass": Extra(dark: RGB(0xC9A85C), on: "plateInk"),
+            "bone": Extra(dark: RGB(0xE8DCC0), on: "plateInk"),
+            "plateMuted": Extra(dark: RGB(0x8D8A80), on: "plateInk"),
+        ],
+        titleFace: TitleFace(regular: "Baskerville", bold: "Baskerville-SemiBold"))
 
     /// Omen: the tarot ink ground with lavender text and a gold accent. Dark only. The card, field, raised, faint and
     /// status values are new: the app had none. Extras: the temperature ramp's stops (aqua, gold, orchid) and the
@@ -135,23 +167,32 @@ public extension SharedTheme {
             "verdigris": Extra(dark: RGB(0x6AA89A)),
         ])
 
-    /// Sprig: the system's grounds and labels written as fixed values, with the icon's sage and teal as the accent and
-    /// its star gold as record. Secondary text is darker than the system's so it reaches 4.5:1. A fixed value doesn't
-    /// follow Increase Contrast the way a system color does.
-    static let sprig = SharedTheme(
+    /// Sprig: the system look with the icon's sage (dark) and teal (light) as the accent and its star gold as record.
+    /// Grounds, separators and labels are the platform's own colors.
+    static let sprig = SharedTheme.system(
         name: "Sprig",
-        dark: Swatch(
-            background: RGB(0x000000), bar: RGB(0x000000), card: RGB(0x1C1C1E),
-            field: RGB(0x2C2C2E), raised: RGB(0x363638), line: RGB(0x38383A),
-            text: RGB(0xFFFFFF), dim: RGB(0x939399), faint: RGB(0x696969),
-            accent: RGB(0x6AA89A), accentBright: RGB(0x7DB8AA), onAccent: RGB(0x0F2321),
-            done: RGB(0x30D158), danger: RGB(0xFF453A), warning: RGB(0xFF9F0A), info: RGB(0x0A84FF), record: RGB(0xFFD60A)),
-        light: Swatch(
-            background: RGB(0xFFFFFF), bar: RGB(0xFFFFFF), card: RGB(0xF2F2F7),
-            field: RGB(0xEEEEF0), raised: RGB(0xE5E5EA), line: RGB(0xC6C6C8),
-            text: RGB(0x000000), dim: RGB(0x6B6B6E), faint: RGB(0x8A8A8A),
-            accent: RGB(0x1F6F62), accentBright: RGB(0x257D6F), onAccent: RGB(0xFFFFFF),
-            done: RGB(0x207E39), danger: RGB(0xD70015), warning: RGB(0xC93400), info: RGB(0x0040DD), record: RGB(0x916600)))
+        dark: Accent(RGB(0x6AA89A), bright: RGB(0x7DB8AA), on: RGB(0x0F2321)),
+        light: Accent(RGB(0x1F6F62), bright: RGB(0x257D6F), on: RGB(0xFFFFFF)))
+
+    /// Tend: the system look with a moss accent. Light is the app's moss; the dark value is new and lighter, because
+    /// the app's one moss is 2.7:1 on a dark card.
+    static let tend = SharedTheme.system(
+        name: "Tend",
+        dark: Accent(RGB(0x7CC29B), on: RGB(0x0F2318)),
+        light: Accent(RGB(0x2E6B4A), on: RGB(0xFFFFFF)))
+
+    /// Haunt: the system look with a bluish indigo accent. Light is the app's indigo a shade darker (`#5C5EDB` is 4.4:1
+    /// on a field); the dark value is new and lighter, because that indigo is 3.3:1 on a dark card. Extras: the list colors (sun for want, teal for
+    /// been, sky for none), darker in light so they read on a card.
+    static let haunt = SharedTheme.system(
+        name: "Haunt",
+        dark: Accent(RGB(0x8E90F5), on: RGB(0x0F1030)),
+        light: Accent(RGB(0x5759D6), on: RGB(0xFFFFFF)),
+        extras: [
+            "sun": Extra(dark: RGB(0xEDBD38), light: RGB(0x8A6400)),
+            "teal": Extra(dark: RGB(0x33A89E), light: RGB(0x1F7A72)),
+            "sky": Extra(dark: RGB(0x4F94DB), light: RGB(0x2F6FB0)),
+        ])
 
     /// Cauldron's fire plate: oxblood ground, cream text, brass as the one accent. Dark only. The bar, field, faint,
     /// done, warning and info values are new: the app had none.
@@ -192,5 +233,5 @@ public extension SharedTheme {
         ])
 
     /// Every theme above, for tests and previews.
-    static let all: [SharedTheme] = [.midnightSun, .forge, .coinbox, .ledger, .grimoire, .practice, .almanac, .omen, .sprig, .cauldron, .stacks]
+    static let all: [SharedTheme] = [.midnightSun, .forge, .coinbox, .ledger, .grimoire, .practice, .almanac, .omen, .sprig, .tend, .haunt, .cauldron, .stacks]
 }
