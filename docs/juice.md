@@ -58,7 +58,7 @@ The app then bumps SharedUI, runs `lint/sync`, and builds the screens from roles
 | The ivory palette | `.almanac`'s light swatch; dim, faint and the accent are darker than the mockup so they can be read, and the mockup's vermilion is the `accentFill` extra for fills |
 | Libre Caslon Display titles | `.almanac`'s title face, with Baskerville wherever the font isn't bundled |
 | White cards with a hairline and a faint shadow | `.almanac`'s `lightCardStyle: .outlined`: every `Card` and `.cardSurface(…)` draws it |
-| Weekend columns | `ThemeOverlay.band` |
+| Weekend columns | `ThemeOverlay.band` (a gold wash from 0.5.5) |
 | An event card with its color as the leading edge | `.cardSurface(.compact, edge: color)` |
 | The forecast chip's weather colors | `Chip(…).multicolorSymbol()` |
 | "End series" | `Button(role: .destructive)` with `.buttonStyle(.secondary)` |

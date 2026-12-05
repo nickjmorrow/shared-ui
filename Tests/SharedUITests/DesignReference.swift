@@ -110,7 +110,7 @@ enum DesignReference {
         .button-primary, .button-secondary { display: flex; align-items: center; justify-content: center; width: 100%; min-height: \(px(ButtonMetrics.minHeight(.regular))); padding: 0 var(--space-m); border: 0; border-radius: var(--radius-card); font: 600 \(px(Font.TextStyle.headline.phoneSize)) var(--font-text); }
         .button-primary { background: linear-gradient(var(--color-accent-bright), var(--color-accent)); color: var(--color-on-accent); }
         .button-secondary { background: var(--color-field); color: var(--color-accent); font-size: \(px(Font.TextStyle.subheadline.phoneSize)); }
-        .button-secondary.destructive { color: var(--color-danger); }
+        .button-secondary.destructive { color: var(--color-danger); box-shadow: inset 0 0 0 1px var(--color-danger); }
         .button-primary.compact, .button-secondary.compact { width: auto; display: inline-flex; }
         .button-primary:disabled, .button-secondary:disabled { background: var(--color-field); color: var(--color-faint); }
         .button-primary:active { background: var(--color-accent); transform: scale(var(--press-scale)); transition: transform var(--motion-press); }
@@ -135,7 +135,7 @@ enum DesignReference {
         .card.rows { padding: 0; overflow: hidden; }
         .card.rows > .row + .row { border-top: 1px solid var(--color-line); }
         .card.hugs { display: inline-block; }
-        .card.edged { padding-left: calc(\(px(CardDensity.compact.padding)) + var(--card-edge)); border-left: 0; background: linear-gradient(to right, var(--edge, var(--color-info)) var(--card-edge), var(--color-card) var(--card-edge)); }
+        .card.edged { padding-left: calc(\(px(CardDensity.compact.padding)) + var(--card-edge)); box-shadow: inset var(--card-edge) 0 0 0 var(--edge, var(--color-info)), var(--card-border), var(--card-shadow); }
         .inset { display: inline-block; padding: var(--space-m); border-radius: var(--radius-control); background: var(--color-field); color: var(--color-text); }
         .inset.compact { padding: var(--space-s); border-radius: var(--radius-small); }
         .row { display: flex; align-items: center; gap: var(--space-m); min-height: var(--target-minimum); padding: var(--space-m) var(--space-l); color: var(--color-text); }
@@ -144,7 +144,7 @@ enum DesignReference {
         .empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-s); padding: var(--space-xl); text-align: center; color: var(--color-dim); }
         .empty-state .title { color: var(--color-text); }
         .selected { background: color-mix(in srgb, var(--color-accent) var(--overlay-selection), transparent); }
-        .band { background: color-mix(in srgb, var(--color-line) var(--overlay-band), transparent); }
+        .band { background: var(--band); }
         .screen { background: var(--color-background); color: var(--color-text); padding: var(--space-l); display: flex; flex-direction: column; gap: var(--space-xl); font: 400 \(px(Font.TextStyle.body.phoneSize)) var(--font-text); }
         .bar { background: var(--color-bar); }
 
@@ -177,7 +177,8 @@ enum DesignReference {
         let border = style.borderWidth > 0 ? "inset 0 0 0 \(px(style.borderWidth)) var(--color-line)" : "none"
         let drop = shadow.opacity > 0
             ? "0 \(px(shadow.y)) \(px(shadow.radius)) color-mix(in srgb, \(ink) \(percent(shadow.opacity)), transparent)" : "none"
-        return "  --card-border: \(border);\n  --card-shadow: \(drop);\n"
+        let band = theme.bandTint(for: scheme)
+        return "  --card-border: \(border);\n  --card-shadow: \(drop);\n  --band: color-mix(in srgb, \(hex(band.color)) \(percent(band.opacity)), transparent);\n"
     }
 
     static func themeCSS(_ theme: SharedTheme) -> String {
@@ -217,7 +218,7 @@ enum DesignReference {
     <div class="role-label section-label">Cards and surfaces</div>
     <div class="card"><div class="role-headline">Card</div><div class="role-secondary" style="color: var(--color-dim)">Grouped content: 16 padding, 12 radius</div></div>
     <div class="card compact">Compact card: 12 padding, 10 radius</div>
-    <div class="card compact edged"><div class="role-headline">Edged card</div><div class="role-secondary" style="color: var(--color-dim)">A row whose color is data</div></div>
+    <div class="card compact edged"><div class="role-headline">Edged card</div><div class="role-secondary" style="color: var(--color-dim)">A row whose color is data; the edge covers the outline</div></div>
     <div class="card"><div class="inset">Inset surface, set into a card</div></div>
     <div class="card rows"><div class="row">List row<span class="value">Value</span></div><div class="row selected">Selected row<span class="value" style="color: var(--color-text)">Value</span></div><div class="row band">Banded row<span class="value">Value</span></div></div>
     <div class="role-label section-label">SectionLabel <span class="role-caption">3</span></div>
@@ -280,7 +281,8 @@ enum DesignReference {
         </head>
         <body>
         <!-- \(note) -->
-        \(body)</body>
+        \(body)<script>document.documentElement.dataset.height = document.body.scrollHeight</script>
+        </body>
         </html>
 
         """
@@ -306,7 +308,7 @@ enum DesignReference {
         - Color is used by role, one value per role: background (screens), bar (bars, sheets), card (grouped content), field (inputs, secondary buttons), raised (pressed, selected), line (separators), text, dim (secondary text), faint (decoration only), accent (what you can act on, one accent only), accentBright, onAccent, done, danger, warning, info, record.
         - Contrast: text on card and background at least 7:1, dim and accent and status colors on a card at least 4.5:1, faint at least 3:1, onAccent on accent at least 4.5:1.
         - Tappable things are at least 44 pt tall. Motion is quick and never bouncy (\(motions.prefix(3).map { "\($0.0) \(ms($0.1))" }.joined(separator: ", "))).
-        - Components that exist, use them by these names where they fit: primary button (accent gradient fill, 44 tall, radius 12), secondary button (field fill, accent text; danger text when destructive), Chip (capsule tag; tones neutral, accent, done, danger, warning, info, record; soft, filled, large, outlined, quiet), FilterChip (on/off capsule, 32 tall; solid, soft, outlined), Card (card color, 16 padding, radius 12; compact 12/10; edged with a 3 pt colored leading edge; a theme may outline its cards with a 1 pt line and a faint shadow), inset surface (field color block inside a card), list rows on the card color with line separators, SectionLabel (small capitals over a group, optional count), EmptyState (title, message, optional action).
+        - Components that exist, use them by these names where they fit: primary button (accent gradient fill, 44 tall, radius 12), secondary button (field fill, accent text; danger text and a 1 pt danger outline when destructive), Chip (capsule tag; tones neutral, accent, done, danger, warning, info, record; soft, filled, large, outlined, quiet), FilterChip (on/off capsule, 32 tall; solid, soft, outlined), Card (card color, 16 padding, radius 12; compact 12/10; edged with a 3 pt colored leading edge that covers any outline; a theme may outline its cards with a 1 pt line and a faint shadow), inset surface (field color block inside a card), list rows on the card color with line separators, SectionLabel (small capitals over a group, optional count), EmptyState (title, message, optional action).
 
         Open, propose freely:
         - The palette: a value for each color role above (and for dark and light if both are shown), plus any extra named colors the design needs.

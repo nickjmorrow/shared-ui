@@ -404,3 +404,36 @@ The mockup's primary button and add button are black ink, not the accent. Shared
 | App | Can drop | Use |
 | --- | --- | --- |
 | Every other app | Nothing | Before a redesign pass with Juice, follow [juice.md](juice.md) |
+
+## Moving from 0.5.4 to 0.5.5
+
+Additive, and no call site has to change. Three things draw differently: Almanac's band, every destructive secondary button, and the edge of an edged card on an outlined theme.
+
+- `ThemeOverlay.band` is now a value each theme can set (`SharedTheme.band` and `lightBand`, a `BandTint` of a color and an opacity). A theme that sets neither keeps the line color at 45%, so nothing moves for the other twelve themes (`onlyAlmanacTintsItsBand`).
+- `Button(role: .destructive)` with `.buttonStyle(.secondary)` gains a 1 pt outline in the danger color. On a theme whose accent is a red, the danger color alone did not tell the button from an ordinary secondary one; the outline does, in every theme (`aDestructiveSecondaryButtonDiffersInFormNotOnlyHue`). Coinbox's "Clear plan" gains the outline; so does Almanac's "End series".
+- `.cardSurface(_:edge:)` draws the edge over the card's outline. On an outlined theme (Almanac in light) the 1 pt outline covered the outer point of the 3 pt edge, so 2 pt of color showed; now all 3 pt do (`anEdgeCoversTheOutline`, a pixel test). Flat themes draw as before.
+- `Chip.multicolorSymbol()` only colors a symbol that has a multicolor variant, which for weather means the `.fill` names (`cloud.sun.fill`, not `cloud.sun`). An outline name stays one color.
+- The reference PNGs in `docs/reference` are cropped to the page, with no empty block at the bottom.
+
+### Almanac
+
+The line color at 45% was 1.08:1 against the ivory ground, too faint to read as a column. `.almanac` now sets a warm gold wash in both appearances. Measured over the theme's own surfaces (WCAG contrast, composited color in brackets):
+
+| Appearance | Band | Over | Band against ground | Text | Dim text |
+|---|---|---|---|---|---|
+| Light | `D9A441` at 18% | background `FAF9F6` (`F4EAD5`) | 1.13:1 | 15.17:1 | 4.55:1 |
+| Light | `D9A441` at 18% | card `FFFFFF` (`F8EFDD`) | 1.14:1 | 15.86:1 | 4.75:1 |
+| Dark | `C2A453` at 14% | background (`252012`) | 1.22:1 | 13.91:1 | 5.57:1 |
+| Dark | `C2A453` at 14% | card (`2D2719`) | 1.25:1 | 12.71:1 | 5.09:1 |
+
+The accent `C23B23` on the light band over the background is 4.46:1, just under 4.5:1: keep accent-colored text on a band to title sizes, or put it in `ThemeColor.text`. `textReadsOnATintedBandAndTheBandShows` holds text at 7:1, dim text at 4.5:1 and the band at 1.12:1 or more.
+
+| In Almanac | What changes |
+|---|---|
+| Weekend columns already on `ThemeOverlay.band` | Nothing: they pick up the gold wash on the bump |
+| Any remaining `Weekend.fill` or `info.soft()` behind weekend columns | `ThemeOverlay.band`, as in 0.5.4 |
+| "End series" (`role: .destructive`, `.secondary`) | Nothing: it gains the outline |
+| Edged event cards in light | Nothing: the edge shows its full 3 pt |
+| Weather chip symbols | Use the `.fill` names with `.multicolorSymbol()` |
+
+Not fixed: the white cloud of `cloud.sun.fill` is faint on the light chip fill `EFEDE8`. A multicolor symbol's white is the system's, and a darker fill or a hairline for one symbol would change every chip. Keep the chip's text label beside the symbol, so the symbol is never the only carrier of the meaning.

@@ -15,11 +15,15 @@ chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 [ -x "$chrome" ] || { echo "Google Chrome not found at $chrome"; exit 1; }
 for html in docs/reference/*.html; do
     png="${html%.html}.png"
-    # One 430 pt column per appearance; tall enough for the whole reference.
+    # One 430 pt column per appearance.
     width=430
     grep -q 'scheme-light' "$html" && width=860
+    # The page reports its own height, so the image ends where the reference does.
+    height=$("$chrome" --headless=new --disable-gpu --window-size="$width,800" --dump-dom "file://$PWD/$html" 2>/dev/null \
+        | grep -o 'data-height="[0-9]*"' | grep -o '[0-9]*' | head -1)
+    [ -n "$height" ] || { echo "Could not measure $html"; exit 1; }
     "$chrome" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
-        --window-size="$width,3300" --screenshot="$PWD/${png%.png}.tmp.png" "file://$PWD/$html" >/dev/null 2>&1 || true
+        --window-size="$width,$height" --screenshot="$PWD/${png%.png}.tmp.png" "file://$PWD/$html" >/dev/null 2>&1 || true
     [ -s "${png%.png}.tmp.png" ] || { echo "Chrome did not render $html"; exit 1; }
     mv "${png%.png}.tmp.png" "$png"
     # Which HTML the image was made from, so scripts/check can tell when it is stale.
