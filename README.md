@@ -1,8 +1,8 @@
 # SharedUI
 
-A small SwiftUI package of design tokens and components for the Apple apps (iOS 18+, macOS 15+, Swift 6). It holds what the apps were each writing by hand, which [docs/survey.md](docs/survey.md) counts app by app: a palette of color roles with light and dark values, text roles on Dynamic Type, a spacing and radius scale, motion that respects Reduce Motion, and the few components that at least three apps repeat.
+A small SwiftUI package of design tokens and components for the Apple apps (iOS 18+, macOS 15+, watchOS 11+, Swift 6). It holds what the apps were each writing by hand, which [docs/survey.md](docs/survey.md) counts app by app: a palette of color roles with light and dark values, text roles on Dynamic Type, a spacing and radius scale, motion that respects Reduce Motion, and the few components that at least three apps repeat.
 
-It is written for coding agents as much as people: [AGENTS.md](AGENTS.md) is the short rule set an agent follows when building UI in an app, and lint rules catch drift in the app's own check: color literals, fixed font sizes, literal corner radii, outdated SwiftUI calls, and checks switched off with a suppression comment. Each lint message names the replacement.
+It is written for coding agents as much as people: [AGENTS.md](AGENTS.md) is the short rule set an agent follows when building UI in an app, and lint rules catch drift in the app's own check: color literals, named colors used as styles, fixed font sizes, literal corner radii, outdated SwiftUI calls, and checks switched off with a suppression comment. Each lint message names the replacement.
 
 ## What's in it
 
@@ -12,17 +12,20 @@ It is written for coding agents as much as people: [AGENTS.md](AGENTS.md) is the
 | `SharedTheme.system(name:dark:light:)` | A theme for an app that keeps the system look: grounds, separators and labels are the platform's semantic colors (they follow Increase Contrast), the app supplies its accent. `.sprig`, `.tend` and `.haunt` are built on it |
 | `ThemeColor` | A color role resolved against the theme and appearance: `ThemeColor.text`, `.dim`, `.card`, `.accent`, `.warning`… |
 | `ThemeExtra` | One of a theme's own colors beyond the roles (`extras`): a kind tint, a highlight, a chart stop, a widget plate (`plateInk`, `brass`, `bone`…); an extra can be see-through |
-| `ThemeOverlay` | The see-through fills: `.selection`, `.scrim`, `.shadow` |
+| `ThemeOverlay` | The see-through fills: `.selection`, `.scrim`, `.shadow`, `.lift` |
+| `ThemeColor.<role>.soft(_:)`, `SoftTint` | A role as a soft fill behind its own text: callout 12%, chip 16%, mark 18% |
 | `theme.color(_:)`, `RGB.platformColor` | A role as a plain `Color`, for APIs that take one and for an app's old `Theme` enum while it moves over; the value for AppKit and UIKit text |
-| `RGB(hex:)`, `RGB.color` | A stored, user-picked color from its hex text |
+| `RGB(hex:)`, `RGB.color`, `RGB.ink` | A stored, user-picked color from its hex text; black or white, whichever reads on it |
 | `theme.contrastProblems()` | The contrast check the tests run, for a theme an app builds at run time |
 | `.textRole(_:)` | Fonts by job: display, title, titleSmall, headline, body, callout, secondary, footnote, caption, columnHeader, fine, label, and figures from figureSmall to figureHero |
 | `.titleFace(_:)`, `.sharedTextDensity(_:)`, `.sharedTextScale(_:)`, `Font.drawing(size:)` | The theme's title face at any text style; the Mac's sizes everywhere for dense chrome; an app's own text zoom; a fixed size for a drawing scaled as a whole |
 | `Space`, `Radius`, `Target` | Spacing scale, corner radii from 2 to the widget's 22 (with `Radius.nested(in:padding:)`), the 44 pt minimum |
 | `Motion`, `.animate(_:value:)`, `.enters(from:)` | Durations and Reduce Motion fallbacks |
 | `.buttonStyle(.primary / .secondary / .pressable)` | The main action, other actions, custom-drawn tappables; a disabled look, and a 28 pt size on the Mac with `.controlSize(.small)` |
-| `Card`, `.cardSurface()` | Grouped content outside a list |
+| `Card`, `.cardSurface()`, `.cardSurface(.compact / .rows)` | Grouped content outside a list; a tighter card for Mac lists; a group of rows |
+| `.onProminentButton()` | The label of a system `.borderedProminent` button in the theme's on-accent color |
 | `Chip` | Status and tags, soft or filled, regular or large, in a tone or a stored color, or a symbol alone |
+| `FilterChip` | A filter or choice you tap on and off: solid or soft, capsule or rounded, with a count or a trailing symbol; wraps at accessibility sizes |
 | `SectionLabel` | Small-capitals group label with an optional count |
 | `EmptyState` | `ContentUnavailableView` in the theme |
 | `.sharedTheme(_:)`, `.themeOnly(_:)`, `.listSurface()`, `.screenSurface()` | Root look; the theme without a painted ground (widgets, toolbars); themed lists and screens |
@@ -34,18 +37,18 @@ Every component has a `#Preview`. Tests check every theme's contrast for each te
 
 [docs/adopting.md](docs/adopting.md) is the full recipe. In short:
 
-1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.5.0")`, or `packages:` in an XcodeGen `project.yml`.
+1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.5.1")`, or `packages:` in an XcodeGen `project.yml`.
 2. Set `.sharedTheme(.<app>)` on the root view.
 3. Make the app's old `Theme` enum pass through to the shared values (`SharedTheme.<app>.color(.background)`), so every screen draws from SharedUI at once with nothing changing on screen.
 4. Copy the lint rules and checker into the app with `lint/sync <app folder>`, and run `lint/shared-ui/shared-ui-lint <UI folders>` from the app's `scripts/check`. It applies [the rules](lint/consumer.swiftlint.yml) and fails on suppressions not listed in the app's `lint/suppressions.allow`, which can also leave a file out of the rules (`file | exclude | reason`). The copy carries a hash, so a rule weakened inside an app fails that app's check.
 5. Replace what the rules flag, then swap in the shared components, one screen at a time.
 
-To release, tag `main` (`git tag -a 0.5.0 -m …`), push the tag, then in each app bump `from:`, update `Package.resolved` and run `lint/sync` again. What each app can drop on the way from 0.4.0 to 0.5.0 is at the end of [docs/adopting.md](docs/adopting.md).
+To release, tag `main` (`git tag -a 0.5.1 -m …`), push the tag, then in each app bump `from:`, update `Package.resolved` and run `lint/sync` again. What each app can drop on the way from 0.4.0 to 0.5.0, and from 0.5.0 to 0.5.1, is at the end of [docs/adopting.md](docs/adopting.md).
 
 ## Working on it
 
 ```bash
-scripts/check          # format, lint, the consumer lint rules and suppression check against lint/fixtures, tests, an iOS simulator build
+scripts/check          # format, lint, the consumer lint rules and suppression check against lint/fixtures, tests, iOS and watchOS simulator builds
 scripts/check --fast   # everything before the tests
 swiftformat .          # fix formatting
 ```

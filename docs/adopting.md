@@ -39,7 +39,7 @@ Read [AGENTS.md](../AGENTS.md) first. Run the app's `scripts/check` after every 
 In the app's UI package:
 
 ```swift
-dependencies: [.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.5.0")],
+dependencies: [.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.5.1")],
 targets: [
     .target(name: "AppUI", dependencies: [.product(name: "SharedUI", package: "shared-ui")]),
 ]
@@ -49,7 +49,7 @@ An XcodeGen app with no UI package adds it in `project.yml`:
 
 ```yaml
 packages:
-  SharedUI: { url: https://github.com/nickjmorrow/shared-ui, from: 0.5.0 }
+  SharedUI: { url: https://github.com/nickjmorrow/shared-ui, from: 0.5.1 }
 targets:
   App:
     dependencies:
@@ -265,3 +265,40 @@ Asked for and not built:
 - A Dynamic Type cap helper. `.dynamicTypeSize(...DynamicTypeSize.xLarge)` is one line of SwiftUI and one app caps.
 - A new `Color` accessor. `SharedTheme.<app>.color(_:)` and `color(extra:)` already return `Color`.
 - A long weekday date ("Friday, November 5"). One app draws it.
+
+## Moving from 0.5.0 to 0.5.1
+
+0.5.1 only adds; nothing an app compiles against 0.5.0 changes. Bump `from:` to `0.5.1`, update `Package.resolved`, run `lint/sync`, then drop what the table lists. One value changed: a system theme's light `warning` is `#B45100` (was `#C93400`), so warnings in Sprig, Tend and Haunt are a burnt orange in light mode instead of a red-orange. An orange can't be lighter and keep 4.5:1 on a light card.
+
+`lint/sync` brings one new rule, `shared_ui_named_color`: a named SwiftUI color used as a style (`.foregroundStyle(.red)`, `.fill(.green)`, `.tint(.indigo)`, `Color.orange`). The message names the role for each. It leaves `.white`, `.black` and `.clear` alone (masks, photo overlays, ink on a data color), and `.primary` / `.secondary`: those are right under a system theme and a regex can't see which theme an app has, so in a fixed-theme app write `ThemeColor.text` and `.dim` by hand.
+
+| App | Workaround in the app | Replace with |
+| --- | --- | --- |
+| Cauldron | `apple/Watch/WatchTheme.swift` and its lint-disable comments | link SharedUI in the Watch target (watchOS 11), `.sharedTheme(.cauldron)`, `ThemeColor` roles |
+| Cauldron | `ReasonChips`' own capsule drawing | `FilterChip(title, detail: count, isOn: shown, look: .soft, strikesWhenOff: true)`; the focused chip is `look: .solid`. Focus, the long press and dimming the rest stay in the app |
+| Cauldron | the Mac shopping list's hand-built row card | `.cardSurface(.rows)` on the `VStack(spacing: 0)`; its outline stays in the app |
+| Sprig | `FilterBar`'s `chip(…)` | `FilterChip(title, systemImage:, isOn:)` |
+| Sprig | `QueryChips`' label | `FilterChip(label, trailingSystemImage: "xmark", isOn: true, look: .soft)` |
+| Sprig | `ios/Widget/Plate.swift`'s six colors | `.themeOnly(.sprig)` and `ThemeExtra("plateInk" / "brass" / "sage" / "ember" / "bone" / "plateMuted")` |
+| Sprig | `.tint(.indigo)`, `.tint(.blue)` on swipe actions | `ThemeExtra("indigo")` (new on `.sprig`), `ThemeColor.info` |
+| Sprig, Haunt | `ThemeOverlay.shadowColor.opacity(0.3)` | `ThemeOverlay.liftColor` (the same 12%) |
+| Sprig | white on the source badge's color | `RGB(hex:)?.ink.color`, black or white by the badge color |
+| Forge | `ExercisePickerView`'s `chip(…)` | `FilterChip(title, isOn:)` (draws 32 pt tall with a 44 pt tap area; it drew 44) |
+| Tend | `Tint.soft`, `Tint.mark` | `ThemeColor.<role>.soft()`, `.soft(.mark)`; for an attributed string, `SoftTint.mark.opacity` |
+| Tend | `Text.onProminentButton()` and `ProminentLabel` | the same call from SharedUI (on any view) |
+| Tend | a light-mode warning that read as an error | nothing to do: the value changed |
+| Practice | `Widgets/Plate.swift`'s colors | the `.practice` plate extras: `plateInk`, `brass`, `bone`, `moon`, `plateMuted` |
+| Practice | cards drawn with `Space.m` padding and `Radius.control` | `.cardSurface(.compact)` |
+| Practice | `Color.mint`, `Color.purple` in the simulator views (the new rule flags them) | add them to `.practice`'s extras |
+| Stacks | `StacksWidget/PlateColors.swift` and its allow-list line | the `.stacks` plate extras: `plateInk`, `brass`, `bone`, `ember`, `plateMuted` |
+| Haunt | the widget's five private colors | the `.haunt` plate extras: `plateInk`, `brass`, `bone`, `moon`, `plateMuted` |
+| Ledger | `.shadow(color: .black.opacity(0.4), …)` on the phone root | `ThemeOverlay.shadowColor` |
+| Coinbox, Grimoire, Ledger, Stacks | none for the new rule (it finds nothing in them today) | nothing to drop; the new lint rule is the only change |
+
+Asked for and not built:
+
+- Roles for swipe-action tints. Two apps tint swipe actions, and Ledger already uses `ThemeColor.info`; Sprig's indigo is an extra on its theme.
+- A chip row that wraps onto more lines. Every app scrolls its chips sideways; `FilterChip` wraps its own title at accessibility sizes instead.
+- An outlined `FilterChip`. Only Cauldron outlines its chips; an off chip is a field fill.
+- A lint rule for `.primary` and `.secondary`. They are correct under a system theme, and a regex can't tell which theme an app has.
+- Light-mode values on the Watch. watchOS has no light appearance, so every theme draws its dark swatch there.

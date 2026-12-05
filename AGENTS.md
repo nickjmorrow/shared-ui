@@ -4,7 +4,7 @@ Rules for any agent writing SwiftUI in an app that depends on SharedUI. Follow t
 
 ## Setup
 
-- `import SharedUI`. The app's root view calls `.sharedTheme(.<app>)` once (and each sheet's root on macOS). Never set the theme anywhere else.
+- `import SharedUI` (iOS, macOS and watchOS; the Watch is always dark). The app's root view calls `.sharedTheme(.<app>)` once (and each sheet's root on macOS). Never set the theme anywhere else.
 - `ThemeColor` reads the theme from the view's environment. Where the root's environment doesn't reach (a widget, a toolbar item or popover on some platforms, a new Mac window) it draws the default theme, Midnight Sun: put `.themeOnly(.<app>)` on that view's root (sets the theme and tint, paints no ground), or pass `SharedTheme.<app>.color(.accent)` where an API takes a `Color`. A widget target links SharedUI and draws its plate from the theme's plate extras (`plateInk`, `brass`, `bone`…).
 - Run `scripts/check` in shared-ui after changing it, and the app's own `scripts/check` after changing the app.
 - Moving an app over, or wiring the lint rules into one: follow [docs/adopting.md](docs/adopting.md).
@@ -13,11 +13,12 @@ Rules for any agent writing SwiftUI in an app that depends on SharedUI. Follow t
 
 - Color: `ThemeColor.<role>` only. Roles: `background` (screens), `bar` (bars, sheets), `card` (grouped content), `field` (inputs, secondary buttons), `raised` (pressed, selected), `line` (separators), `text`, `dim` (secondary text), `faint` (decoration and disabled only, never text to read), `accent` (what you can act on), `accentBright`, `onAccent` (text on an accent fill), `done`, `danger`, `warning` (needs attention but isn't an error: a plan that falls short, something running low; pair it with a symbol or word), `info`, `record` (rare highlights such as personal bests).
 - Where SwiftUI wants a view, not a style: `ThemeColor.card.view` (e.g. `.listRowBackground(ThemeColor.card.view)`). Where it wants a `Color`: `SharedTheme.<app>.color(.accent)`.
-- See-through fills: `ThemeOverlay.selection` (a selected row; give its supporting line `ThemeColor.text`), `.scrim` (behind a drawer or palette the app draws), `.shadow` (`.shadow(color: ThemeOverlay.shadowColor, …)`). Never `Color.black.opacity(…)`.
-- A color that is data (a label's stored hex): `RGB(hex: text)?.color ?? SharedTheme.<app>.color(.dim)`; `Chip(name, color:)` draws it.
-- System-look apps (Sprig, Tend, Haunt) use a system theme: grounds, lines and text roles are the platform's own colors, the accent is the app's. There, leave `List`s alone (`.listSurface()` does nothing, rows need no background).
+- See-through fills: `ThemeOverlay.selection` (a selected row; give its supporting line `ThemeColor.text`), `.scrim` (behind a drawer or palette the app draws), `.shadow` (`.shadow(color: ThemeOverlay.shadowColor, …)`), `.lift` (`ThemeOverlay.liftColor`, the light shadow under an undo bar or thumbnail). Never `Color.black.opacity(…)`.
+- A role as a soft fill behind its own text: `ThemeColor.warning.soft()` (a callout, 12%), `.soft(.mark)` (marked text, a search hit, 18%). Never `.opacity(0.12)` on a role.
+- A color that is data (a label's stored hex): `RGB(hex: text)?.color ?? SharedTheme.<app>.color(.dim)`; `Chip(name, color:)` draws it; a letter or symbol on it is `rgb.ink` (black or white).
+- System-look apps (Sprig, Tend, Haunt) use a system theme: grounds, lines and text roles are the platform's own colors, the accent is the app's. There, leave `List`s alone (`.listSurface()` does nothing, rows need no background), and a system `.borderedProminent` button's label takes `.onProminentButton()`. `.primary` and `.secondary` label styles are fine only in these apps; everywhere else write `ThemeColor.text` and `.dim`, which are the same colors under a system theme.
 - An app's own colors beyond the roles (a kind tint, a highlight, a chart stop) are the theme's `extras`: name each once in the app (`extension ThemeExtra { static let coral = ThemeExtra("coral") }`) and use it like a role. Their values still live in `Themes.swift`.
-- Never write `Color(red:…)`, `Color(hex:…)`, `Color(white:…)`, `#colorLiteral`, `.system(size:)` or `cornerRadius: 12`. The consumer lint rules fail the check on them, and each message names what to use instead.
+- Never write `Color(red:…)`, `Color(hex:…)`, `Color(white:…)`, `#colorLiteral`, a named color as a style (`.red`, `Color.orange`, `.tint(.blue)`), `.system(size:)` or `cornerRadius: 12`. The consumer lint rules fail the check on them, and each message names what to use instead.
 - Never turn a check off to get past it. A `swiftlint:disable` or `swiftformat:disable` in app code fails the check unless it is listed with a reason in the app's `lint/suppressions.allow`; fix the code first, and never edit `lint/shared-ui/`. A file the rules can't apply to (it wraps the font API itself) gets no comment: list it as `file | exclude | reason`.
 - Each app keeps its own palette as its theme; what apps share is the roles, type, spacing, radius and motion. Never move one app onto another app's theme.
 - A color you need doesn't exist? Add a role or a theme value in `Sources/SharedUI/Tokens/Themes.swift`, then run the contrast tests. Don't add it in the app.
@@ -33,10 +34,11 @@ Rules for any agent writing SwiftUI in an app that depends on SharedUI. Follow t
 | The one main action on a screen | `Button(…).buttonStyle(.primary)` (`.primary(compact: true)` inline). `.disabled(true)` draws the disabled look; `.controlSize(.small)` is the 28 pt Mac size |
 | Other actions | `.buttonStyle(.secondary)`, or a plain toolbar/menu button |
 | A custom-drawn tappable thing (chip, card, row) | `.buttonStyle(.pressable)` |
-| Grouped content outside a `List` | `Card { … }` or `.cardSurface()` |
+| Grouped content outside a `List` | `Card { … }` or `.cardSurface()`; `.cardSurface(.compact)` in a Mac list or dense column; `.cardSurface(.rows)` around rows that pad themselves |
 | Rows in a `List`/`Form` | the list gets `.listSurface()`, each section `.listRowBackground(ThemeColor.card.view)` |
 | A scroll view screen | `.screenSurface()` |
 | A short status or tag | `Chip("Today", tone: .accent)`; `filled: true` for the one that must stand out; `size: .large` for a row's main amount; `Chip(name, color:)` for a stored color; `Chip(systemImage:label:)` for a symbol alone |
+| A filter or choice you tap on and off | `FilterChip("Unread", isOn: on) { … }`; `look: .soft` when several are on or for a search term (`trailingSystemImage: "xmark"`); `detail:` for a count; `outline: .rounded`; `strikesWhenOff:` for one that hides things |
 | A label over a group | `SectionLabel("New records", count: n)`; in a `List`, as the section `header:` |
 | Nothing to show yet | `EmptyState(title, systemImage:, message:) { optional action }` |
 | Dates and durations | `DisplayFormat.day` (`weekday: true` for "Wed, Nov 5"), `.ago`, `.duration(seconds:)`, `.summary([...])` |
