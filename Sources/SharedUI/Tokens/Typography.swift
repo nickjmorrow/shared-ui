@@ -146,8 +146,8 @@ struct RoleFont: ViewModifier {
         _growth = ScaledMetric(wrappedValue: 100, relativeTo: style)
     }
 
-    init(_ role: TextRole) {
-        self.init(style: role.style, weight: role.weight, family: role.isTitle ? .title : role.isFigure ? .figure : .plain,
+    init(_ role: TextRole, weight: Font.Weight? = nil) {
+        self.init(style: role.style, weight: weight ?? role.weight, family: role.isTitle ? .title : role.isFigure ? .figure : .plain,
                   baseSize: role.isFixedBase ? role.baseSize : nil)
     }
 
@@ -173,12 +173,13 @@ struct RoleFont: ViewModifier {
 
 private struct TextRoleModifier: ViewModifier {
     let role: TextRole
+    var weight: Font.Weight?
 
     func body(content: Content) -> some View {
         if role == .label {
-            content.modifier(RoleFont(role)).textCase(.uppercase).tracking(1.2)
+            content.modifier(RoleFont(role, weight: weight)).textCase(.uppercase).tracking(1.2)
         } else {
-            content.modifier(RoleFont(role))
+            content.modifier(RoleFont(role, weight: weight))
         }
     }
 }
@@ -186,6 +187,18 @@ private struct TextRoleModifier: ViewModifier {
 public extension View {
     /// Sets the font for a text role. Color is separate: `.foregroundStyle(ThemeColor.dim)`.
     func textRole(_ role: TextRole) -> some View { modifier(TextRoleModifier(role: role)) }
+
+    /// A text role at another weight, for the line that must stand out among lines of the same role: a semibold
+    /// date in a list of dates (`.textRole(.secondary, weight: .semibold)`), a bold timer
+    /// (`.textRole(.figureLarge, weight: .bold)`). The role still decides size, design and tabular digits.
+    func textRole(_ role: TextRole, weight: Font.Weight) -> some View { modifier(TextRoleModifier(role: role, weight: weight)) }
+
+    /// The theme's title face at a size of its own that still grows with Dynamic Type like `style`: a calendar's
+    /// 24 pt month title that must be the same size on iPhone and the Mac. `size` is the size at the reader's
+    /// default text size. Prefer a title role or `.titleFace(_:)`; this is for a layout drawn to fixed measures.
+    func titleFace(size: CGFloat, relativeTo style: Font.TextStyle, bold: Bool = true) -> some View {
+        modifier(RoleFont(style: style, weight: bold ? .semibold : .regular, family: .title, baseSize: size))
+    }
 
     /// The theme's title face (its serif, or a named face such as Almanac's Baskerville) at any text style, for
     /// the places a title role doesn't fit: a calendar's day numbers, a sidebar's group names. `bold: false` is the

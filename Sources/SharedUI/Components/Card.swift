@@ -31,11 +31,12 @@ public enum CardDensity: Sendable, CaseIterable {
 
 public extension View {
     /// Draws this view as a card at another density: `.cardSurface(.compact)` for a Mac list's cards,
-    /// `.cardSurface(.rows)` around a `VStack(spacing: 0)` of rows.
-    func cardSurface(_ density: CardDensity) -> some View {
+    /// `.cardSurface(.rows)` around a `VStack(spacing: 0)` of rows. `hugsContent: true` keeps the card as wide as
+    /// what's in it instead of the full width, for cards side by side in a flow row.
+    func cardSurface(_ density: CardDensity, hugsContent: Bool = false) -> some View {
         let shape = RoundedRectangle(cornerRadius: density.radius, style: .continuous)
         return padding(density.padding)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: hugsContent ? nil : .infinity, alignment: .leading)
             .background(ThemeColor.card, in: shape)
             .clipShape(shape)
     }
@@ -45,6 +46,14 @@ public extension View {
         padding(Space.l)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(ThemeColor.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+    }
+
+    /// A block set into a card or a screen on the field color, as wide as its content: a revealed answer, a code
+    /// sample, a note inside a card. `Space.m` padding and `Radius.control` corners; `compact: true` is `Space.s`
+    /// and `Radius.small`, for a small block in a dense diagram.
+    func insetSurface(compact: Bool = false) -> some View {
+        padding(compact ? Space.s : Space.m)
+            .background(ThemeColor.field, in: RoundedRectangle(cornerRadius: compact ? Radius.small : Radius.control, style: .continuous))
     }
 }
 
@@ -57,6 +66,10 @@ public extension View {
             }
         }
         Text("Compact, for a Mac list").foregroundStyle(ThemeColor.text).cardSurface(.compact)
+        HStack {
+            Text("Hugs").foregroundStyle(ThemeColor.text).cardSurface(.compact, hugsContent: true)
+            Card { Text("Set in").foregroundStyle(ThemeColor.text).insetSurface() }
+        }
         VStack(spacing: 0) {
             Text("First row").padding(Space.m).frame(maxWidth: .infinity, alignment: .leading)
             Rectangle().fill(ThemeColor.line).frame(height: 1)
