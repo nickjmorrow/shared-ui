@@ -214,7 +214,10 @@ apps whose chats are building (name the others). Installing on devices stays wit
 
 **The release routine:** tag and push; `scripts/update-apps --commit` for the apps the release is for and any idle
 app that is behind; `scripts/app-versions --json`, written to the dashboard (the shared-ui chat writes it with the
-dashboard's database tool: a script can't reach it); tell the chats whose apps failed.
+dashboard's database tool: a script can't reach it); then message every app chat still behind directly, one line
+each: the version and whether it is must-take or can-skip for that app. Spot-check results go straight to the app's
+chat too. Bundle changes into one tag about every 30 minutes rather than many small ones: each tag makes the apps
+bump again.
 
 ### Which releases an app must take
 
