@@ -24,15 +24,17 @@ fi
 rules=$(grep -c '^  shared_ui_' lint/consumer.swiftlint.yml)
 fired=$(lint/shared-ui-lint --root lint/fixtures --allow lint/fixtures/suppressions/none.allow Violations.swift | grep -o '(shared_ui_[a-z_]*)' | sort -u | wc -l | tr -d ' ')
 [ "$fired" -eq "$rules" ] || { printf 'Only %s of %s consumer rules fire on Violations.swift: add a line for each rule.\n' "$fired" "$rules"; exit 1; }
-echo "Flagged $found of $expected; all $rules rules fire; Clean.swift is clean."
+excluded=$(lint/shared-ui-lint --root lint/fixtures --allow lint/fixtures/suppressions/exclude.allow Violations.swift | grep -c 'shared_ui_' || true)
+[ "$excluded" -eq 0 ] || { echo "A file listed with | exclude | should not be linted, but $excluded finding(s) came back."; exit 1; }
+echo "Flagged $found of $expected; all $rules rules fire; Clean.swift is clean; an excluded file is skipped."
 
 step "Suppression check passes a full allow-list and fails a missing, stale or unexplained entry"
 suppress() { lint/shared-ui-lint --root lint/fixtures/suppressions --allow "lint/fixtures/suppressions/$1.allow" >/dev/null 2>&1; }
 suppress both || { echo "both.allow should pass"; exit 1; }
-for bad in missing stale noreason; do
+for bad in missing stale noreason staleexclude; do
     if suppress "$bad"; then echo "$bad.allow should fail"; exit 1; fi
 done
-echo "both passes; missing, stale and noreason fail."
+echo "both passes; missing, stale, noreason and staleexclude fail."
 
 step "lint/sync copies the checker into an app, and an edited copy fails"
 app=$(mktemp -d)
@@ -41,6 +43,12 @@ lint/sync "$app" >/dev/null
 echo "# weakened" >> "$app/lint/shared-ui/consumer.swiftlint.yml"
 if (cd "$app" && lint/shared-ui/shared-ui-lint >/dev/null 2>&1); then echo "an edited copy should fail"; exit 1; fi
 echo "Fresh copy passes; edited copy fails."
+app=$(mktemp -d)
+git -C "$app" init -q
+printf '// swiftlint:disable shared_ui_fixed_font_size\nlet x = 1\n' > "$app/Plate.swift"
+git -C "$app" add Plate.swift
+lint/sync "$app" | grep -q 'Plate.swift' || { echo "lint/sync should name a file that turns a SharedUI rule off with a comment"; exit 1; }
+echo "lint/sync names files that disable SharedUI rules inline."
 
 [ "$1" = "--fast" ] && { printf '\nFormat and lint passed.\n'; exit 0; }
 

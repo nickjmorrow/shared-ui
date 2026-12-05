@@ -18,6 +18,11 @@ struct Clean: View {
             Text("Two").onChange(of: count) { old, new in print(old, new) }
             Text("None").onChange(of: count) { print("changed") }
             Text("Sleep").task { try? await Task.sleep(for: .seconds(1)) }
+            Text("Plate").font(.drawing(size: 8.5, weight: .medium, design: .serif))
+            Text("Day").titleFace(.footnote, bold: false)
+            Chip("Bug", color: RGB(hex: "#D97BB0")?.color ?? SharedTheme.ledger.color(.dim))
+            RoundedRectangle(cornerRadius: Radius.xs, style: .continuous).fill(ThemeOverlay.selection)
+            ContainerRelativeShape().fill(ThemeExtra("plateInk")).shadow(color: ThemeOverlay.shadowColor, radius: Space.s)
             // .cornerRadius( and .tabItem in a comment are fine
         }
     }

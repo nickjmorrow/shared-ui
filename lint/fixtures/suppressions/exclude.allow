@@ -1,0 +1,2 @@
+# A file the rules cannot apply to is left out of them, with a reason and no comment in the code.
+Violations.swift | exclude | fixture: every line breaks a rule on purpose

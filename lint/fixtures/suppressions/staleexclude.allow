@@ -1,0 +1,4 @@
+# An excluded file that no longer exists: the check fails.
+Suppressed.swift | swiftlint:disable:next force_try | a constant pattern cannot fail
+Suppressed.swift | swiftformat:disable redundantSelf | fixture
+Gone.swift | exclude | left behind

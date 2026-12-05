@@ -14,5 +14,18 @@ chmod +x "$dest/shared-ui-lint"
 version=$(git -C "$here" describe --tags --always --dirty 2>/dev/null || echo unknown)
 hash=$(cat "$dest/consumer.swiftlint.yml" "$dest/shared-ui-lint" | shasum -a 256 | cut -d' ' -f1)
 printf 'shared-ui: %s\nsha256: %s\n' "$version" "$hash" > "$dest/VERSION"
-[ -f "$1/lint/suppressions.allow" ] || printf '# Lint and format suppressions this app permits, one per line:\n#   file | directive | reason\n# lint/shared-ui/shared-ui-lint fails on any swiftlint:disable or swiftformat:disable in app code that is not listed here,\n# and on any line here that is no longer in the code.\n' > "$1/lint/suppressions.allow"
+[ -f "$1/lint/suppressions.allow" ] || printf '# Lint and format suppressions this app permits, one per line:\n#   file | directive | reason\n# A file the SharedUI rules cannot apply to: file | exclude | reason   (no comment in the code)\n# lint/shared-ui/shared-ui-lint fails on any swiftlint:disable or swiftformat:disable in app code that is not listed here,\n# and on any line here that is no longer in the code.\n' > "$1/lint/suppressions.allow"
 echo "Synced SharedUI lint $version into $dest"
+# An inline `swiftlint:disable shared_ui_…` names a rule the app's own SwiftLint config doesn't have, so that run
+# reports it as superfluous (and a file-wide one as blanket). Say how to settle it.
+inline=$(git -C "$1" grep -l 'swiftlint:disable[a-z:]* .*shared_ui_' -- '*.swift' 2>/dev/null || true)
+if [ -n "$inline" ]; then
+    echo "These files turn SharedUI rules off with a comment, which the app's own SwiftLint run calls superfluous or blanket:"
+    echo "$inline" | sed 's/^/  /'
+    echo "Fix the code if the new tokens cover it. For a file the rules can't apply to, delete the comment and add"
+    echo "  <file> | exclude | <reason>   to lint/suppressions.allow."
+    if ! grep -qs 'superfluous_disable_command' "$1/.swiftlint.yml" || ! grep -qs 'blanket_disable_command' "$1/.swiftlint.yml"; then
+        echo "To keep a comment for one line instead, add superfluous_disable_command and blanket_disable_command to"
+        echo "disabled_rules in the app's .swiftlint.yml."
+    fi
+fi
