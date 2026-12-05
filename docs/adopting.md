@@ -483,3 +483,70 @@ What Stacks can drop (read from the app's source on 5 Dec 2026; Stacks' own sess
 | App | Can drop | Use |
 |---|---|---|
 | Every other app | Nothing has to change. A segmented `Picker` may move to `SegmentedPill` when a screen is redesigned | `docs/survey.md` lists where they are |
+
+## Moving from 0.5.7 to 0.5.8
+
+Additive in the API. Two things draw differently with no code change: soft chip labels in the themes listed below, and an on `FilterChip` in the soft or outlined look. Bump `from:` to `0.5.8` (the widget's and every extension's too), update `Package.resolved`, run `lint/sync` (the rules are unchanged).
+
+### Every app: set the app's default theme
+
+`SharedTheme.appDefault` is the theme drawn where no `.sharedTheme` or `.themeOnly` reaches. Until now that was always Midnight Sun, and one of the app's extras drew magenta: Sprig's and Stacks' widgets shipped magenta plates this way, because a widget's `containerBackground` is drawn apart from the view. Set it once, before any view draws:
+
+```swift
+@main struct SprigApp: App {
+    init() { SharedTheme.appDefault = .sprig }
+    …
+}
+
+@main struct SprigWidgets: WidgetBundle {
+    init() { SharedTheme.appDefault = .sprig }
+    …
+}
+```
+
+A share extension sets it in its view controller's `viewDidLoad`. Keep the `.sharedTheme` at the root and the `.themeOnly` on widget roots; this is the net under them. A workaround such as Sprig's `.containerBackground(for: .widget) { Plate.ink.view.themeOnly(.sprig) }` can go back to `.containerBackground(ThemeExtra("plateInk"), for: .widget)`, but it is correct as it is.
+
+| App | Where to set it |
+|---|---|
+| Almanac, Omen | the app's `App` and `AlmanacWidget` / `OmenWidget` bundle |
+| Cauldron | the app's `App`, and the Watch app's `App` |
+| Coinbox, Forge, Ledger, Practice, Haunt, Stacks, Sprig | the app's `App` and the widget bundle; Sprig's and Stacks' share extensions too |
+| Grimoire, Tend | the app's `App` (no extensions) |
+
+### Soft chip labels read at 4.5:1
+
+A regular `Chip` is caption text in its tone's color on the same color at 16%. In 14 of the 26 theme appearances some tones missed 4.5:1 on their own tint (down to 3.6:1), most in light mode. The label is now nudged toward the text color, in twentieths, just far enough to read on that tint over a card and over the screen (`Swatch.softInk`). A tone that already read is unchanged, so most dark themes don't move. The same applies to a chip in a stored color (`Chip(name, color:)`): a pale label color darkens on a light card.
+
+An on `FilterChip` in the `.soft` or `.outlined` look draws its accent label the same way, on the accent's 18% tint over any of the screen, bar, card or field colors.
+
+What changes (old → new label color; `filter` is the on soft or outlined `FilterChip`):
+
+| Theme | Changes |
+|---|---|
+| Midnight Sun, Grimoire light | accent, warning, record `8A5D00→7E5605`; done `1D7A45→1B6C42`; danger `C23030→B12E30`; info `1F5FC4→1E5CBD`; filter `8A5D00→795307` |
+| Practice light | accent `5B3FC4→553BB4`; done `17655F→175957`; danger `A82556→93234F`; warning, record `7A5A12→674C16`; info `2F5596→2E5291`; filter `5B3FC4→4A3499` |
+| Practice dark | filter `A592F2→AB9AF2` |
+| Almanac light | neutral `6B6A63→63625B`; accent `C23B23→B13721`; done `2C7A4B→2A7045`; info `2F6F7C→2E6B77`; record `8A6400→7F5C02`; filter `C23B23→A13320` |
+| Sprig, Tend, Haunt light | neutral `6B6B6E→606063`; done `207E39→1B6B30`; danger `D70015→B70012`; warning `B45100→994500`; record `916600→7B5700`; accent Sprig `1F6F62→1D695D`, Haunt `5759D6→4E50C1`; filter Sprig `1F6F62→1C6458`, Tend `2E6B4A→2C6646`, Haunt `5759D6→4B4DB7` |
+| Sprig, Tend, Haunt dark | neutral `939399→98989E`; danger `FF453A→FF584E`; info `0A84FF→2F96FF`; filter Sprig `6AA89A→80B5A9`, Haunt `8E90F5→A5A6F7` |
+| Stacks light | neutral `656056→5F5B51`; accent `7C5C0B→70550F`; done `3F6B2E→3C612D`; danger `A8432C→953F2B`; warning `8A5A00→7C5306`; info `4A5F6B→485C68`; record `85620B→735711`; filter `7C5C0B→664F13` |
+| Stacks dark | neutral `927F5E→9D8865` |
+| Forge dark | filter `E8794A→E98458` |
+| Ledger dark | danger `D47C68→D5816D` |
+| Coinbox, Omen, Cauldron | nothing |
+
+`softChipTextReads`, `softFilterChipTextReads` and `aReadableToneIsLeftAlone` hold this. The chip's fill, the filled and outlined looks, and `Chip.large` (body text, where 3:1 is the bar) are unchanged.
+
+### Also new
+
+- `RGB(hex:)` reads an alpha after the color (`#1F6F62CC`, `#2a8c`, CSS order) and drops it: a stored color is drawn solid. Before, such text gave nil and the fallback color.
+- `RGB(resolved:)` and `RGB.readable(on:toward:minimum:)`, for an app that checks a color that is data.
+- `SegmentedPill` gives every choice the same width, so the thumb covers the chosen one when a long label wraps at accessibility sizes (an `HStack` gave the long label more room and the thumb slid off it).
+- Tests that lay out the components (`RenderedLayoutTests`: a chip row's 44 pt, button heights, the stat row's column at accessibility sizes, the 0.5.7 controls' tap areas) and a CI job that runs every test on an iOS simulator, where the iPhone sizes apply. Locally: `scripts/check --ios`, which makes a simulator of its own (`shared-ui-tests`) and runs it headless.
+
+| App | Can drop | Use |
+|---|---|---|
+| Sprig | the widget's `containerBackground` workaround (optional) | `SharedTheme.appDefault = .sprig` in the app and widget bundle |
+| Stacks | whatever the widget magenta fix added (commit up to `8a3c999`), if it was a `.themeOnly` on the container background (optional) | `SharedTheme.appDefault = .stacks` |
+| Ledger | nothing to drop: its Mac popovers in `MacRootView` and `IssueDetailView` set no theme (found by reading, not run), so they may draw Midnight Sun today | `SharedTheme.appDefault = .ledger` covers them |
+| Every app | nothing else | |

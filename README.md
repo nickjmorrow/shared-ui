@@ -15,7 +15,9 @@ It is written for coding agents as much as people: [AGENTS.md](AGENTS.md) is the
 | `ThemeOverlay` | The see-through fills: `.selection`, `.scrim`, `.shadow`, `.lift` |
 | `ThemeColor.<role>.soft(_:)`, `SoftTint` | A role as a soft fill behind its own text: callout 12%, chip 16%, mark 18% |
 | `theme.color(_:)`, `RGB.platformColor` | A role as a plain `Color`, for APIs that take one and for an app's old `Theme` enum while it moves over; the value for AppKit and UIKit text |
-| `RGB(hex:)`, `RGB.color`, `RGB.ink` | A stored, user-picked color from its hex text; black or white, whichever reads on it |
+| `RGB(hex:)`, `RGB.color`, `RGB.ink`, `RGB.readable(on:toward:)` | A stored, user-picked color from its hex text (`#RGB`, `#RRGGBB`, with an optional alpha that is dropped); black or white, whichever reads on it; a color nudged toward an ink until it reads |
+| `SharedTheme.appDefault` | The theme drawn wherever no `.sharedTheme` reaches (a widget's container background, a new window); set once at launch |
+| `Swatch.softInk(_:)` | A role's color as text on its own soft tint, darkened or lightened just enough to read at 4.5:1: what soft chips draw |
 | `theme.contrastProblems()` | The contrast check the tests run, for a theme an app builds at run time |
 | `.textRole(_:)` | Fonts by job: display, title, titleSmall, headline, body, callout, secondary, footnote, caption, columnHeader, fine, label, and figures from figureSmall to figureHero |
 | `.titleFace(_:)`, `.sharedTextDensity(_:)`, `.sharedTextScale(_:)`, `Font.drawing(size:)` | The theme's title face at any text style; the Mac's sizes everywhere for dense chrome; an app's own text zoom; a fixed size for a drawing scaled as a whole |
@@ -36,24 +38,25 @@ It is written for coding agents as much as people: [AGENTS.md](AGENTS.md) is the
 | `.sharedTheme(_:)`, `.themeOnly(_:)`, `.listSurface()`, `.screenSurface()` | Root look; the theme without a painted ground (widgets, toolbars); themed lists and screens |
 | `DisplayFormat` | "Today / Tomorrow / Yesterday / Nov 5" (or "Wed, Nov 5"), "3 min ago", "1h 5m", "a · b · c" |
 
-Every component has a `#Preview`. Tests check every theme's contrast for each text-on-fill pair (WCAG 2), the formatting, and the token math.
+Every component has a `#Preview`. Tests check every theme's contrast for each text-on-fill pair (WCAG 2), the formatting and the token math, and lay out the components for real (tap areas, button heights, the stat row turning into a column at accessibility sizes). They run on macOS and, in CI and with `scripts/check --ios`, on an iOS simulator.
 
 ## Adding it to an app
 
 [docs/adopting.md](docs/adopting.md) is the full recipe. In short:
 
-1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.5.7")`, or `packages:` in an XcodeGen `project.yml`.
+1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.5.8")`, or `packages:` in an XcodeGen `project.yml`.
 2. Set `.sharedTheme(.<app>)` on the root view.
 3. Make the app's old `Theme` enum pass through to the shared values (`SharedTheme.<app>.color(.background)`), so every screen draws from SharedUI at once with nothing changing on screen.
 4. Copy the lint rules and checker into the app with `lint/sync <app folder>`, and run `lint/shared-ui/shared-ui-lint <UI folders>` from the app's `scripts/check`. It applies [the rules](lint/consumer.swiftlint.yml) and fails on suppressions not listed in the app's `lint/suppressions.allow`, which can also leave a file out of the rules (`file | exclude | reason`). The copy carries a hash, so a rule weakened inside an app fails that app's check.
 5. Replace what the rules flag, then swap in the shared components, one screen at a time.
 
-To release, tag `main` (`git tag -a 0.5.7 -m …`), push the tag, then in each app bump `from:`, update `Package.resolved` and run `lint/sync` again. What each app can drop on the way from 0.4.0 to 0.5.0, from 0.5.0 to 0.5.1, from 0.5.1 to 0.5.2, from 0.5.2 to 0.5.3, from 0.5.3 to 0.5.4, from 0.5.4 to 0.5.5, from 0.5.5 to 0.5.6, and from 0.5.6 to 0.5.7, is at the end of [docs/adopting.md](docs/adopting.md). A redesign from a design tool starts from the generated reference in [docs/reference](docs/reference): see [docs/juice.md](docs/juice.md).
+To release, tag `main` (`git tag -a 0.5.8 -m …`), push the tag, then in each app bump `from:`, update `Package.resolved` and run `lint/sync` again. What each app can drop on the way from 0.4.0 to 0.5.0, from 0.5.0 to 0.5.1, from 0.5.1 to 0.5.2, from 0.5.2 to 0.5.3, from 0.5.3 to 0.5.4, from 0.5.4 to 0.5.5, from 0.5.5 to 0.5.6, from 0.5.6 to 0.5.7, and from 0.5.7 to 0.5.8, is at the end of [docs/adopting.md](docs/adopting.md). A redesign from a design tool starts from the generated reference in [docs/reference](docs/reference): see [docs/juice.md](docs/juice.md).
 
 ## Working on it
 
 ```bash
 scripts/check          # format, lint, the consumer lint rules and suppression check against lint/fixtures, tests, iOS and watchOS simulator builds
+scripts/check --ios    # the same, plus the tests on an iOS simulator of its own (headless), as CI runs them
 scripts/check --fast   # everything before the tests
 swiftformat .          # fix formatting
 ```

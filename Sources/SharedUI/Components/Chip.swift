@@ -129,13 +129,23 @@ public struct Chip: View {
             if case .tone(.neutral) = paint { return AnyShapeStyle(ThemeColor.text) }
             return color
         }
-        guard filled else { return color }
+        guard filled else { return AnyShapeStyle(softInk.color) }
         switch paint {
         case .tone: return AnyShapeStyle(ThemeColor.onAccent)
         case let .custom(color):
             let c = color.resolve(in: environment)
             let luminance = 0.2126 * Double(c.linearRed) + 0.7152 * Double(c.linearGreen) + 0.0722 * Double(c.linearBlue)
             return AnyShapeStyle(Self.ink(onLuminance: luminance).color)
+        }
+    }
+
+    /// The soft chip's text: the tone's or stored color, nudged toward the text color where it would read under
+    /// 4.5:1 on its own tint (`Swatch.softInk`).
+    private var softInk: RGB {
+        let swatch = environment.sharedTheme.swatch(for: environment.colorScheme)
+        switch paint {
+        case let .tone(tone): return swatch.softInk(swatch[tone.role])
+        case let .custom(color): return swatch.softInk(RGB(resolved: color.resolve(in: environment)))
         }
     }
 

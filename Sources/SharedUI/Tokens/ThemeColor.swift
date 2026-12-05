@@ -69,14 +69,15 @@ public struct ThemeTint: ShapeStyle, Sendable, Hashable {
 /// One of the current theme's own colors (`SharedTheme.extras`), for what the shared roles don't cover: a kind tint,
 /// a highlight, a chart stop. Name each one once in the app, then use it like a role:
 /// `extension ThemeExtra { static let coral = ThemeExtra("coral") }`, `.foregroundStyle(ThemeExtra.coral)`.
-/// A name the theme doesn't have draws magenta, so a typo is visible, not a crash.
+/// A name neither the theme nor `SharedTheme.appDefault` has draws magenta, so a typo is visible, not a crash.
 public struct ThemeExtra: ShapeStyle, Sendable, Hashable {
     public let name: String
 
     public init(_ name: String) { self.name = name }
 
     public func resolve(in environment: EnvironmentValues) -> Color {
-        let theme = environment.sharedTheme
+        // Where the app's theme doesn't reach (a widget's container background), the app's default has the extra.
+        let theme = [environment.sharedTheme, SharedTheme.appDefault].first { $0.extras[name] != nil } ?? environment.sharedTheme
         let rgb = theme.extra(name, for: environment.colorScheme) ?? RGB(0xFF00FF)
         return rgb.color.opacity(theme.extras[name]?.opacity ?? 1)
     }

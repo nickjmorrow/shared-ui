@@ -1,0 +1,19 @@
+#!/bin/sh
+# Runs the tests on an iOS simulator, where the iPhone sizes apply (44 pt chip rows, Dynamic Type on tiles).
+# Uses a simulator of its own, "shared-ui-tests", made on first run, so it never takes one another project is using.
+# It runs headless: no Simulator window opens.
+set -e
+cd "$(dirname "$0")/.."
+name=shared-ui-tests
+if ! xcrun simctl list devices available | grep -q "$name ("; then
+    # An iPhone model on the newest iOS runtime installed, copied from a simulator Xcode already made.
+    set -- $(xcrun simctl list devices available -j | python3 -c '
+import json, re, sys
+devices = json.load(sys.stdin)["devices"]
+ios = sorted((k for k in devices if ".iOS-" in k and any(d["name"].startswith("iPhone") for d in devices[k])),
+             key=lambda k: [int(n) for n in re.findall(r"\d+", k.split(".iOS-")[1])])
+phone = next(d for d in devices[ios[-1]] if d["name"].startswith("iPhone"))
+print(phone["deviceTypeIdentifier"], ios[-1])')
+    xcrun simctl create "$name" "$1" "$2" >/dev/null
+fi
+xcodebuild test -scheme SharedUI -destination "platform=iOS Simulator,name=$name" -derivedDataPath .build/ios-test.noindex -quiet

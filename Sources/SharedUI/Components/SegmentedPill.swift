@@ -31,7 +31,9 @@ public struct SegmentedPill<Value: Hashable>: View {
 
     public var body: some View {
         let index = options.firstIndex(of: selection)
-        HStack(spacing: 0) {
+        // Equal segments, so the thumb (one segment wide) sits exactly under the chosen label even when a long
+        // label wraps at the accessibility sizes.
+        EqualSegments {
             ForEach(Array(options.enumerated()), id: \.offset) { _, option in
                 segment(option, selected: option == selection)
             }
@@ -77,6 +79,26 @@ public struct SegmentedPill<Value: Hashable>: View {
 
     /// How many options a pill takes.
     public static var optionCount: ClosedRange<Int> { 2...5 }
+}
+
+/// Lays its children side by side at one width each, the track's width shared equally, all as tall as the tallest.
+/// An `HStack` would give a long label more room, and the thumb would no longer cover its segment.
+struct EqualSegments: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
+        guard !subviews.isEmpty else { return .zero }
+        let count = CGFloat(subviews.count)
+        let width = proposal.width ?? subviews.map { $0.sizeThatFits(.unspecified).width }.max()! * count
+        let each = ProposedViewSize(width: width / count, height: nil)
+        return CGSize(width: width, height: subviews.map { $0.sizeThatFits(each).height }.max()!)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
+        let each = bounds.width / CGFloat(max(subviews.count, 1))
+        for (index, subview) in subviews.enumerated() {
+            subview.place(at: CGPoint(x: bounds.minX + CGFloat(index) * each, y: bounds.minY),
+                          proposal: ProposedViewSize(width: each, height: bounds.height))
+        }
+    }
 }
 
 /// The thumb's geometry, apart from the view so it can be tested.

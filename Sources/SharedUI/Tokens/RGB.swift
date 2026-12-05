@@ -6,13 +6,16 @@ public struct RGB: Sendable, Hashable, CustomStringConvertible {
 
     public init(_ hex: UInt32) { self.hex = hex & 0xFFFFFF }
 
-    /// From text a person or a server stored: "#1F6F62", "1f6f62" or the short "#2a8". nil when it isn't a color,
-    /// so the caller picks the fallback: `RGB(hex: label.color)?.color ?? theme.color(.dim)`.
+    /// From text a person or a server stored: "#1F6F62", "1f6f62", the short "#2a8", or the same with an alpha
+    /// after the color ("#1F6F62CC", "#2a8c", CSS order). The alpha is dropped: a stored color is drawn solid. nil when
+    /// it isn't a color, so the caller picks the fallback: `RGB(hex: label.color)?.color ?? theme.color(.dim)`.
     public init?(hex text: String) {
         var digits = Substring(text.trimmingCharacters(in: .whitespacesAndNewlines))
         if digits.hasPrefix("#") { digits = digits.dropFirst() }
+        guard digits.allSatisfy(\.isHexDigit) else { return nil }
+        if digits.count == 4 || digits.count == 8 { digits = digits.dropLast(digits.count / 4) }
         if digits.count == 3 { digits = Substring(digits.map { "\($0)\($0)" }.joined()) }
-        guard digits.count == 6, digits.allSatisfy(\.isHexDigit), let value = UInt32(digits, radix: 16) else { return nil }
+        guard digits.count == 6, let value = UInt32(digits, radix: 16) else { return nil }
         self.init(value)
     }
 
@@ -43,6 +46,24 @@ public struct RGB: Sendable, Hashable, CustomStringConvertible {
     public func blended(over ground: RGB, opacity: Double) -> RGB {
         func mix(_ a: Double, _ b: Double) -> UInt32 { UInt32(((a * opacity + b * (1 - opacity)) * 255).rounded()) }
         return RGB(mix(red, ground.red) << 16 | mix(green, ground.green) << 8 | mix(blue, ground.blue))
+    }
+
+    /// This color, or the first step from it toward `ink` (in twentieths) that reads at `minimum` on `ground`: text in
+    /// a role's color over that role's own soft tint, which the tint itself pulls toward the text's color. Unchanged
+    /// when it already reads; `ink` when nothing short of it does.
+    public func readable(on ground: RGB, toward ink: RGB, minimum: Double = 4.5) -> RGB {
+        guard contrast(with: ground) < minimum else { return self }
+        for step in 1..<20 {
+            let mixed = ink.blended(over: self, opacity: Double(step) / 20)
+            if mixed.contrast(with: ground) >= minimum { return mixed }
+        }
+        return ink
+    }
+
+    /// A resolved SwiftUI color as 24-bit sRGB, for checking the contrast of a color that is data.
+    public init(resolved color: Color.Resolved) {
+        func byte(_ v: Float) -> UInt32 { UInt32((max(0, min(1, v)) * 255).rounded()) }
+        self.init(byte(color.red) << 16 | byte(color.green) << 8 | byte(color.blue))
     }
 
     /// The value as a SwiftUI color, for a color that is data (a label's stored color, a chart stop computed from the

@@ -23,6 +23,8 @@ public struct FilterChip: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.controlSize) private var controlSize
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.sharedTheme) private var theme
+    @Environment(\.colorScheme) private var scheme
     let title: String
     let systemImage: String?
     let trailingSystemImage: String?
@@ -93,6 +95,16 @@ public struct FilterChip: View {
         return look == .solid ? AnyShapeStyle(ThemeColor.accent) : AnyShapeStyle(ThemeColor.accent.soft(.mark))
     }
 
+    /// The label's color. An on soft or outlined chip's accent label sits on the accent's own tint, so it is nudged
+    /// toward the text color where it would read under 4.5:1 there (`Swatch.softInk`).
+    private var labelStyle: AnyShapeStyle {
+        guard isEnabled else { return AnyShapeStyle(ThemeColor.faint) }
+        let role = Self.ink(isOn: isOn, look: look, strikesWhenOff: strikesWhenOff)
+        guard isOn, look != .solid else { return AnyShapeStyle(ThemeColor(role)) }
+        let swatch = theme.swatch(for: scheme)
+        return AnyShapeStyle(swatch.softInk(swatch.accent, tint: .mark, over: [.background, .bar, .card, .field]).color)
+    }
+
     private var isClear: Bool { look == .outlined && !(isOn && isEnabled) }
     private var border: ThemeColor { isOn && isEnabled ? .accent : .line }
 
@@ -113,7 +125,7 @@ public struct FilterChip: View {
             if let trailingSystemImage { Image(systemName: trailingSystemImage).imageScale(.small).fontWeight(.semibold) }
         }
         .modifier(RoleFont(style: .subheadline, weight: isOn ? .semibold : .regular))
-        .foregroundStyle(isEnabled ? ThemeColor(Self.ink(isOn: isOn, look: look, strikesWhenOff: strikesWhenOff)) : ThemeColor.faint)
+        .foregroundStyle(labelStyle)
         .padding(.horizontal, Space.m)
         .padding(.vertical, Space.xs)
         .frame(minHeight: Self.height(controlSize))

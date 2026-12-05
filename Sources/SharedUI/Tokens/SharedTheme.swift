@@ -1,5 +1,6 @@
 import CoreText
 import SwiftUI
+import Synchronization
 
 /// What a color is for. Views ask for a role, never a value, so every app and both appearances stay consistent.
 public enum ColorRole: String, CaseIterable, Sendable {
@@ -50,6 +51,15 @@ public struct Swatch: Sendable, Hashable {
         self.accent = accent; self.accentBright = accentBright; self.onAccent = onAccent
         self.done = done; self.danger = danger; self.warning = warning; self.info = info; self.record = record
         self.accentPressed = accentPressed
+    }
+
+    /// The text color for `color` on its own `tint` over any of the `grounds` it may sit on: `color` itself where it
+    /// reads at 4.5:1 on each, else nudged toward the text color until it does. What a soft `Chip` and an on
+    /// `FilterChip` draw their label in, because a role that reads on a card can miss once its own tint is behind it.
+    public func softInk(_ color: RGB, tint: SoftTint = .chip, over grounds: [ColorRole] = [.card, .background]) -> RGB {
+        grounds.reduce(color) { ink, ground in
+            ink.readable(on: color.blended(over: self[ground], opacity: tint.opacity), toward: text)
+        }
     }
 
     public subscript(role: ColorRole) -> RGB {
@@ -274,9 +284,38 @@ public extension SharedTheme {
     }
 }
 
+public extension SharedTheme {
+    /// The theme drawn wherever no `.sharedTheme(_:)` or `.themeOnly(_:)` reaches: a widget's `containerBackground`,
+    /// a toolbar item or popover on some platforms, a new Mac window. Midnight Sun until the app sets it, which every
+    /// app does once, before any view is drawn: in its `App`'s `init()`, and in each extension's entry point (the
+    /// widget bundle's `init()`, a share view controller's `viewDidLoad`):
+    ///
+    /// ```swift
+    /// @main struct SprigApp: App {
+    ///     init() { SharedTheme.appDefault = .sprig }
+    /// }
+    /// ```
+    ///
+    /// Without it, a role read in those places draws Midnight Sun's value and one of the app's extras draws magenta.
+    static var appDefault: SharedTheme {
+        get { appDefaultStore.withLock { $0 } }
+        set { appDefaultStore.withLock { $0 = newValue } }
+    }
+}
+
+private let appDefaultStore = Mutex<SharedTheme>(.midnightSun)
+
+private struct SharedThemeKey: EnvironmentKey {
+    static var defaultValue: SharedTheme { SharedTheme.appDefault }
+}
+
 extension EnvironmentValues {
-    /// The theme `ThemeColor` and the components read. Midnight Sun until an app sets its own.
-    @Entry public var sharedTheme: SharedTheme = .midnightSun
+    /// The theme `ThemeColor` and the components read: the nearest `.sharedTheme(_:)` or `.themeOnly(_:)` above,
+    /// else `SharedTheme.appDefault`.
+    public var sharedTheme: SharedTheme {
+        get { self[SharedThemeKey.self] }
+        set { self[SharedThemeKey.self] = newValue }
+    }
 
     /// Multiplies the size of every text role, chip and button label below. 1 unless the app sets it: for an app's
     /// own text zoom (Practice's on the Mac), on top of the reader's Dynamic Type size.

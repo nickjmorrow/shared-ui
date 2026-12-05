@@ -2,6 +2,7 @@
 # Everything a change must pass before it's done: formatting, lint, the consumer lint rules, tests, and iOS and watchOS builds.
 # Usage: scripts/check          (about a minute once built)
 #        scripts/check --fast   (format, lint, the consumer lint rules and the suppression check only)
+#        scripts/check --ios    (also runs the tests on an iOS simulator, as CI does)
 set -e
 cd "$(dirname "$0")/.."
 
@@ -61,6 +62,11 @@ echo "Every docs/reference PNG matches its HTML."
 
 step "Tests (macOS)"
 swift test --quiet
+
+if [ "$1" = "--ios" ]; then
+    step "Tests (iOS simulator)"
+    scripts/test-ios
+fi
 
 step "Build for the iOS simulator"
 xcodebuild -scheme SharedUI -destination 'generic/platform=iOS Simulator' -derivedDataPath .build/ios.noindex -quiet build
