@@ -298,7 +298,7 @@ def cmd_update(args):
         if vkey(before) >= vkey(target) and all(v == target for _, v in s["resolved"]) and s["lint"] == target:
             print(f"{name:<10} {before} already current")
             continue
-        why = busy(app)
+        why = f"on hold: {a['hold']}" if a.get("hold") else busy(app)
         if why:
             print(f"{name:<10} {before} skipped, {why}")
             continue

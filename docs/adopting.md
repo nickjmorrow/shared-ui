@@ -210,7 +210,8 @@ Three scripts, run from this checkout; the apps are the folders beside it listed
 
 `update-apps` never touches app code, and skips an app that is busy: uncommitted changes, another branch, or
 commits not yet pushed or pulled. A chat mid-build shows up that way; one between commits does not, so leave out
-apps whose chats are building (name the others). Installing on devices stays with each app's chat.
+apps whose chats are building (name the others). An app whose `scripts/apps.json` entry has `"hold": "<why>"` is always skipped; remove the field when
+the hold ends. Installing on devices stays with each app's chat.
 
 **The release routine:** tag and push; `scripts/update-apps --commit` for the apps the release is for and any idle
 app that is behind; `scripts/app-versions --json`, written to the dashboard (the shared-ui chat writes it with the
