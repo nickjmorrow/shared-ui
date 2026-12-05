@@ -323,12 +323,13 @@ struct SharedThemeTests {
         #expect(theme.extra("accentFill", for: .dark) == theme.dark.accent)
     }
 
-    @Test func onlyAlmanacsLightCardsAndGrimoiresAreOutlinedAndOnlyForgesAreGlass() {
+    @Test func onlyAlmanacsLightCardsAndGrimoiresAndLedgersAreOutlinedAndOnlyForgesAreGlass() {
         #expect(SharedTheme.almanac.cardStyle(for: .light) == .outlined)
         #expect(SharedTheme.almanac.cardStyle(for: .dark) == .flat)
         #expect(SharedTheme.grimoire.cardStyle(for: .light) == .outlined && SharedTheme.grimoire.cardStyle(for: .dark) == .outlined)
+        #expect(SharedTheme.ledger.cardStyle(for: .dark) == .outlined)
         #expect(SharedTheme.forge.cardStyle(for: .dark) == .glass && SharedTheme.forge.cardStyle(for: .light) == .glass)
-        for theme in SharedTheme.all where !["Almanac", "Forge", "Grimoire"].contains(theme.name) {
+        for theme in SharedTheme.all where !["Almanac", "Forge", "Grimoire", "Ledger"].contains(theme.name) {
             #expect(theme.cardStyle(for: .light) == .flat && theme.cardStyle(for: .dark) == .flat, "\(theme.name)")
             #expect(theme.glass == nil && theme.ambient == nil, "\(theme.name)")
         }

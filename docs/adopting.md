@@ -691,3 +691,22 @@ rows; no component of its own.
 |---|---|
 | Grimoire | bump; journal days and page bodies to `.cardSurface(.roomy)`; the block being edited and block hover to `.editHighlight`; drop any hand-drawn outline, ring or card border; check that nothing hard-codes the old gold |
 | others | nothing |
+
+## Moving from 0.5.13 to 0.5.14
+
+**Ledger**'s cards are outlined (`cardStyle: .outlined`: a 1 pt line and a faint shadow), as its Juice pick (direction
+A, vault compact rows, `gen_e1r2pRE3Uue3-upWp8pyakzU`) draws them. Every `Card` and `.cardSurface(…)` draws it; the
+palette is unchanged.
+
+**List sections don't get the outline**, in Ledger or any outlined theme. `.listRowBackground(ThemeColor.card.view)`
+fills one row at a time, and SwiftUI gives no way to draw around a whole section (the system clips it to its own
+corners), so an outline drawn per row would double up between rows and miss the corners. Where a group's outline
+matters, lay the group out as `.cardSurface(.rows)` in a `ScrollView`/`LazyVStack`, with `Divider().overlay(ThemeColor.line)`
+or the row's own separator between rows: that draws the theme's outline. Keep a `List` where the platform's list
+behavior matters more (selection, swipe actions, reordering, very long lists), and accept no outline there. Never
+draw the hairline by hand.
+
+| App | 0.5.14 |
+|---|---|
+| Ledger | bump; groups that should show the outline move from `List` sections to `.cardSurface(.rows)`, or stay sections without it |
+| others | nothing |

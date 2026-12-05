@@ -64,7 +64,8 @@ public extension SharedTheme {
 
     /// Ledger's Vault: warm graphite and ivory with gold leaf, serif titles. Its bars and sidebar sit darker than the
     /// content ground. Dark only, figures monospaced. accentBright and record are Ledger's yellow, warning its orange, onAccent its bar.
-    /// Extras: the widget's plate (plateInk is its ground).
+    /// Cards are outlined with a 1 pt line, as its Juice pick (direction A, 5 Dec 2026) draws them. Extras: the widget's
+    /// plate (plateInk is its ground).
     static let ledger = SharedTheme(
         name: "Ledger",
         dark: Swatch(
@@ -80,7 +81,8 @@ public extension SharedTheme {
             "bone": Extra(dark: RGB(0xE8DCC0), on: "plateInk"),
             "sage": Extra(dark: RGB(0x6AA89A), on: "plateInk"),
             "plateMuted": Extra(dark: RGB(0x8D8A80), on: "plateInk"),
-        ])
+        ],
+        cardStyle: .outlined)
 
     /// Grimoire's Quiet Studio (its Juice pick, direction 3, 5 Dec 2026): cool graphite grounds with a clear blue
     /// accent, every value as drawn (`scripts/juice-palette` proposed no change) but dark raised, moved from the

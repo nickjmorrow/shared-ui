@@ -147,7 +147,8 @@ of a pick is not allowed: the lint rules fail most of it, and the rest is review
 | Forge | "Studio Glass" (his pick) | In the theme since 0.5.9: palette, glass cards, list rows and tiles, the ambient ground, glowing primary buttons (what changed from the mockup is in docs/adopting.md). Built in Forge on 0.5.10 (`286b657`), seen in its iPhone simulator |
 | Sprig | A, topic chips colored by group (`gen_FUvUg1erZsBIyz9F_i6iqPJR`; his pick, 5 Dec, over B and C) | Palette unchanged (`scripts/juice-palette` changed nothing). The group colors are the `topic…` extras and `FilterChip.tint(_:)` draws them, since 0.5.12. Built in Sprig (`ae182d1`) |
 | Grimoire | 3, Quiet Studio (`gen_4GR3x1jXMKbSvdFh0NkI763R`) | The theme in 0.5.13 (as drawn but for dark raised), outlined cards, `.cardSurface(.roomy)`, `.editHighlight`. Plus Jakarta Sans titles wait on his yes to the download; system sans until then |
-| Coinbox, Cauldron, Haunt, Ledger, Practice, Tend | Starting 5 Dec | Each app chat runs the steps above |
+| Ledger | A, vault compact rows (`gen_e1r2pRE3Uue3-upWp8pyakzU`) | Palette unchanged; cards outlined from 0.5.14 |
+| Coinbox, Cauldron, Haunt, Practice, Tend | Starting 5 Dec | Each app chat runs the steps above |
 | Stacks | A, in its existing theme | Its components are 0.5.7 (SegmentedPill, Scrubber, ProgressLine, UndoToast); 0.5.8 makes the pill's thumb hold at large text sizes |
 
 ## First case: Almanac, direction A
