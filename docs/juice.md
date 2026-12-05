@@ -26,9 +26,9 @@ account's credit was spent; topping it up is the owner's to do).
 
 | # | Step | Who | Status |
 |---|---|---|---|
-| 1 | Brief | app chat | brief files tested (generated and checked by `scripts/check`); a brief sent to Juice: **untested** |
-| 2 | Directions from Juice | app chat | **untested** with a brief; Almanac's three directions were made without one |
-| 3 | A preview page and one question | app chat | rendering tested (the same Chrome command `scripts/design-reference --png` runs); the page and question: **untested** |
+| 1 | Brief | app chat | **tested**: Sprig's brief sent to Juice on 5 Dec 2026 (below) |
+| 2 | Directions from Juice | app chat | **tested** once (one Sprig direction, `gen_kkjLBx73jyghmsaxmfzYUCmz`) |
+| 3 | A preview page and one question | app chat | rendering tested on the Sprig direction; the page and question: **untested** |
 | 4 | Send the pick here | app chat → shared-ui chat | tested once by hand (Almanac, 0.5.4) |
 | 5 | Palette out of the mockup | shared-ui chat | **tested**: `scripts/juice-palette` on Almanac's `design/juice/a.html` (below) |
 | 6 | Release | shared-ui chat | tested (0.5.4 to 0.5.8) |
@@ -55,11 +55,21 @@ same app pass the picked one's id in `reference_ids` and still append the brief.
 
 ### 3. Preview page and one question
 
-Render each direction at phone width with the command `scripts/design-reference --png` uses (headless Chrome,
-`--window-size=430,<height>`, `--screenshot`), never a simulator and never a window brought to the front. Publish one
+Render each direction with headless Chrome: `--headless=new --hide-scrollbars --virtual-time-budget=5000
+--window-size=1200,1400 --screenshot=<png> file://<html>`. Juice pages animate in (so without the time budget the
+capture is half-drawn) and centre a phone-wide column with its own margins (so a 430 window clips it); crop to the
+column if needed. Never a simulator and never a window brought to the front. Publish one
 private page with the directions side by side, each with its letter and a two-line description, and put **one**
 question on the dashboard: "Which direction for <app>?" with the default the chat recommends and the page's link in
 the question. Nothing in the preview may hold his real data.
+
+**What the first briefed generation did** (Sprig Inbox, 5 Dec 2026, about $0.90): it declared all 17
+`--color-<role>` values on `:root`, and `scripts/juice-palette` read every one back with nothing to change (it kept
+Sprig's light values exactly, as the brief says this app keeps the platform's grounds). It used the brief's spacing,
+radii, text roles and component names, sample items only, and answered his feedback with a two-column grid of all 13
+topics instead of a sideways scroller. Two misses, both now covered: it colored the topic groups with status roles
+(warning, danger, info, record), so the brief now says status colors mean status only; and two-column tiles cut
+"Cooking and baking" and "Games and streaming" short, which the app chat should fix when building.
 
 ### 4. Send the pick here
 
