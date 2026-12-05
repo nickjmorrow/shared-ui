@@ -223,6 +223,39 @@ struct SharedThemeTests {
         #expect(SharedTheme.stacks.extra("plateInk", for: .dark) == RGB(0x33290F))
     }
 
+    /// Stacks Night is for late reading: every ground, line and text level is warm (red ≥ green ≥ blue), none blue.
+    @Test func stacksNightStaysWarm() {
+        let night = SharedTheme.stacks.dark
+        for role in [ColorRole.background, .bar, .card, .field, .raised, .line, .text, .dim, .faint, .accent] {
+            let c = night[role]
+            #expect(c.red >= c.green && c.green >= c.blue, "\(role) is not warm")
+        }
+    }
+
+    /// The title stamped on a Stacks cover reads as text on every bookcloth.
+    @Test func stacksStampReadsOnEveryCloth() throws {
+        let ink = try #require(SharedTheme.stacks.extra("stampInk", for: .dark))
+        #expect(SharedTheme.stacksCloths.count == 6)
+        for name in SharedTheme.stacksCloths {
+            let cloth = try #require(SharedTheme.stacks.extra(name, for: .dark), "\(name)")
+            #expect(SharedTheme.stacks.extras[name]?.isSurface == true)
+            #expect(ink.contrast(with: cloth) >= 4.5, "\(name)")
+        }
+        #expect(SharedTheme.stacks.titleDesign == .serif)
+    }
+
+    /// Haunt's sun is two colors: a text one that darkens in light, and a fill that stays yellow there.
+    @Test func hauntSunFillStaysYellowInLight() throws {
+        let light = try #require(SharedTheme.haunt.light)
+        let text = try #require(SharedTheme.haunt.extra("sun", for: .light))
+        let fill = try #require(SharedTheme.haunt.extra("sunFill", for: .light))
+        #expect(text.contrast(with: light.card) >= 4.5)
+        #expect(fill.red > 0.85 && fill.green > 0.6 && fill.blue < 0.3, "yellow, not amber-brown")
+        #expect(fill.ink == RGB(0x000000) && fill.ink.contrast(with: fill) >= 4.5, "a label on the fill is black")
+        #expect(SharedTheme.haunt.extra("sunFill", for: .dark) == SharedTheme.haunt.extra("sun", for: .dark))
+        #expect(SharedTheme.haunt.extras.keys.filter { $0.hasPrefix("cuisine") }.count == 7)
+    }
+
     /// A system theme's light warning is an orange, not iOS's red-orange, and still reads on both light grounds.
     @Test func systemLightWarningIsOrange() throws {
         for theme in [SharedTheme.sprig, .tend, .haunt] {

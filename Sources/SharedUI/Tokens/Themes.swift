@@ -198,13 +198,25 @@ public extension SharedTheme {
 
     /// Haunt: the system look with a bluish indigo accent. Light is the app's indigo a shade darker (`#5C5EDB` is 4.4:1
     /// on a field); the dark value is new and lighter, because that indigo is 3.3:1 on a dark card. Extras: the list colors (sun for want, teal for
-    /// been, sky for none), darker in light so they read on a card.
+    /// been, sky for none), darker in light so they read on a card as text; sunFill, the yellow that stays yellow in
+    /// light, for what is drawn and not read (a filled star, the want dot, a button's fill: 1.9:1 on a light card,
+    /// because no yellow reaches 3:1 there, so never text; put `RGB.ink` on it); the seven cuisine-family hues, the
+    /// app's own values in both appearances (decoration beside a symbol and a name: 2.1 to 3.1:1 on a light card);
+    /// and the widget's plate.
     static let haunt = SharedTheme.system(
         name: "Haunt",
         dark: Accent(RGB(0x8E90F5), on: RGB(0x0F1030)),
         light: Accent(RGB(0x5759D6), on: RGB(0xFFFFFF)),
         extras: [
             "sun": Extra(dark: RGB(0xEDBD38), light: RGB(0x8A6400)),
+            "sunFill": Extra(dark: RGB(0xEDBD38), light: RGB(0xE5A800), isSurface: true),
+            "cuisineEastAsian": Extra(dark: RGB(0xE85C54), isSurface: true),
+            "cuisineSoutheastAsian": Extra(dark: RGB(0xF28F33), isSurface: true),
+            "cuisineSouthAsian": Extra(dark: RGB(0xE066A8), isSurface: true),
+            "cuisineLatin": Extra(dark: RGB(0x70BA4D), isSurface: true),
+            "cuisineAmerican": Extra(dark: RGB(0x8F9CB5), isSurface: true),
+            "cuisineCoffee": Extra(dark: RGB(0xBD8C61), isSurface: true),
+            "cuisineBars": Extra(dark: RGB(0xB86BE6), isSurface: true),
             "teal": Extra(dark: RGB(0x33A89E), light: RGB(0x1F7A72)),
             "sky": Extra(dark: RGB(0x4F94DB), light: RGB(0x2F6FB0)),
             "plateInk": Extra(dark: RGB(0x161B2E), isSurface: true),
@@ -228,7 +240,8 @@ public extension SharedTheme {
     /// Stacks: Night in dark (warm brown-blacks and parchment, no blue, for late reading) and Paper in light (daytime
     /// reading). The library pins dark; the reader pins whichever the reader chose, or uses `.midnightSun`.
     /// Secondary and faint text are a little stronger than the app's originals, and Paper's accent is darker, so they
-    /// pass the contrast tests. Extras: the highlight tints and the widget's marigold.
+    /// pass the contrast tests. Titles are serif. Extras: the highlight tints, the widget's marigold and plate, and the
+    /// drawn covers' six bookcloths (oxblood, tobacco, moss, teal, plum, umber) with stampInk, the title stamped on them.
     static let stacks = SharedTheme(
         name: "Stacks",
         dark: Swatch(
@@ -243,6 +256,7 @@ public extension SharedTheme {
             text: RGB(0x2B2A27), dim: RGB(0x656056), faint: RGB(0x8B8478),
             accent: RGB(0x7C5C0B), accentBright: RGB(0x976F18), onAccent: RGB(0xFFFFFF),
             done: RGB(0x3F6B2E), danger: RGB(0xA8432C), warning: RGB(0x8A5A00), info: RGB(0x4A5F6B), record: RGB(0x85620B)),
+        titleDesign: .serif,
         extras: [
             "highlightYellow": Extra(dark: RGB(0xFFCC33), isSurface: true),
             "highlightBlue": Extra(dark: RGB(0x6EA8FF), isSurface: true),
@@ -255,7 +269,17 @@ public extension SharedTheme {
             "bone": Extra(dark: RGB(0xE8DCC0), on: "plateInk"),
             "ember": Extra(dark: RGB(0xCF6F45), on: "plateInk"),
             "plateMuted": Extra(dark: RGB(0x8D8A80), on: "plateInk"),
+            "clothOxblood": Extra(dark: RGB(0x4A1F1B), isSurface: true),
+            "clothTobacco": Extra(dark: RGB(0x4A3018), isSurface: true),
+            "clothMoss": Extra(dark: RGB(0x2F3A22), isSurface: true),
+            "clothTeal": Extra(dark: RGB(0x1D3433), isSurface: true),
+            "clothPlum": Extra(dark: RGB(0x3B2234), isSurface: true),
+            "clothUmber": Extra(dark: RGB(0x3D2A1C), isSurface: true),
+            "stampInk": Extra(dark: RGB(0xE6D3B3), on: "clothTobacco"),
         ])
+
+    /// The Stacks covers' bookcloth extras, in the order the app picks from.
+    static let stacksCloths = ["clothOxblood", "clothTobacco", "clothMoss", "clothTeal", "clothPlum", "clothUmber"]
 
     /// Every theme above, for tests and previews.
     static let all: [SharedTheme] = [.midnightSun, .forge, .coinbox, .ledger, .grimoire, .practice, .almanac, .omen, .sprig, .tend, .haunt, .cauldron, .stacks]
