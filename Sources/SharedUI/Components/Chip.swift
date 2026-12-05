@@ -89,7 +89,10 @@ public struct Chip: View {
     /// The chip as dim text on the field color: an amount or state that is empty ("$0.00", "None"), beside filled
     /// chips for the ones that aren't.
     /// Draws the chip's symbols in their own colors (a weather symbol's sun and cloud) instead of the chip's ink.
-    /// The text keeps the tone, so the chip still reads without the color.
+    /// The text keeps the tone, so the chip still reads without the color. Only a symbol with a multicolor variant
+    /// changes: for weather use the `.fill` names (`cloud.sun.fill`, `cloud.rain.fill`), since the outline ones
+    /// have none and stay the chip's ink. A symbol's white parts (a cloud) are faint on a light theme's chip fill;
+    /// the temperature beside it carries the meaning, so don't rely on the symbol alone.
     public func multicolorSymbol() -> Chip {
         var chip = self
         chip.multicolor = true

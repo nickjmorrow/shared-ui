@@ -55,6 +55,13 @@ struct ButtonBody: View {
         return destructive ? .danger : .accent
     }
 
+    /// The role of the 1 pt outline, if the button has one. A destructive secondary button is outlined in the
+    /// danger color, so it differs from the button beside it in form as well as hue: in a theme whose accent is
+    /// red, the two colors alone are too close to tell apart.
+    static func outline(primary: Bool, destructive: Bool, isEnabled: Bool) -> ColorRole? {
+        !primary && destructive && isEnabled ? .danger : nil
+    }
+
     var body: some View {
         let small = ButtonMetrics.isSmall(controlSize)
         let shape = RoundedRectangle(cornerRadius: ButtonMetrics.radius(controlSize), style: .continuous)
@@ -69,6 +76,11 @@ struct ButtonBody: View {
                         PrimaryFill(pressed: configuration.isPressed, shape: shape)
                     } else {
                         shape.fill(configuration.isPressed && isEnabled ? ThemeColor.raised : ThemeColor.field)
+                    }
+                }
+                .overlay {
+                    if let role = Self.outline(primary: kind == .primary, destructive: configuration.role == .destructive, isEnabled: isEnabled) {
+                        shape.strokeBorder(ThemeColor(role), lineWidth: 1)
                     }
                 }
         }

@@ -51,7 +51,6 @@ private struct CardSurface<Edge: ShapeStyle>: ViewModifier {
             .padding(density.padding)
             .padding(.leading, edge == nil ? 0 : CardDensity.edgeWidth)
             .frame(maxWidth: hugsContent ? nil : .infinity, alignment: .leading)
-            .overlay(alignment: .leading) { if let edge { Rectangle().fill(edge).frame(width: CardDensity.edgeWidth) } }
         return Group { if clips { padded.clipShape(shape) } else { padded } }
             .background {
                 if style == .flat {
@@ -62,6 +61,12 @@ private struct CardSurface<Edge: ShapeStyle>: ViewModifier {
                 }
             }
             .overlay { if style.borderWidth > 0 { shape.strokeBorder(ThemeColor.line, lineWidth: style.borderWidth) } }
+            // Over the outline, so an outlined theme shows the whole edge and not the outline on its outer point.
+            .overlay {
+                if let edge {
+                    shape.fill(edge).mask(alignment: .leading) { Rectangle().frame(width: CardDensity.edgeWidth) }
+                }
+            }
     }
 }
 
@@ -79,7 +84,7 @@ public extension View {
     }
 
     /// A card with a colored leading edge, for a row whose color is data: an event in its calendar's color, an
-    /// issue in its label's. The edge is `CardDensity.edgeWidth` wide and follows the card's corners; the content
+    /// issue in its label's. The edge is `CardDensity.edgeWidth` wide, follows the card's corners and covers the outline; the content
     /// is padded clear of it. Color alone never carries meaning, so the row still names what the color stands for.
     func cardSurface(_ density: CardDensity = .compact, edge: some ShapeStyle, hugsContent: Bool = false) -> some View {
         modifier(CardSurface(density: density, hugsContent: hugsContent, edge: edge, clips: true))

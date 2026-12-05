@@ -128,6 +128,17 @@ public struct SharedTheme: Sendable, Hashable {
         }
     }
 
+    /// A theme's own `ThemeOverlay.band`: a color at an opacity, in place of the line color at 45%.
+    public struct BandTint: Sendable, Hashable {
+        public var color: RGB
+        public var opacity: Double
+
+        public init(_ color: RGB, opacity: Double) {
+            self.color = color
+            self.opacity = opacity
+        }
+    }
+
     /// How a theme draws `Card`, `.cardSurface(…)` and their densities in one appearance.
     public enum CardStyle: Sendable, Hashable, CaseIterable {
         /// A fill of the card color and nothing else: every dark theme.
@@ -162,10 +173,15 @@ public struct SharedTheme: Sendable, Hashable {
     public var cardStyle: CardStyle
     /// How cards draw in light, when that differs from dark: Almanac's cards are flat on black and outlined on ivory.
     public var lightCardStyle: CardStyle?
+    /// The theme's own band tint in dark (and in light when `lightBand` is nil); nil is the line color at 45%.
+    public var band: BandTint?
+    /// The band tint in light, when it differs from dark.
+    public var lightBand: BandTint?
 
     public init(name: String, dark: Swatch, light: Swatch? = nil, titleDesign: TitleDesign = .standard,
                 figureDesign: TitleDesign = .standard, extras: [String: Extra] = [:], titleFace: TitleFace? = nil,
-                systemRoles: Set<ColorRole> = [], cardStyle: CardStyle = .flat, lightCardStyle: CardStyle? = nil) {
+                systemRoles: Set<ColorRole> = [], cardStyle: CardStyle = .flat, lightCardStyle: CardStyle? = nil,
+                band: BandTint? = nil, lightBand: BandTint? = nil) {
         self.name = name
         self.dark = dark
         self.light = light
@@ -176,7 +192,18 @@ public struct SharedTheme: Sendable, Hashable {
         self.systemRoles = systemRoles
         self.cardStyle = cardStyle
         self.lightCardStyle = lightCardStyle
+        self.band = band
+        self.lightBand = lightBand
     }
+
+    /// What `ThemeOverlay.band` draws in an appearance: the theme's own tint, or its line color at 45%.
+    public func bandTint(for scheme: ColorScheme) -> BandTint {
+        let own = scheme == .light && !isDarkOnly ? lightBand ?? band : band
+        return own ?? BandTint(swatch(for: scheme).line, opacity: ThemeOverlay.band.opacity)
+    }
+
+    /// true when the theme sets its own band in either appearance.
+    public var hasOwnBand: Bool { band != nil || lightBand != nil }
 
     /// How cards draw in an appearance. A dark-only theme always answers its dark style.
     public func cardStyle(for scheme: ColorScheme) -> CardStyle {

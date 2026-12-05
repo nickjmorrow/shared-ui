@@ -11,6 +11,13 @@ struct ButtonInkTests {
         #expect(ButtonBody.ink(primary: false, destructive: true, isEnabled: false) == .faint)
     }
 
+    @Test func aDestructiveSecondaryButtonDiffersInFormNotOnlyHue() {
+        #expect(ButtonBody.outline(primary: false, destructive: true, isEnabled: true) == .danger)
+        #expect(ButtonBody.outline(primary: false, destructive: false, isEnabled: true) == nil)
+        #expect(ButtonBody.outline(primary: true, destructive: true, isEnabled: true) == nil)
+        #expect(ButtonBody.outline(primary: false, destructive: true, isEnabled: false) == nil)
+    }
+
     @Test func dangerReadsOnASecondaryButtonsFill() {
         for theme in SharedTheme.all {
             for swatch in [theme.dark, theme.light].compactMap(\.self) {
@@ -33,6 +40,32 @@ struct OverlayTests {
             let swatch = theme.dark
             for ground in [swatch.background, swatch.card] {
                 #expect(swatch.line.blended(over: ground, opacity: ThemeOverlay.band.opacity) != ground, "\(theme.name)")
+            }
+        }
+    }
+
+    @Test func onlyAlmanacTintsItsBand() {
+        for theme in SharedTheme.all where theme.name != "Almanac" {
+            #expect(!theme.hasOwnBand, "\(theme.name)")
+            for scheme in [ColorScheme.dark, .light] {
+                #expect(theme.bandTint(for: scheme) == SharedTheme.BandTint(theme.swatch(for: scheme).line, opacity: 0.45), "\(theme.name)")
+            }
+        }
+        #expect(SharedTheme.almanac.bandTint(for: .dark) == SharedTheme.BandTint(RGB(0xC2A453), opacity: 0.14))
+        #expect(SharedTheme.almanac.bandTint(for: .light) == SharedTheme.BandTint(RGB(0xD9A441), opacity: 0.18))
+    }
+
+    @Test func textReadsOnATintedBandAndTheBandShows() {
+        for theme in SharedTheme.all where theme.hasOwnBand {
+            for scheme in [ColorScheme.dark, .light] where scheme == .dark || !theme.isDarkOnly {
+                let swatch = theme.swatch(for: scheme), tint = theme.bandTint(for: scheme)
+                for ground in [swatch.background, swatch.card] {
+                    let band = tint.color.blended(over: ground, opacity: tint.opacity)
+                    #expect(swatch.text.contrast(with: band) >= 7, "\(theme.name) \(scheme) text")
+                    #expect(swatch.dim.contrast(with: band) >= 4.5, "\(theme.name) \(scheme) dim")
+                    // A column fill has to be seen: at least 1.12:1 against what it sits on.
+                    #expect(band.contrast(with: ground) >= 1.12, "\(theme.name) \(scheme) shows")
+                }
             }
         }
     }
@@ -236,5 +269,28 @@ struct ChipFigureTests {
     @Test func aNumberIsAFigureAndWordsAreNot() {
         for text in ["$147.40", "-12", "3:05", "1,234", "42%"] { #expect(Chip.isFigure(text), "\(text)") }
         for text in ["Today", "3 left", "PR", "", "—", "$1.2k"] { #expect(!Chip.isFigure(text), "\(text)") }
+    }
+}
+
+@MainActor
+struct CardEdgeTests {
+    /// The leading edge is drawn over an outlined theme's 1 pt outline, so all of its width shows.
+    @Test func anEdgeCoversTheOutline() throws {
+        let edge = Color(red: 0, green: 0, blue: 1)
+        let card = Color.clear.frame(width: 80, height: 60)
+            .cardSurface(.compact, edge: edge)
+            .sharedTheme(.almanac)
+            .environment(\.colorScheme, .light)
+        let renderer = ImageRenderer(content: card)
+        renderer.scale = 1
+        let image = try #require(renderer.cgImage)
+        let data = try #require(image.dataProvider?.data)
+        let bytes = try #require(CFDataGetBytePtr(data))
+        let row = image.height / 2
+        for x in 0..<Int(CardDensity.edgeWidth) {
+            let offset = row * image.bytesPerRow + x * image.bitsPerPixel / 8
+            let pixel = (0..<4).map { bytes[offset + $0] }
+            #expect(pixel.sorted() == [0, 0, 255, 255], "column \(x) is \(pixel), not the edge color")
+        }
     }
 }

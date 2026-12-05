@@ -135,7 +135,8 @@ public extension SharedTheme {
     /// card), faint `#8F8D86` (its `#B5B3AC` is 2.1:1), and the accent `#C23B23` (its `#E04B31` is 4.0:1 as text on
     /// a card and 4.0:1 under white ink). The mockup's vermilion survives as the `accentFill` extra, for what is
     /// drawn and not read (today's circle, the now line: put `RGB.ink` on it, which is black at 4.5:1); in dark it
-    /// is the gold accent. Light cards are outlined, dark cards flat.
+    /// is the gold accent. Light cards are outlined, dark cards flat. The band (weekend columns) is a gold wash:
+    /// the accent at 14% in dark, the mockup's health gold `#D9A441` at 18% in light.
     /// Titles are set in Libre Caslon Display when the app bundles it, else Baskerville. Extras: `accentFill` and
     /// the widget's plate (plateInk is its ground).
     static let almanac = SharedTheme(
@@ -162,7 +163,8 @@ public extension SharedTheme {
         ],
         titleFace: TitleFace(regular: "LibreCaslonDisplay-Regular", bold: "LibreCaslonDisplay-Regular",
                              fallbackRegular: "Baskerville", fallbackBold: "Baskerville-SemiBold"),
-        lightCardStyle: .outlined)
+        lightCardStyle: .outlined,
+        band: BandTint(RGB(0xC2A453), opacity: 0.14), lightBand: BandTint(RGB(0xD9A441), opacity: 0.18))
 
     /// Omen: the tarot ink ground with lavender text and a gold accent. Dark only. The card, field, raised, faint and
     /// status values are new: the app had none. Extras: the temperature ramp's stops (aqua, gold, orchid) and the

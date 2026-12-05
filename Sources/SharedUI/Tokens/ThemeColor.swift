@@ -100,8 +100,9 @@ public enum ThemeOverlay: ShapeStyle, Sendable, Hashable, CaseIterable {
     /// at 12%. As a `Color`: `ThemeOverlay.liftColor`.
     case lift
     /// A column or row set apart from its neighbors without a border: a calendar's weekend columns, every other
-    /// row of a table. The line color at 45%, so it shows on the screen ground and on a card. Decoration only:
-    /// what sits on it keeps its own role.
+    /// row of a table. The line color at 45% unless the theme sets its own tint (`SharedTheme.band`: Almanac's is a
+    /// warm gold wash), so it shows on the screen ground and on a card. Decoration only: what sits on it keeps its
+    /// own role, and the tests hold body and secondary text to their minimums on it.
     case band
 
     public var opacity: Double {
@@ -124,7 +125,12 @@ public enum ThemeOverlay: ShapeStyle, Sendable, Hashable, CaseIterable {
     }
 
     public func resolve(in environment: EnvironmentValues) -> Color {
-        (role.map { ThemeColor($0).resolve(in: environment) } ?? Color.black).opacity(opacity)
+        let theme = environment.sharedTheme
+        if self == .band, theme.hasOwnBand {
+            let tint = theme.bandTint(for: environment.colorScheme)
+            return tint.color.color.opacity(tint.opacity)
+        }
+        return (role.map { ThemeColor($0).resolve(in: environment) } ?? Color.black).opacity(opacity)
     }
 
     /// The overlay as a view filling its space.
@@ -193,17 +199,29 @@ public extension SharedTheme {
 
     /// An overlay as a plain `Color`, for APIs that take one: `.shadow(color: theme.color(.shadow), radius: 24, y: 10)`.
     func color(_ overlay: ThemeOverlay) -> Color {
-        (overlay.role.map { color($0) } ?? Color.black).opacity(overlay.opacity)
+        if overlay == .band, hasOwnBand {
+            let (dark, light) = (bandTint(for: .dark), bandTint(for: .light))
+            return adaptive(dark: dark.color, light: isDarkOnly ? nil : light.color, darkOpacity: dark.opacity, lightOpacity: light.opacity)
+        }
+        return (overlay.role.map { color($0) } ?? Color.black).opacity(overlay.opacity)
     }
 
-    private func adaptive(dark: RGB, light: RGB?) -> Color {
-        guard let light, light != dark else { return dark.color }
+    private func adaptive(dark: RGB, light: RGB?, darkOpacity: Double = 1, lightOpacity: Double = 1) -> Color {
+        guard let light, light != dark || lightOpacity != darkOpacity else {
+            return darkOpacity == 1 ? dark.color : dark.color.opacity(darkOpacity)
+        }
         #if os(watchOS)
-        return dark.color   // the Watch is always dark
+        return darkOpacity == 1 ? dark.color : dark.color.opacity(darkOpacity)   // the Watch is always dark
         #elseif canImport(UIKit)
-        return Color(uiColor: UIColor { $0.userInterfaceStyle == .light ? light.platformColor : dark.platformColor })
+        return Color(uiColor: UIColor {
+            $0.userInterfaceStyle == .light
+                ? light.platformColor.withAlphaComponent(lightOpacity) : dark.platformColor.withAlphaComponent(darkOpacity)
+        })
         #else
-        return Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .aqua ? light.platformColor : dark.platformColor })
+        return Color(nsColor: NSColor(name: nil) {
+            $0.bestMatch(from: [.aqua, .darkAqua]) == .aqua
+                ? light.platformColor.withAlphaComponent(lightOpacity) : dark.platformColor.withAlphaComponent(darkOpacity)
+        })
         #endif
     }
 }
