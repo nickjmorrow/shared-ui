@@ -128,6 +128,7 @@
 .screen { background: var(--screen-ground, var(--color-background)); color: var(--color-text); padding: var(--space-l); display: flex; flex-direction: column; gap: var(--space-xl); font: 400 17px var(--font-text); }
 .bar { background: var(--color-bar); }
 
+@font-face { font-family: 'LibreCaslonDisplay-Regular'; src: url('../../Sources/SharedUI/Resources/Fonts/LibreCaslonDisplay-Regular.ttf'); }
 :root {
   --font-title: 'LibreCaslonDisplay-Regular', 'Baskerville', ui-serif, 'New York', Georgia, serif;
   --font-figure: -apple-system, 'SF Pro Text', system-ui, sans-serif;
@@ -207,7 +208,7 @@ body { margin: 0; display: flex; flex-wrap: wrap; align-items: flex-start; backg
 <section class="scheme scheme-dark">
 <div class="screen">
 <div class="role-display">Almanac</div>
-<div class="role-secondary" style="color: var(--color-dim)">dark · titles in LibreCaslonDisplay-Regular (Baskerville until the app bundles it) · figures in system sans</div>
+<div class="role-secondary" style="color: var(--color-dim)">dark · titles in LibreCaslonDisplay-Regular (carried by SharedUI; Baskerville if it cannot load) · figures in system sans</div>
 <div class="role-label section-label">Color roles</div>
 <div class="swatches">
 <div class="swatch"><i style="background: var(--color-background)"></i><b>background</b><span>#0B0A08</span></div>
@@ -289,7 +290,7 @@ body { margin: 0; display: flex; flex-wrap: wrap; align-items: flex-start; backg
 <section class="scheme scheme-light">
 <div class="screen">
 <div class="role-display">Almanac</div>
-<div class="role-secondary" style="color: var(--color-dim)">light · titles in LibreCaslonDisplay-Regular (Baskerville until the app bundles it) · figures in system sans</div>
+<div class="role-secondary" style="color: var(--color-dim)">light · titles in LibreCaslonDisplay-Regular (carried by SharedUI; Baskerville if it cannot load) · figures in system sans</div>
 <div class="role-label section-label">Color roles</div>
 <div class="swatches">
 <div class="swatch"><i style="background: var(--color-background)"></i><b>background</b><span>#FAF9F6</span></div>

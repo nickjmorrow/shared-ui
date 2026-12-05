@@ -397,7 +397,7 @@ Light values, and where they differ from the mockup (`design/juice/a.html`) so t
 | The hand-drawn event card in `AgendaList.swift`: the leading and trailing padding, `.background(ThemeColor.card, in: shape)`, the 3 pt `.overlay(alignment: .leading)`, `.clipShape(shape)` and `edgeWidth` | `.cardSurface(.compact, edge: model.color(for: event))`. Its vertical padding is `Space.m`, where the app's was `Space.s`, so each card is 8 pt taller |
 | The forecast chip's lost weather colors | `Chip(text, systemImage: forecast.symbol).multicolorSymbol()` |
 | "End series" and other destructive secondary buttons that drew in the accent | `Button("End series", role: .destructive) { … }.buttonStyle(.secondary)` |
-| Titles: nothing in code. `.titleFace(…)` and the title roles draw Libre Caslon Display once the app bundles it, Baskerville until then | Add `LibreCaslonDisplay-Regular.ttf` (SIL Open Font License; the file is not in the repo or on this Mac, and fetching it needs the owner's yes) to the app and widget targets, and list it under `UIAppFonts` in the iOS Info.plist and `ATSApplicationFontsPath` on the Mac. The face has one weight, so bold titles draw the regular |
+| Titles: nothing in code. `.titleFace(…)` and the title roles draw Libre Caslon Display once the app bundles it, Baskerville until then | Nothing since 0.5.11: SharedUI carries the font and registers it. The face has one weight, so bold titles draw the regular |
 
 The mockup's primary button and add button are black ink, not the accent. SharedUI's primary button is the accent fill in every theme; that stays, so the one main action is vermilion.
 
@@ -628,3 +628,20 @@ Additive in the API. Only Forge draws differently. Bump `from:` to `0.5.10`, upd
 |---|---|
 | Forge | bump; Done on the summary to `.bottomBarSurface()`; any accent text on a field to `.onField` |
 | others | nothing needed; move screen grounds to `.screenSurface()` when next on the code |
+
+## Moving from 0.5.10 to 0.5.11
+
+Additive. SharedUI now carries **Libre Caslon Display** (SIL Open Font License 1.1; the licence sits beside the file
+in `Sources/SharedUI/Resources/Fonts`) and registers it for the process the first time a title asks for it. Almanac's
+titles draw in it from this version on, in the app, its widget and on the Mac, with nothing added to the app: no font
+file in the target, no `UIAppFonts`, no `ATSApplicationFontsPath`. This replaces the 0.5.4 plan of bundling the file
+in each Almanac target (if Almanac added it already, remove it; registering twice is harmless but redundant).
+Baskerville stays the fallback if the file can't load. The face has one weight, so bold titles draw the regular.
+
+`FontRegistry.registerBundledFonts()` registers it ahead of time, for an app that measures title text before the
+first view draws; nothing else needs it.
+
+| App | 0.5.11 |
+|---|---|
+| Almanac | bump; look at a title on the phone, the widget and the Mac; drop any font file and `UIAppFonts` entry added for it |
+| others | nothing; the font file (100 KB) ships in every app that links SharedUI |

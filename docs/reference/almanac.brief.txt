@@ -18,6 +18,6 @@ Current Almanac values, as the starting point:
 - Dark: background #0B0A08, bar #0F0D0A, card #15130F, field #1D1A14, raised #262219, line #2A261D, text #F2EDE3, dim #9A9790, faint #6E6B64, accent #C2A453, accentBright #D0B56A, onAccent #0B0A08, done #8FB68A, danger #D47C68, warning #D39A5E, info #90A8CA, record #C2A453
 - Light: background #FAF9F6, bar #EEECE7, card #FFFFFF, field #EFEDE8, raised #EEECE7, line #E7E5DF, text #161614, dim #6B6A63, faint #8F8D86, accent #C23B23, accentBright #D2442B, onAccent #FFFFFF, done #2C7A4B, danger #B3261E, warning #8A5A00, info #2F6F7C, record #8A6400
 - Extra colors: accentFill #C2A453, bone #E8DCC0, brass #C9A85C, plateInk #161B2E, plateMuted #8D8A80
-- Title face: LibreCaslonDisplay-Regular (Baskerville until the app bundles it). Figure face: system sans.
+- Title face: LibreCaslonDisplay-Regular (carried by SharedUI; Baskerville if it cannot load). Figure face: system sans.
 
 In the HTML you return, declare the palette as CSS custom properties named --color-<role> (for example --color-accent, --color-on-accent) on :root, so the values can be read back.

@@ -292,6 +292,15 @@ struct SharedThemeTests {
         #expect(SharedTheme.ledger.titleFace == nil)
     }
 
+    /// SharedUI carries Libre Caslon Display, so Almanac's titles draw it with nothing added to the app.
+    @Test func caslonIsCarriedAndRegistersItself() throws {
+        #expect(FontRegistry.bundledFontURLs.map(\.lastPathComponent) == ["LibreCaslonDisplay-Regular.ttf"])
+        #expect(FontRegistry.isRegistered("LibreCaslonDisplay-Regular"))
+        let face = try #require(SharedTheme.almanac.titleFace)
+        #expect(face.name(bold: false) == "LibreCaslonDisplay-Regular")
+        #expect(!FontRegistry.isRegistered("No-Such-Font-Regular"))
+    }
+
     @Test func aFaceWithNoFallbackIsDrawnAsNamed() {
         let face = SharedTheme.TitleFace(regular: "Any-Regular", bold: "Any-Bold")
         #expect(face.name(bold: true) { _ in false } == "Any-Bold")

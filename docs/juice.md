@@ -125,7 +125,7 @@ of a pick is not allowed: the lint rules fail most of it, and the rest is review
 
 | App | Direction | Where it stands |
 |---|---|---|
-| Almanac | A, ivory serif | In the theme since 0.5.4 (values above), band 0.5.5. Libre Caslon Display is not bundled; fetching the font needs the owner's yes (a dashboard question). Not seen on a device |
+| Almanac | A, ivory serif | In the theme since 0.5.4 (values above), band 0.5.5. Libre Caslon Display is carried by SharedUI since 0.5.11 (his yes, 5 Dec). Not seen on a device |
 | Forge | "Studio Glass" (his pick) | In the theme since 0.5.9: palette, glass cards, list rows and tiles, the ambient ground, glowing primary buttons (what changed from the mockup is in docs/adopting.md). Drawn offscreen in tests only; not yet built in Forge or seen on a device |
 | Sprig | Inbox topic grid (a test generation, `gen_kkjLBx73jyghmsaxmfzYUCmz`) | Not picked; a dashboard question asks which apps get a pass next |
 | Stacks | A, in its existing theme | Its components are 0.5.7 (SegmentedPill, Scrubber, ProgressLine, UndoToast); 0.5.8 makes the pill's thumb hold at large text sizes |
@@ -137,7 +137,7 @@ of a pick is not allowed: the lint rules fail most of it, and the rest is review
 | In the direction | In SharedUI 0.5.4 |
 | --- | --- |
 | The ivory palette | `.almanac`'s light swatch; dim, faint and the accent are darker than the mockup so they can be read, and the mockup's vermilion is the `accentFill` extra for fills |
-| Libre Caslon Display titles | `.almanac`'s title face, with Baskerville wherever the font isn't bundled |
+| Libre Caslon Display titles | `.almanac`'s title face; SharedUI carries the font since 0.5.11, Baskerville if it can't load |
 | White cards with a hairline and a faint shadow | `.almanac`'s `lightCardStyle: .outlined`: every `Card` and `.cardSurface(…)` draws it |
 | Weekend columns | `ThemeOverlay.band` (a gold wash from 0.5.5) |
 | An event card with its color as the leading edge | `.cardSurface(.compact, edge: color)` |

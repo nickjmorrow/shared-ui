@@ -79,7 +79,7 @@ enum DesignReference {
 
     static func titleName(_ theme: SharedTheme) -> String {
         guard let face = theme.titleFace else { return designName(theme.titleDesign) }
-        return face.fallbackRegular.map { "\(face.regular) (\($0) until the app bundles it)" } ?? face.regular
+        return face.fallbackRegular.map { "\(face.regular) (carried by SharedUI; \($0) if it cannot load)" } ?? face.regular
     }
 
     // MARK: tokens.css: everything that is the same in every theme
@@ -222,7 +222,12 @@ enum DesignReference {
     }
 
     static func themeCSS(_ theme: SharedTheme) -> String {
-        var css = ":root {\n  --font-title: \(titleStack(theme));\n  --font-figure: \(stack(theme.figureDesign));\n}\n"
+        var css = ""
+        // A title face SharedUI carries draws in the reference from the package's own file.
+        if let face = theme.titleFace, FontRegistry.bundledFontURLs.contains(where: { $0.deletingPathExtension().lastPathComponent == face.regular }) {
+            css += "@font-face { font-family: '\(face.regular)'; src: url('../../Sources/SharedUI/Resources/Fonts/\(face.regular).ttf'); }\n"
+        }
+        css += ":root {\n  --font-title: \(titleStack(theme));\n  --font-figure: \(stack(theme.figureDesign));\n}\n"
         css += ".scheme-dark {\n\(colorVars(theme, scheme: .dark))\(cardVars(theme, scheme: .dark))}\n"
         if !theme.isDarkOnly { css += ".scheme-light {\n\(colorVars(theme, scheme: .light))\(cardVars(theme, scheme: .light))}\n" }
         return css

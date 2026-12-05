@@ -350,7 +350,39 @@ extension SharedTheme.TitleDesign {
 public enum FontRegistry {
     private static let known = KnownFonts()
 
+    /// true when the font can be drawn: installed on the system, registered by the app, or one SharedUI carries
+    /// (registered for this process the first time a font isn't found).
     public static func isRegistered(_ postScriptName: String) -> Bool { known.contains(postScriptName) }
+
+    /// The fonts SharedUI carries (Libre Caslon Display, SIL Open Font License; the licence is beside the file),
+    /// registered for this process. Called on its own the first time a font isn't found; an app never needs to
+    /// list them under `UIAppFonts` or `ATSApplicationFontsPath`. Safe to call more than once.
+    public static func registerBundledFonts() { bundled.register() }
+
+    /// The URLs of the fonts SharedUI carries.
+    public static var bundledFontURLs: [URL] {
+        let folder = Bundle.module.resourceURL?.appendingPathComponent("Fonts")
+        let files = folder.flatMap { try? FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: nil) } ?? []
+        return files.filter { ["ttf", "otf"].contains($0.pathExtension.lowercased()) }
+    }
+
+    private static let bundled = BundledFonts()
+
+    private final class BundledFonts: @unchecked Sendable {
+        private let lock = NSLock()
+        private var done = false
+
+        func register() {
+            lock.lock()
+            defer { lock.unlock() }
+            guard !done else { return }
+            done = true
+            for url in FontRegistry.bundledFontURLs {
+                // Already registered (by the app, or another copy of the package) is not an error worth reporting.
+                CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+            }
+        }
+    }
 
     /// Remembers the fonts found, so text doesn't ask the system on every draw. A font that wasn't there is asked
     /// for again, because an app may register its fonts after the first view is built.
@@ -362,8 +394,11 @@ public enum FontRegistry {
             lock.lock()
             defer { lock.unlock() }
             if found.contains(name) { return true }
-            let font = CTFontCreateWithName(name as CFString, 12, nil)
-            guard (CTFontCopyPostScriptName(font) as String).caseInsensitiveCompare(name) == .orderedSame else { return false }
+            func exists() -> Bool {
+                let font = CTFontCreateWithName(name as CFString, 12, nil)
+                return (CTFontCopyPostScriptName(font) as String).caseInsensitiveCompare(name) == .orderedSame
+            }
+            guard exists() || { FontRegistry.registerBundledFonts(); return exists() }() else { return false }
             found.insert(name)
             return true
         }
