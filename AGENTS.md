@@ -10,6 +10,7 @@ Rules for any agent writing SwiftUI in an app that depends on SharedUI. Follow t
 - Run `scripts/check` in shared-ui after changing it, and the app's own `scripts/check` after changing the app.
 - Moving an app over, or wiring the lint rules into one: follow [docs/adopting.md](docs/adopting.md).
 - A redesign from a design tool (Juice): brief it from `docs/reference/<theme>.brief.txt` and send the pick here before building it; follow [docs/juice.md](docs/juice.md). A picked look lands in this package, never as app-local styling.
+- Moving an app to a newer SharedUI: `scripts/update-apps <app>` from a shared-ui checkout, not by hand; `scripts/app-versions` says where each app is.
 
 ## Tokens, never literals
 

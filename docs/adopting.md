@@ -204,7 +204,7 @@ Three scripts, run from this checkout; the apps are the folders beside it listed
 
 | Command | What it does |
 |---|---|
-| `scripts/app-versions [app…]` | One row per app: the version its manifests pin (the lowest, if they disagree), its `Package.resolved`, its lint copy, and whether it is behind. `--json` prints the dashboard's fields (`sharedUiLatest`, and `sharedUi` per app), read from the real pins, never typed by hand |
+| `scripts/app-versions [app…]` | One row per app: the version its manifests pin (the lowest, if they disagree), its `Package.resolved`, its lint copy, and whether it is behind. `--json` prints `{"sharedUiLatest": tag, "apps": {id: version or "none"}}`, read from the real pins, never typed by hand: each app's version goes to the dashboard as `projects/<id>.sharedUi` |
 | `scripts/update-apps [app…]` | Moves each app to the newest tag (`--to` for another) in every place it pins one (`Package.swift`, `project.yml`, `Package.resolved`), runs this version's `lint/sync` on it, then the app's own `scripts/check` (`--fast` for format and lint only). One line per app: before → after, pass or FAIL with the first error and the log's path. A failing app is put back exactly as it was. `--commit` commits and pushes each passing app (only with a GitHub no-reply commit email). `--dry-run` lists what it would change |
 | `scripts/adopt <app folder>` | A new app's first step (see 1 below) |
 

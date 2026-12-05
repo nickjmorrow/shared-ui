@@ -1,0 +1,3 @@
+#!/bin/sh
+# See scripts/apps.py and docs/adopting.md ("Keeping apps current").
+exec python3 "$(dirname "$0")/apps.py" adopt "$@"
