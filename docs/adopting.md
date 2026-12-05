@@ -13,7 +13,7 @@ Read [AGENTS.md](../AGENTS.md) first. Run the app's `scripts/check` after every 
 | Ledger | `.ledger` | dark | plate: `plateInk`, `brass`, `bone`, `sage`, `plateMuted` |
 | Grimoire | `.grimoire` | dark, light | `tag`, `code`, `codeBackground` |
 | Practice | `.practice` | dark, light | `coral`, `moss`, `sand`, `dusk` |
-| Almanac | `.almanac` | dark | plate: `plateInk`, `brass`, `bone`, `plateMuted` |
+| Almanac | `.almanac` (tarot black in dark, ivory paper in light; light cards are outlined) | dark, light | `accentFill`; plate: `plateInk`, `brass`, `bone`, `plateMuted` |
 | Omen | `.omen` | dark | `aqua`, `gold`, `orchid`, `plateInk`, `brass`, `bone`, `plateMuted`, `ember`, `moonsilver`, `verdigris` |
 | Sprig | `.sprig` (system look) | dark, light | |
 | Tend | `.tend` (system look) | dark, light | |
@@ -350,3 +350,57 @@ Asked for and not built:
 
 - A `FilterChip` whose 44 pt tap area takes no layout height. A chip row lives in a sideways `ScrollView`, which drops touches outside its frame, so a tap area that isn't layout would be cut off exactly where it is needed. The height is documented above and on `FilterChip.hitHeight`.
 - A named neutral tone for chips. The empty amount is the `.quiet()` look instead, so the tones stay the status colors.
+
+## Moving from 0.5.3 to 0.5.4
+
+Additive for every app but two: Almanac, whose theme gains a light appearance (below), and Coinbox, whose one destructive secondary button turns from the accent to the danger color. A widget target still declares SharedUI at the same version as the app's UI package.
+
+New:
+
+- `ThemeOverlay.band`: a column or row set apart (weekend columns, alternate rows).
+- `.cardSurface(_:edge:hugsContent:)` with `CardDensity.edgeWidth`: a card with a colored leading edge.
+- `SharedTheme.CardStyle` (`.flat`, `.outlined`) with `cardStyle` and `lightCardStyle` on a theme: `Card` and every `.cardSurface(…)` draw the theme's style with no change at the call site. Only Almanac's light appearance is outlined.
+- `TitleFace(regular:bold:fallbackRegular:fallbackBold:)` and `FontRegistry.isRegistered(_:)`: a bundled title face that falls back to a system one where the font isn't registered.
+- `Button(role: .destructive)` with `.buttonStyle(.secondary)` now reads in the danger color (it was the accent). One existing button changes color: Coinbox's "Clear plan" in `ForecastView.swift` (found by grep on 5 Dec 2026).
+- `Chip(…).multicolorSymbol()`: the symbol keeps its own colors.
+- `Motion.pressDuration` / `standardDuration` / `settleDuration` / `reducedDuration`.
+- The design reference in `docs/reference` and [juice.md](juice.md) for redesigns from a design tool.
+
+### Almanac: direction A, ivory serif
+
+`.almanac` now has a light swatch, so **the app follows the system appearance as soon as it takes 0.5.4**: ivory in light, the unchanged tarot black in dark. To hold a build dark until its screens are ready, add `.preferredColorScheme(.dark)` after `.sharedTheme(.almanac)`.
+
+Light values, and where they differ from the mockup (`design/juice/a.html`) so the contrast tests pass:
+
+| Role | Mockup | Theme | Why |
+| --- | --- | --- | --- |
+| `background` | `#FAF9F6` (Mac `#FDFCF9`) | `#FAF9F6` | One ground for both platforms |
+| `bar`, `raised` | `#EEECE7` | same | |
+| `card` | `#FFFFFF` | same | |
+| `field` | `#EFEDE8` | same | |
+| `line` | `#E7E5DF` | same | |
+| `text` | `#161614` | same | 18.1:1 on a card, 17.2:1 on the ground |
+| `dim` | `#86857E` | `#6B6A63` | The mockup's is 3.7:1 on a card; this is 5.4:1 on a card, 5.2:1 on the ground, 4.6:1 on a field (`#6E6D66` is 4.4:1 on a field) |
+| `faint` | `#B5B3AC` | `#8F8D86` | 2.1:1 on a card became 3.3:1 |
+| `accent` | `#E04B31` | `#C23B23` | As text the mockup's is 4.0:1 on a card; this is 5.3:1 on a card, 4.6:1 on a field |
+| `accentBright` | | `#D2442B` | White ink on it is 4.6:1 |
+| `onAccent` | white | `#FFFFFF` | 5.3:1 on the accent (white on the mockup's `#E04B31` is 4.0:1) |
+| `done`, `danger`, `warning`, `info`, `record` | `#2C7A4B` (its video green) and none | `#2C7A4B`, `#B3261E`, `#8A5A00`, `#2F6F7C`, `#8A6400` | 5.3, 6.5, 5.9, 5.7 and 5.4:1 on a card |
+| extra `accentFill` | `#E04B31` | `#E04B31` in light, the gold accent in dark | The mockup's vermilion, for fills only: today's circle, the now line. Put `RGB.ink` on it (black, 4.5:1); never set text in it |
+
+| Can drop or change | Use |
+| --- | --- |
+| Any `.preferredColorScheme(.dark)` or dark-only assumption (a hard-coded dark status bar, an asset drawn for black) | Check each screen in both appearances |
+| Today's circle, the now line and the "Today" pill drawn in `ThemeColor.accent` | `ThemeExtra("accentFill")` for the fill, `RGB.ink` of it for the numeral; `ThemeColor.accent` stays for text and buttons |
+| A hand-drawn card border or shadow for the ivory look | Nothing: `Card` and `.cardSurface(…)` draw the 1 pt line and the faint shadow in light, flat in dark |
+| `Weekend.fill` and its `fillOpacity` in `Look.swift`, or `info.soft()` behind weekend columns (keep `Weekend.contains`, which is date math) | `ThemeOverlay.band.view`, or `.background(ThemeOverlay.band)` |
+| The hand-drawn event card in `AgendaList.swift`: the leading and trailing padding, `.background(ThemeColor.card, in: shape)`, the 3 pt `.overlay(alignment: .leading)`, `.clipShape(shape)` and `edgeWidth` | `.cardSurface(.compact, edge: model.color(for: event))`. Its vertical padding is `Space.m`, where the app's was `Space.s`, so each card is 8 pt taller |
+| The forecast chip's lost weather colors | `Chip(text, systemImage: forecast.symbol).multicolorSymbol()` |
+| "End series" and other destructive secondary buttons that drew in the accent | `Button("End series", role: .destructive) { … }.buttonStyle(.secondary)` |
+| Titles: nothing in code. `.titleFace(…)` and the title roles draw Libre Caslon Display once the app bundles it, Baskerville until then | Add `LibreCaslonDisplay-Regular.ttf` (SIL Open Font License; the file is not in the repo or on this Mac, and fetching it needs the owner's yes) to the app and widget targets, and list it under `UIAppFonts` in the iOS Info.plist and `ATSApplicationFontsPath` on the Mac. The face has one weight, so bold titles draw the regular |
+
+The mockup's primary button and add button are black ink, not the accent. SharedUI's primary button is the accent fill in every theme; that stays, so the one main action is vermilion.
+
+| App | Can drop | Use |
+| --- | --- | --- |
+| Every other app | Nothing | Before a redesign pass with Juice, follow [juice.md](juice.md) |
