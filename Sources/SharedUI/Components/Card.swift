@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Grouped content outside a `List`: card fill, `Space.l` padding, `Radius.card` continuous corners.
+/// Grouped content outside a `List`: card fill, `Space.l` padding, `Radius.card` continuous corners (a glass
+/// theme's own corners and see-through fill where its cards are glass).
 /// Inside a `List`, don't wrap rows in a Card; give the rows `.listRowBackground(ThemeColor.card.view)`.
 public struct Card<Content: View>: View {
     let content: Content
@@ -37,6 +38,7 @@ public enum CardDensity: Sendable, CaseIterable {
 private struct CardSurface<Edge: ShapeStyle>: ViewModifier {
     @Environment(\.sharedTheme) private var theme
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     let density: CardDensity
     let hugsContent: Bool
     let edge: Edge?
@@ -44,23 +46,34 @@ private struct CardSurface<Edge: ShapeStyle>: ViewModifier {
     let clips: Bool
 
     func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: density.radius, style: .continuous)
+        let glass = theme.glass(for: scheme)
+        let shape = RoundedRectangle(cornerRadius: glass?.radius(for: density) ?? density.radius, style: .continuous)
         let style = theme.cardStyle(for: scheme)
         let shadow = style.shadow
+        // Glass under Reduce Transparency: the opaque card color, outlined in the line color.
+        let seeThrough = glass.flatMap { reduceTransparency ? nil : $0 }
         let padded = content
             .padding(density.padding)
             .padding(.leading, edge == nil ? 0 : CardDensity.edgeWidth)
             .frame(maxWidth: hugsContent ? nil : .infinity, alignment: .leading)
         return Group { if clips { padded.clipShape(shape) } else { padded } }
             .background {
-                if style == .flat {
+                if let seeThrough {
+                    shape.fill(seeThrough.tint.color.opacity(seeThrough.fill))
+                } else if style != .outlined {
                     shape.fill(ThemeColor.card)
                 } else {
                     shape.fill(ThemeColor.card)
                         .shadow(color: theme.swatch(for: scheme).text.color.opacity(shadow.opacity), radius: shadow.radius, y: shadow.y)
                 }
             }
-            .overlay { if style.borderWidth > 0 { shape.strokeBorder(ThemeColor.line, lineWidth: style.borderWidth) } }
+            .overlay {
+                if let seeThrough {
+                    shape.strokeBorder(seeThrough.tint.color.opacity(seeThrough.border), lineWidth: style.borderWidth)
+                } else if style.borderWidth > 0 {
+                    shape.strokeBorder(ThemeColor.line, lineWidth: style.borderWidth)
+                }
+            }
             // Over the outline, so an outlined theme shows the whole edge and not the outline on its outer point.
             .overlay {
                 if let edge {

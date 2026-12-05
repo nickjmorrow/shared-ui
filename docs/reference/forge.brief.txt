@@ -15,8 +15,10 @@ Open, propose freely:
 - New components the design needs that are not in the list: draw them from the same spacing, radii and roles, and name them.
 
 Current Forge values, as the starting point:
-- Dark: background #140A0C, bar #1A0D10, card #221216, field #2E191E, raised #42242B, line #57323A, text #F1E7D3, dim #C4AB9C, faint #8C706A, accent #E8794A, accentBright #F08C55, onAccent #140A0C, done #86D3AA, danger #FF6B8F, warning #DCB565, info #86B9D8, record #DCB565
+- Dark: background #0B0908, bar #12100F, card #161412, field #1C1A18, raised #262322, line #3D3936, text #F5EFE6, dim #D5CCC0, faint #8C8276, accent #FF4B0C, accentBright #FF5B21, onAccent #0B0908, done #FF4B0C, danger #FF6B8F, warning #DCB565, info #86B9D8, record #DCB565
 - Extra colors: bone #E8DCC0, brass #C9A85C, ember #CF6F45, plateInk #2A1518
 - Title face: system sans. Figure face: system sans.
+- Cards are glass: #FFF8F0 at 4.5% over the screen with a 1 pt hairline of it at 10%, radius 22 (compact cards and stat tiles 16, tiles #FFF8F0 at 7%); card and field above are their solid equivalents. No backdrop blur. Primary buttons glow: the accent at 35%, 18 blur, 6 down.
+- The screen ground is a vertical gradient #100D0C to #070606 with the accent glowing at 13%, centered 82% across and 8% down, faded out by 46% of the way to the farthest corner.
 
 In the HTML you return, declare the palette as CSS custom properties named --color-<role> (for example --color-accent, --color-on-accent) on :root, so the values can be read back.

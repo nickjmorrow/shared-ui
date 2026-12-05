@@ -4,6 +4,9 @@ import SwiftUI
 /// `.buttonStyle(.primary)` or `.buttonStyle(.primary(compact: true))`. Disabled, it is a field-colored fill with a
 /// faint label. On the Mac, `.controlSize(.small)` makes it a 28 pt control for toolbars and inspectors.
 ///
+/// `.primary(capsule: true)` is the same full-width button as a 44 pt capsule. In a glass theme an enabled primary
+/// button has a soft accent glow under it.
+///
 /// `.primary(compact: true, capsule: true)` is the pill inside a row ("Start" on each routine): a capsule
 /// `ButtonMetrics.pillHeight` tall with a subheadline label, in a tap area that is still 44 pt tall. It is the
 /// one case where a screen has several primary buttons: the same action, once per row.
@@ -51,6 +54,11 @@ public enum ButtonMetrics {
     public static func drawnHeight(_ controlSize: ControlSize, capsule: Bool) -> CGFloat {
         capsule ? min(pillHeight, minHeight(controlSize)) : minHeight(controlSize)
     }
+    /// The drawn height when the button may fill its width: a full-width capsule (`.primary(capsule: true)`) is
+    /// a 44 pt capsule, not a pill.
+    public static func drawnHeight(_ controlSize: ControlSize, capsule: Bool, fills: Bool) -> CGFloat {
+        drawnHeight(controlSize, capsule: capsule && !fills)
+    }
 }
 
 struct ButtonBody: View {
@@ -86,11 +94,11 @@ struct ButtonBody: View {
             configuration.label
                 .modifier(RoleFont(style: kind == .primary && !small && !capsule ? .headline : .subheadline, weight: .semibold))
                 .foregroundStyle(ThemeColor(Self.ink(primary: kind == .primary, destructive: configuration.role == .destructive, isEnabled: isEnabled)))
-                .frame(maxWidth: fills ? .infinity : nil, minHeight: ButtonMetrics.drawnHeight(controlSize, capsule: capsule))
+                .frame(maxWidth: fills ? .infinity : nil, minHeight: ButtonMetrics.drawnHeight(controlSize, capsule: capsule, fills: fills))
                 .padding(.horizontal, small ? Space.s : Space.m)
                 .background {
                     if kind == .primary, isEnabled {
-                        PrimaryFill(pressed: configuration.isPressed, shape: fill)
+                        PrimaryFill(pressed: configuration.isPressed, shape: fill).modifier(ButtonGlow(isOn: true))
                     } else {
                         fill.fill(configuration.isPressed && isEnabled ? ThemeColor.raised : ThemeColor.field)
                     }
@@ -162,6 +170,8 @@ public extension View {
 public extension ButtonStyle where Self == PrimaryButtonStyle {
     static var primary: PrimaryButtonStyle { PrimaryButtonStyle() }
     static func primary(compact: Bool, capsule: Bool = false) -> PrimaryButtonStyle { PrimaryButtonStyle(compact: compact, capsule: capsule) }
+    /// The full-width primary button as a 44 pt capsule.
+    static func primary(capsule: Bool) -> PrimaryButtonStyle { PrimaryButtonStyle(compact: false, capsule: capsule) }
 }
 
 public extension ButtonStyle where Self == SecondaryButtonStyle {

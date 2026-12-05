@@ -14,8 +14,9 @@ public struct ThemeColor: ShapeStyle, Sendable, Hashable {
         return theme.swatch(for: environment.colorScheme)[role].color
     }
 
-    /// The color as a view filling its space, for APIs that take a view.
-    public var view: some View { Rectangle().fill(self) }
+    /// The color as a view filling its space, for APIs that take a view. `ThemeColor.card.view` as a list row's
+    /// background is the glass fill in a theme whose cards are glass (opaque under Reduce Transparency).
+    public var view: some View { RoleFill(role: role) }
 
     public static let background = ThemeColor(.background)
     public static let bar = ThemeColor(.bar)
@@ -148,7 +149,7 @@ private struct ThemeRoot: ViewModifier {
         // The environment is set last (outermost) so the tint and the ground above resolve against this theme.
         content
             .tint(ThemeColor.accent)                // buttons and links take the tint; a root foregroundStyle would flatten them
-            .background(ThemeColor.background, ignoresSafeAreaEdges: .all)
+            .modifier(ScreenGround())
             .preferredColorScheme(theme.isDarkOnly ? .dark : nil)
             .environment(\.sharedTheme, theme)
     }
@@ -160,7 +161,7 @@ private struct ListSurface: ViewModifier {
         if theme.systemRoles.contains(.background) {
             content
         } else {
-            content.scrollContentBackground(.hidden).background(ThemeColor.background, ignoresSafeAreaEdges: .all)
+            content.scrollContentBackground(.hidden).modifier(ScreenGround())
         }
     }
 }
@@ -179,8 +180,9 @@ public extension View {
     /// platform's own grounds, and its rows need no background.
     func listSurface() -> some View { modifier(ListSurface()) }
 
-    /// For a scrolling screen that is not a `List`: the theme's screen ground behind it.
-    func screenSurface() -> some View { background(ThemeColor.background, ignoresSafeAreaEdges: .all) }
+    /// For a scrolling screen that is not a `List`: the theme's screen ground behind it (its ambient gradient and
+    /// glow where it has one).
+    func screenSurface() -> some View { modifier(ScreenGround()) }
 }
 
 public extension SharedTheme {
@@ -224,5 +226,21 @@ public extension SharedTheme {
                 ? light.platformColor.withAlphaComponent(lightOpacity) : dark.platformColor.withAlphaComponent(darkOpacity)
         })
         #endif
+    }
+}
+
+/// A role filling its space; the card role is the glass fill where the theme's cards are glass.
+struct RoleFill: View {
+    @Environment(\.sharedTheme) private var theme
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    let role: ColorRole
+
+    var body: some View {
+        if role == .card, !reduceTransparency, let glass = theme.glass(for: scheme) {
+            Rectangle().fill(glass.tint.color.opacity(glass.fill))
+        } else {
+            Rectangle().fill(ThemeColor(role))
+        }
     }
 }

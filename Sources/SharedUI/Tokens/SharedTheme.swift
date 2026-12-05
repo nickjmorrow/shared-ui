@@ -162,10 +162,14 @@ public struct SharedTheme: Sendable, Hashable {
         /// The card color with a 1 pt outline in the line color and a faint shadow (the text color at 4%, 2 pt blur,
         /// 1 pt down): paper on a light ground, where a white card on ivory needs an edge.
         case outlined
+        /// A pale see-through fill with a hairline of the same tint and larger corners, as the theme's `glass`
+        /// describes (Forge's Studio Glass). Needs `glass`; under Reduce Transparency it draws as an opaque card
+        /// outlined in the line color.
+        case glass
 
-        /// The shadow's opacity, blur radius and drop; all zero for `.flat`.
+        /// The shadow's opacity, blur radius and drop; all zero for `.flat` and `.glass`.
         public var shadow: (opacity: Double, radius: CGFloat, y: CGFloat) { self == .outlined ? (0.04, 2, 1) : (0, 0, 0) }
-        public var borderWidth: CGFloat { self == .outlined ? 1 : 0 }
+        public var borderWidth: CGFloat { self == .flat ? 0 : 1 }
     }
 
     public var name: String
@@ -193,11 +197,15 @@ public struct SharedTheme: Sendable, Hashable {
     public var band: BandTint?
     /// The band tint in light, when it differs from dark.
     public var lightBand: BandTint?
+    /// How cards, tiles and primary buttons draw where the card style is `.glass`.
+    public var glass: Glass?
+    /// The screen ground in dark mode in place of the flat background color: a gradient and an accent glow.
+    public var ambient: Ambient?
 
     public init(name: String, dark: Swatch, light: Swatch? = nil, titleDesign: TitleDesign = .standard,
                 figureDesign: TitleDesign = .standard, extras: [String: Extra] = [:], titleFace: TitleFace? = nil,
                 systemRoles: Set<ColorRole> = [], cardStyle: CardStyle = .flat, lightCardStyle: CardStyle? = nil,
-                band: BandTint? = nil, lightBand: BandTint? = nil) {
+                band: BandTint? = nil, lightBand: BandTint? = nil, glass: Glass? = nil, ambient: Ambient? = nil) {
         self.name = name
         self.dark = dark
         self.light = light
@@ -210,6 +218,8 @@ public struct SharedTheme: Sendable, Hashable {
         self.lightCardStyle = lightCardStyle
         self.band = band
         self.lightBand = lightBand
+        self.glass = glass
+        self.ambient = ambient
     }
 
     /// What `ThemeOverlay.band` draws in an appearance: the theme's own tint, or its line color at 45%.

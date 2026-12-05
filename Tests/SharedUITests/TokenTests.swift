@@ -305,14 +305,15 @@ struct TileAndPillTests {
         #expect(PrimaryButtonStyle().capsule == false)
     }
 
-    /// No theme sets a pressed accent yet, so a pressed primary button draws the accent, as it always has. One that
-    /// does must keep the label readable on it.
+    /// Only Forge sets a pressed accent, so every other pressed primary button draws the accent, as it always has.
+    /// One that sets it must keep the label readable on it (the contrast pairs check that).
     @Test func thePressedAccentIsTheAccentUnlessAThemeSetsOne() {
-        for theme in SharedTheme.all {
+        for theme in SharedTheme.all where theme.name != "Forge" {
             for swatch in [theme.dark] + (theme.light.map { [$0] } ?? []) {
                 #expect(swatch.accentPressed == nil && swatch.pressedAccent == swatch.accent, "\(theme.name)")
             }
         }
+        #expect(SharedTheme.forge.dark.pressedAccent == RGB(0xDC440A))
         var forge = SharedTheme.forge
         forge.dark.accentPressed = RGB(0xC96236)
         #expect(forge.dark.pressedAccent == RGB(0xC96236))

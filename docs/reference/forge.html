@@ -66,13 +66,13 @@
 /* Components, built only from the variables above and a theme's colors. */
 * { box-sizing: border-box; }
 .button-primary, .button-secondary { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 0 var(--space-m); border: 0; border-radius: var(--radius-card); font: 600 17px var(--font-text); }
-.button-primary { background: linear-gradient(var(--color-accent-bright), var(--color-accent)); color: var(--color-on-accent); }
+.button-primary { background: linear-gradient(var(--color-accent-bright), var(--color-accent)); color: var(--color-on-accent); box-shadow: var(--button-glow, none); }
 .button-secondary { background: var(--color-field); color: var(--color-accent); font-size: 15px; }
 .button-secondary.destructive { color: var(--color-danger); box-shadow: inset 0 0 0 1px var(--color-danger); }
 .button-primary.compact, .button-secondary.compact { width: auto; display: inline-flex; }
 .button-primary.capsule { min-height: 32px; border-radius: 999px; font-size: 15px; }
 .stat-row { display: flex; gap: var(--space-s); }
-.stat-tile { flex: 1; padding: var(--space-m) var(--space-s); border-radius: var(--radius-control); background: var(--color-field); text-align: center; }
+.stat-tile { flex: 1; padding: var(--space-m) var(--space-s); border-radius: var(--tile-radius, var(--radius-control)); background: var(--tile-fill, var(--color-field)); box-shadow: var(--tile-border, none); text-align: center; }
 .stat-tile .role-caption { color: var(--color-dim); }
 .icon-tile { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: var(--radius-control); --tone: var(--color-accent); color: var(--tone); background: color-mix(in srgb, var(--tone) var(--soft-chip), transparent); font-size: 16px; }
 .icon-tile.record { --tone: var(--color-record); } .icon-tile.info { --tone: var(--color-info); } .icon-tile.done { --tone: var(--color-done); }
@@ -109,8 +109,8 @@
 .filter-chip.outlined.on { background: color-mix(in srgb, var(--color-accent) var(--soft-mark), transparent); color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
 .filter-chip.off-struck { color: var(--color-dim); text-decoration: line-through; }
 .filter-row { display: flex; gap: var(--space-s); align-items: center; min-height: var(--target-minimum); flex-wrap: wrap; }
-.card { padding: 16px; border-radius: 12px; background: var(--color-card); color: var(--color-text); box-shadow: var(--card-border), var(--card-shadow); }
-.card.compact { padding: 12px; border-radius: 10px; }
+.card { padding: 16px; border-radius: var(--card-radius, 12px); background: var(--card-fill, var(--color-card)); color: var(--color-text); box-shadow: var(--card-border), var(--card-shadow); }
+.card.compact { padding: 12px; border-radius: var(--card-radius-compact, 10px); }
 .card.rows { padding: 0; overflow: hidden; }
 .card.rows > .row + .row { border-top: 1px solid var(--color-line); }
 .card.hugs { display: inline-block; }
@@ -125,7 +125,7 @@
 .empty-state .title { color: var(--color-text); }
 .selected { background: color-mix(in srgb, var(--color-accent) var(--overlay-selection), transparent); }
 .band { background: var(--band); }
-.screen { background: var(--color-background); color: var(--color-text); padding: var(--space-l); display: flex; flex-direction: column; gap: var(--space-xl); font: 400 17px var(--font-text); }
+.screen { background: var(--screen-ground, var(--color-background)); color: var(--color-text); padding: var(--space-l); display: flex; flex-direction: column; gap: var(--space-xl); font: 400 17px var(--font-text); }
 .bar { background: var(--color-bar); }
 
 :root {
@@ -133,19 +133,19 @@
   --font-figure: -apple-system, 'SF Pro Text', system-ui, sans-serif;
 }
 .scheme-dark {
-  --color-background: #140A0C;
-  --color-bar: #1A0D10;
-  --color-card: #221216;
-  --color-field: #2E191E;
-  --color-raised: #42242B;
-  --color-line: #57323A;
-  --color-text: #F1E7D3;
-  --color-dim: #C4AB9C;
-  --color-faint: #8C706A;
-  --color-accent: #E8794A;
-  --color-accent-bright: #F08C55;
-  --color-on-accent: #140A0C;
-  --color-done: #86D3AA;
+  --color-background: #0B0908;
+  --color-bar: #12100F;
+  --color-card: #161412;
+  --color-field: #1C1A18;
+  --color-raised: #262322;
+  --color-line: #3D3936;
+  --color-text: #F5EFE6;
+  --color-dim: #D5CCC0;
+  --color-faint: #8C8276;
+  --color-accent: #FF4B0C;
+  --color-accent-bright: #FF5B21;
+  --color-on-accent: #0B0908;
+  --color-done: #FF4B0C;
   --color-danger: #FF6B8F;
   --color-warning: #DCB565;
   --color-info: #86B9D8;
@@ -154,9 +154,18 @@
   --extra-brass: #C9A85C;
   --extra-ember: #CF6F45;
   --extra-plate-ink: #2A1518;
-  --card-border: none;
+  --card-border: inset 0 0 0 1px var(--color-line);
   --card-shadow: none;
-  --band: color-mix(in srgb, #57323A 45%, transparent);
+  --band: color-mix(in srgb, #3D3936 45%, transparent);
+  --card-fill: color-mix(in srgb, #FFF8F0 4.5%, transparent);
+  --card-border: inset 0 0 0 1px color-mix(in srgb, #FFF8F0 10%, transparent);
+  --card-radius: 22px;
+  --card-radius-compact: 16px;
+  --tile-fill: color-mix(in srgb, #FFF8F0 7%, transparent);
+  --tile-border: inset 0 0 0 1px color-mix(in srgb, #FFF8F0 10%, transparent);
+  --tile-radius: 16px;
+  --button-glow: 0 6px 18px color-mix(in srgb, #FF4B0C 35%, transparent);
+  --screen-ground: radial-gradient(circle at 82% 8%, color-mix(in srgb, #FF4B0C 13%, transparent), transparent 46%), linear-gradient(180deg, #100D0C, #070606);
 }
 
 /* The reference page's own layout: not part of the system. */
@@ -182,19 +191,19 @@ body { margin: 0; display: flex; flex-wrap: wrap; align-items: flex-start; backg
 <div class="role-secondary" style="color: var(--color-dim)">dark · titles in system sans · figures in system sans</div>
 <div class="role-label section-label">Color roles</div>
 <div class="swatches">
-<div class="swatch"><i style="background: var(--color-background)"></i><b>background</b><span>#140A0C</span></div>
-<div class="swatch"><i style="background: var(--color-bar)"></i><b>bar</b><span>#1A0D10</span></div>
-<div class="swatch"><i style="background: var(--color-card)"></i><b>card</b><span>#221216</span></div>
-<div class="swatch"><i style="background: var(--color-field)"></i><b>field</b><span>#2E191E</span></div>
-<div class="swatch"><i style="background: var(--color-raised)"></i><b>raised</b><span>#42242B</span></div>
-<div class="swatch"><i style="background: var(--color-line)"></i><b>line</b><span>#57323A</span></div>
-<div class="swatch"><i style="background: var(--color-text)"></i><b>text</b><span>#F1E7D3</span></div>
-<div class="swatch"><i style="background: var(--color-dim)"></i><b>dim</b><span>#C4AB9C</span></div>
-<div class="swatch"><i style="background: var(--color-faint)"></i><b>faint</b><span>#8C706A</span></div>
-<div class="swatch"><i style="background: var(--color-accent)"></i><b>accent</b><span>#E8794A</span></div>
-<div class="swatch"><i style="background: var(--color-accent-bright)"></i><b>accentBright</b><span>#F08C55</span></div>
-<div class="swatch"><i style="background: var(--color-on-accent)"></i><b>onAccent</b><span>#140A0C</span></div>
-<div class="swatch"><i style="background: var(--color-done)"></i><b>done</b><span>#86D3AA</span></div>
+<div class="swatch"><i style="background: var(--color-background)"></i><b>background</b><span>#0B0908</span></div>
+<div class="swatch"><i style="background: var(--color-bar)"></i><b>bar</b><span>#12100F</span></div>
+<div class="swatch"><i style="background: var(--color-card)"></i><b>card</b><span>#161412</span></div>
+<div class="swatch"><i style="background: var(--color-field)"></i><b>field</b><span>#1C1A18</span></div>
+<div class="swatch"><i style="background: var(--color-raised)"></i><b>raised</b><span>#262322</span></div>
+<div class="swatch"><i style="background: var(--color-line)"></i><b>line</b><span>#3D3936</span></div>
+<div class="swatch"><i style="background: var(--color-text)"></i><b>text</b><span>#F5EFE6</span></div>
+<div class="swatch"><i style="background: var(--color-dim)"></i><b>dim</b><span>#D5CCC0</span></div>
+<div class="swatch"><i style="background: var(--color-faint)"></i><b>faint</b><span>#8C8276</span></div>
+<div class="swatch"><i style="background: var(--color-accent)"></i><b>accent</b><span>#FF4B0C</span></div>
+<div class="swatch"><i style="background: var(--color-accent-bright)"></i><b>accentBright</b><span>#FF5B21</span></div>
+<div class="swatch"><i style="background: var(--color-on-accent)"></i><b>onAccent</b><span>#0B0908</span></div>
+<div class="swatch"><i style="background: var(--color-done)"></i><b>done</b><span>#FF4B0C</span></div>
 <div class="swatch"><i style="background: var(--color-danger)"></i><b>danger</b><span>#FF6B8F</span></div>
 <div class="swatch"><i style="background: var(--color-warning)"></i><b>warning</b><span>#DCB565</span></div>
 <div class="swatch"><i style="background: var(--color-info)"></i><b>info</b><span>#86B9D8</span></div>

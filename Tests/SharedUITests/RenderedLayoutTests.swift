@@ -36,6 +36,21 @@ struct RenderedLayoutTests {
         #expect(size(Button("Save") {}.buttonStyle(.primary(compact: true)), width: 300).width < 200)
     }
 
+    /// A full-width capsule is a 44 pt capsule; only a compact one is the 32 pt pill (in a 44 pt tap area).
+    @Test func aFullWidthCapsuleIsFullHeight() {
+        let full = size(Button("Start workout") {}.buttonStyle(.primary(capsule: true)), width: 300)
+        #expect(full.width == 300 && full.height == Target.minimum)
+        #expect(ButtonMetrics.drawnHeight(.regular, capsule: true, fills: true) == Target.minimum)
+        #expect(ButtonMetrics.drawnHeight(.regular, capsule: true, fills: false) == ButtonMetrics.pillHeight)
+    }
+
+    /// Glass cards keep the card's padding; their corners are the theme's, not the layout's concern.
+    @Test func aGlassCardKeepsItsPadding() {
+        let text = size(Text("Bench").fixedSize())
+        let card = size(Text("Bench").fixedSize().cardSurface(.compact, hugsContent: true))
+        #expect(card.height == text.height + 2 * CardDensity.compact.padding)
+    }
+
     @Test func statTilesStackAtAccessibilitySizes() {
         let row = StatTileRow {
             StatTile("12", label: "Sets")

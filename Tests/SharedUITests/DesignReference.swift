@@ -24,7 +24,10 @@ enum DesignReference {
 
     static func ms(_ seconds: Double) -> String { "\(Int((seconds * 1000).rounded()))ms" }
 
-    static func percent(_ value: Double) -> String { "\(Int((value * 100).rounded()))%" }
+    static func percent(_ value: Double) -> String {
+        let tenths = (value * 1000).rounded()
+        return tenths.truncatingRemainder(dividingBy: 10) == 0 ? "\(Int(tenths / 10))%" : String(format: "%.1f%%", tenths / 10)
+    }
 
     static let spaces: [(String, CGFloat)] = [("xxs", Space.xxs), ("xs", Space.xs), ("s", Space.s), ("m", Space.m),
                                               ("l", Space.l), ("xl", Space.xl), ("xxl", Space.xxl)]
@@ -108,13 +111,13 @@ enum DesignReference {
         /* Components, built only from the variables above and a theme's colors. */
         * { box-sizing: border-box; }
         .button-primary, .button-secondary { display: flex; align-items: center; justify-content: center; width: 100%; min-height: \(px(ButtonMetrics.minHeight(.regular))); padding: 0 var(--space-m); border: 0; border-radius: var(--radius-card); font: 600 \(px(Font.TextStyle.headline.phoneSize)) var(--font-text); }
-        .button-primary { background: linear-gradient(var(--color-accent-bright), var(--color-accent)); color: var(--color-on-accent); }
+        .button-primary { background: linear-gradient(var(--color-accent-bright), var(--color-accent)); color: var(--color-on-accent); box-shadow: var(--button-glow, none); }
         .button-secondary { background: var(--color-field); color: var(--color-accent); font-size: \(px(Font.TextStyle.subheadline.phoneSize)); }
         .button-secondary.destructive { color: var(--color-danger); box-shadow: inset 0 0 0 1px var(--color-danger); }
         .button-primary.compact, .button-secondary.compact { width: auto; display: inline-flex; }
         .button-primary.capsule { min-height: \(px(ButtonMetrics.pillHeight)); border-radius: 999px; font-size: \(px(Font.TextStyle.subheadline.phoneSize)); }
         .stat-row { display: flex; gap: var(--space-s); }
-        .stat-tile { flex: 1; padding: var(--space-m) var(--space-s); border-radius: var(--radius-control); background: var(--color-field); text-align: center; }
+        .stat-tile { flex: 1; padding: var(--space-m) var(--space-s); border-radius: var(--tile-radius, var(--radius-control)); background: var(--tile-fill, var(--color-field)); box-shadow: var(--tile-border, none); text-align: center; }
         .stat-tile .role-caption { color: var(--color-dim); }
         .icon-tile { display: inline-flex; align-items: center; justify-content: center; width: \(px(IconTile.side)); height: \(px(IconTile.side)); border-radius: var(--radius-control); --tone: var(--color-accent); color: var(--tone); background: color-mix(in srgb, var(--tone) var(--soft-chip), transparent); font-size: \(px(Font.TextStyle.callout.phoneSize)); }
         .icon-tile.record { --tone: var(--color-record); } .icon-tile.info { --tone: var(--color-info); } .icon-tile.done { --tone: var(--color-done); }
@@ -151,8 +154,8 @@ enum DesignReference {
         .filter-chip.outlined.on { background: color-mix(in srgb, var(--color-accent) var(--soft-mark), transparent); color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
         .filter-chip.off-struck { color: var(--color-dim); text-decoration: line-through; }
         .filter-row { display: flex; gap: var(--space-s); align-items: center; min-height: var(--target-minimum); flex-wrap: wrap; }
-        .card { padding: \(px(CardDensity.regular.padding)); border-radius: \(px(CardDensity.regular.radius)); background: var(--color-card); color: var(--color-text); box-shadow: var(--card-border), var(--card-shadow); }
-        .card.compact { padding: \(px(CardDensity.compact.padding)); border-radius: \(px(CardDensity.compact.radius)); }
+        .card { padding: \(px(CardDensity.regular.padding)); border-radius: var(--card-radius, \(px(CardDensity.regular.radius))); background: var(--card-fill, var(--color-card)); color: var(--color-text); box-shadow: var(--card-border), var(--card-shadow); }
+        .card.compact { padding: \(px(CardDensity.compact.padding)); border-radius: var(--card-radius-compact, \(px(CardDensity.compact.radius))); }
         .card.rows { padding: 0; overflow: hidden; }
         .card.rows > .row + .row { border-top: 1px solid var(--color-line); }
         .card.hugs { display: inline-block; }
@@ -167,7 +170,7 @@ enum DesignReference {
         .empty-state .title { color: var(--color-text); }
         .selected { background: color-mix(in srgb, var(--color-accent) var(--overlay-selection), transparent); }
         .band { background: var(--band); }
-        .screen { background: var(--color-background); color: var(--color-text); padding: var(--space-l); display: flex; flex-direction: column; gap: var(--space-xl); font: 400 \(px(Font.TextStyle.body.phoneSize)) var(--font-text); }
+        .screen { background: var(--screen-ground, var(--color-background)); color: var(--color-text); padding: var(--space-l); display: flex; flex-direction: column; gap: var(--space-xl); font: 400 \(px(Font.TextStyle.body.phoneSize)) var(--font-text); }
         .bar { background: var(--color-bar); }
 
         """
@@ -200,7 +203,21 @@ enum DesignReference {
         let drop = shadow.opacity > 0
             ? "0 \(px(shadow.y)) \(px(shadow.radius)) color-mix(in srgb, \(ink) \(percent(shadow.opacity)), transparent)" : "none"
         let band = theme.bandTint(for: scheme)
-        return "  --card-border: \(border);\n  --card-shadow: \(drop);\n  --band: color-mix(in srgb, \(hex(band.color)) \(percent(band.opacity)), transparent);\n"
+        var out = "  --card-border: \(border);\n  --card-shadow: \(drop);\n  --band: color-mix(in srgb, \(hex(band.color)) \(percent(band.opacity)), transparent);\n"
+        let accent = hex(theme.swatch(for: scheme).accent)
+        if let glass = theme.glass(for: scheme) {
+            func tint(_ opacity: Double) -> String { "color-mix(in srgb, \(hex(glass.tint)) \(percent(opacity)), transparent)" }
+            out += "  --card-fill: \(tint(glass.fill));\n  --card-border: inset 0 0 0 1px \(tint(glass.border));\n"
+            out += "  --card-radius: \(px(glass.radius));\n  --card-radius-compact: \(px(glass.compactRadius));\n"
+            out += "  --tile-fill: \(tint(glass.tileFill));\n  --tile-border: inset 0 0 0 1px \(tint(glass.border));\n  --tile-radius: \(px(glass.compactRadius));\n"
+            if glass.buttonGlow > 0 {
+                out += "  --button-glow: 0 \(px(glass.buttonGlowY)) \(px(glass.buttonGlowRadius * 2)) color-mix(in srgb, \(accent) \(percent(glass.buttonGlow)), transparent);\n"
+            }
+        }
+        if let ambient = theme.ambient(for: scheme) {
+            out += "  --screen-ground: radial-gradient(circle at \(percent(ambient.glowX)) \(percent(ambient.glowY)), color-mix(in srgb, \(accent) \(percent(ambient.glow)), transparent), transparent \(percent(ambient.reach))), linear-gradient(180deg, \(hex(ambient.top)), \(hex(ambient.bottom)));\n"
+        }
+        return out
     }
 
     static func themeCSS(_ theme: SharedTheme) -> String {
@@ -354,6 +371,12 @@ enum DesignReference {
             text += "- Extra colors: \(theme.extras.keys.sorted().map { "\($0) \(hex(theme.extras[$0]!.dark))" }.joined(separator: ", "))\n"
         }
         text += "- Title face: \(titleName(theme)). Figure face: \(designName(theme.figureDesign)).\n"
+        if let glass = theme.glass(for: .dark) {
+            text += "- Cards are glass: \(hex(glass.tint)) at \(percent(glass.fill)) over the screen with a 1 pt hairline of it at \(percent(glass.border)), radius \(Int(glass.radius)) (compact cards and stat tiles \(Int(glass.compactRadius)), tiles \(hex(glass.tint)) at \(percent(glass.tileFill))); card and field above are their solid equivalents. No backdrop blur. Primary buttons glow: the accent at \(percent(glass.buttonGlow)), \(Int(glass.buttonGlowRadius * 2)) blur, \(Int(glass.buttonGlowY)) down.\n"
+        }
+        if let ambient = theme.ambient(for: .dark) {
+            text += "- The screen ground is a vertical gradient \(hex(ambient.top)) to \(hex(ambient.bottom)) with the accent glowing at \(percent(ambient.glow)), centered \(percent(ambient.glowX)) across and \(percent(ambient.glowY)) down, faded out by \(percent(ambient.reach)) of the way to the farthest corner.\n"
+        }
         if theme.usesSystemColors { text += "- This app keeps the platform's own grounds and text colors (the values above are close stand-ins); only its accent and status colors are its own.\n" }
         text += "\nIn the HTML you return, declare the palette as CSS custom properties named --color-<role> (for example --color-accent, --color-on-accent) on :root, so the values can be read back.\n"
         return text

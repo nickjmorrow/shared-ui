@@ -171,7 +171,7 @@ struct SharedThemeTests {
             func byte(_ v: Float) -> UInt32 { UInt32((max(0, min(1, v)) * 255).rounded()) }
             return RGB(byte(c.red) << 16 | byte(c.green) << 8 | byte(c.blue))
         }
-        #expect(hex(SharedTheme.forge.color(.accent)) == RGB(0xE8794A))
+        #expect(hex(SharedTheme.forge.color(.accent)) == RGB(0xFF4B0C))
         #expect(hex(SharedTheme.omen.color(extra: "aqua")) == RGB(0x7FD6CF))
         #expect(hex(SharedTheme.omen.color(extra: "no such color")) == RGB(0xFF00FF))
     }
@@ -313,16 +313,19 @@ struct SharedThemeTests {
         #expect(theme.extra("accentFill", for: .dark) == theme.dark.accent)
     }
 
-    @Test func onlyAlmanacsLightCardsAreOutlined() {
+    @Test func onlyAlmanacsLightCardsAreOutlinedAndOnlyForgesAreGlass() {
         #expect(SharedTheme.almanac.cardStyle(for: .light) == .outlined)
         #expect(SharedTheme.almanac.cardStyle(for: .dark) == .flat)
-        for theme in SharedTheme.all where theme.name != "Almanac" {
+        #expect(SharedTheme.forge.cardStyle(for: .dark) == .glass && SharedTheme.forge.cardStyle(for: .light) == .glass)
+        for theme in SharedTheme.all where !["Almanac", "Forge"].contains(theme.name) {
             #expect(theme.cardStyle(for: .light) == .flat && theme.cardStyle(for: .dark) == .flat, "\(theme.name)")
+            #expect(theme.glass == nil && theme.ambient == nil, "\(theme.name)")
         }
-        var darkOnly = SharedTheme.forge
+        var darkOnly = SharedTheme.coinbox
         darkOnly.lightCardStyle = .outlined
         #expect(darkOnly.cardStyle(for: .light) == .flat)
         #expect(SharedTheme.CardStyle.flat.borderWidth == 0 && SharedTheme.CardStyle.outlined.borderWidth == 1)
+        #expect(SharedTheme.CardStyle.glass.borderWidth == 1 && SharedTheme.CardStyle.glass.shadow.opacity == 0)
     }
 
     @Test func everyRoleResolves() {

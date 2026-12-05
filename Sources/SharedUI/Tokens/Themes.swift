@@ -18,22 +18,29 @@ public extension SharedTheme {
             accent: RGB(0x8A5D00), accentBright: RGB(0xA06C00), onAccent: RGB(0xFFFFFF),
             done: RGB(0x1D7A45), danger: RGB(0xC23030), warning: RGB(0x9C4A00), info: RGB(0x1F5FC4), record: RGB(0x8A5D00)))
 
-    /// Forge's plate: oxblood ground, vermilion accent, brass for records and warnings, patina for done. Dark only.
-    /// Extras: the widget and Live Activity plate (plateInk is its ground).
+    /// Forge's Studio Glass: near-black warm ground with a vermilion glow, cream glass cards, one vermilion for the
+    /// accent and for done (a ticked row is tinted with it). Dark only. Cards, list rows and stat tiles are cream at a
+    /// low opacity with a cream hairline (`glass`); `card`, `field` and `raised` are their opaque equivalents over
+    /// `background`. The screen ground is a gradient with the accent glowing near the top trailing corner (`ambient`).
+    /// Extras: the widget and Live Activity plate (plateInk is its ground), unchanged from the oxblood look.
     static let forge = SharedTheme(
         name: "Forge",
         dark: Swatch(
-            background: RGB(0x140A0C), bar: RGB(0x1A0D10), card: RGB(0x221216),
-            field: RGB(0x2E191E), raised: RGB(0x42242B), line: RGB(0x57323A),
-            text: RGB(0xF1E7D3), dim: RGB(0xC4AB9C), faint: RGB(0x8C706A),
-            accent: RGB(0xE8794A), accentBright: RGB(0xF08C55), onAccent: RGB(0x140A0C),
-            done: RGB(0x86D3AA), danger: RGB(0xFF6B8F), warning: RGB(0xDCB565), info: RGB(0x86B9D8), record: RGB(0xDCB565)),
+            background: RGB(0x0B0908), bar: RGB(0x12100F), card: RGB(0x161412),
+            field: RGB(0x1C1A18), raised: RGB(0x262322), line: RGB(0x3D3936),
+            text: RGB(0xF5EFE6), dim: RGB(0xD5CCC0), faint: RGB(0x8C8276),
+            accent: RGB(0xFF4B0C), accentBright: RGB(0xFF5B21), onAccent: RGB(0x0B0908),
+            done: RGB(0xFF4B0C), danger: RGB(0xFF6B8F), warning: RGB(0xDCB565), info: RGB(0x86B9D8), record: RGB(0xDCB565),
+            accentPressed: RGB(0xDC440A)),
         extras: [
             "plateInk": Extra(dark: RGB(0x2A1518), isSurface: true),
             "ember": Extra(dark: RGB(0xCF6F45), on: "plateInk"),
             "bone": Extra(dark: RGB(0xE8DCC0), on: "plateInk"),
             "brass": Extra(dark: RGB(0xC9A85C), on: "plateInk"),
-        ])
+        ],
+        cardStyle: .glass,
+        glass: Glass(tint: RGB(0xFFF8F0), fill: 0.045, tileFill: 0.07, border: 0.10, buttonGlow: 0.35),
+        ambient: Ambient(top: RGB(0x100D0C), bottom: RGB(0x070606), glow: 0.13, glowX: 0.82, glowY: 0.08, reach: 0.46))
 
     /// Coinbox's ember: indigo ink with a fire accent, gold for warnings and records, rounded money figures. Dark only.
     /// Extras: the widget's plate (plateInk is its ground; the widget's old names ember, mint, rose and dim are brass,

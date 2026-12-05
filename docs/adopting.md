@@ -550,3 +550,52 @@ What changes (old → new label color; `filter` is the on soft or outlined `Filt
 | Stacks | whatever the widget magenta fix added (commit up to `8a3c999`), if it was a `.themeOnly` on the container background (optional) | `SharedTheme.appDefault = .stacks` |
 | Ledger | nothing to drop: its Mac popovers in `MacRootView` and `IssueDetailView` set no theme (found by reading, not run), so they may draw Midnight Sun today | `SharedTheme.appDefault = .ledger` covers them |
 | Every app | nothing else | |
+
+## Moving from 0.5.8 to 0.5.9
+
+Additive in the API. Only Forge draws differently: its theme is now Studio Glass. Every other theme draws exactly as
+in 0.5.8 (its reference HTML changed only in CSS variables that fall back to the old values; its PNG is unchanged).
+Bump `from:` to `0.5.9`, update `Package.resolved`, run `lint/sync` (the rules are unchanged).
+
+### Forge: Studio Glass
+
+The palette moves from oxblood to a warm near-black with a brighter vermilion (`background 140A0C→0B0908`, `card
+221216→161412`, `accent E8794A→FF4B0C`, `done 86D3AA→FF4B0C`, pressed accent `DC440A`; the rest in
+[docs/reference/forge.html](reference/forge.html)). What Forge gets with no code change:
+
+- **The screen ground** (`.sharedTheme`, `.listSurface()`, `.screenSurface()`) is a gradient `100D0C→070606` with the
+  accent glowing near the top trailing corner (`SharedTheme.Ambient`).
+- **Cards** (`Card`, every `.cardSurface`) are cream `FFF8F0` at 4.5% with a 1 pt cream hairline at 10%, corners 22
+  (compact 16). **List rows** with `.listRowBackground(ThemeColor.card.view)` get the same see-through fill; the
+  section's corners stay the system's.
+- **StatTile** is cream at 7% inside its card, with the hairline and 16 pt corners.
+- **Primary buttons** glow: the accent at 35%, 18 blur, 6 down. `.primary(capsule: true)` without `compact` is now a
+  full-width 44 pt capsule (it was a 32 pt full-width pill; no app used it).
+- **Reduce Transparency** draws cards, rows and tiles opaque (`card`, `field`) outlined in the line color.
+
+What changed from the mockup, and why:
+
+- **No backdrop blur.** Behind a card is only the screen's gradient and glow, which a blur leaves as they are; a
+  material would add its own gray, which no contrast test can see. The cards look the same and stay checkable.
+- **The glow is 13%, not 16%.** At 16% the accent (and done) on a card sitting under the glow's center read 4.35:1;
+  at 13% they read 4.55:1. `GlassTests` checks every card pair on the flat ground, both ends of the gradient and
+  the glow's center, and the tile's text over each.
+- **The stat tile is 7%, not 5%,** so it sits above the card as field does; its hairline is the card's 10%.
+
+What Forge still draws itself:
+
+- the rest bar: `Capsule().fill(ThemeColor.accent.soft(.chip))` (16%, the nearest shared tint to the mockup's 14%)
+  with a 1 pt `strokeBorder` in `ThemeColor.accent`; a 42% outline would be an opacity on a role, which AGENTS.md
+  rules out. If a second app wants this capsule, it becomes a shared component;
+- ticked rows: `.listRowBackground(ThemeColor.done.soft(.mark).view)` (done is the accent, at 18%).
+
+### Everyone else
+
+- `CardStyle` has a third case, `.glass`. Code that switches over it exhaustively needs a `default` (no app does).
+- `ThemeColor.card.view` is now a view that reads the theme (it was `Rectangle().fill`); it draws the same in every
+  theme without glass.
+
+| App | 0.5.9 |
+|---|---|
+| Forge | bump; check the screens in the simulator, then on the phone with Reduce Transparency on and off |
+| others | nothing needed; bump with the next release |

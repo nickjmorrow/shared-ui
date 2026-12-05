@@ -20,12 +20,34 @@ public struct StatTile: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, Space.m)
         .padding(.horizontal, Space.s)
-        .background(ThemeColor.field, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+        .modifier(StatTileGround())
         .accessibilityElement(children: .combine)
     }
 
     /// How far the value shrinks to fit before it truncates.
     static let minimumScale: CGFloat = 0.6
+}
+
+/// A stat tile's fill: the field color, or in a glass theme the glass tint with its hairline and the compact
+/// card corners (opaque field under Reduce Transparency, outlined in the line color).
+private struct StatTileGround: ViewModifier {
+    @Environment(\.sharedTheme) private var theme
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        if let glass = theme.glass(for: scheme) {
+            let shape = RoundedRectangle(cornerRadius: glass.compactRadius, style: .continuous)
+            if reduceTransparency {
+                content.background(ThemeColor.field, in: shape).overlay { shape.strokeBorder(ThemeColor.line, lineWidth: 1) }
+            } else {
+                content.background(glass.tint.color.opacity(glass.tileFill), in: shape)
+                    .overlay { shape.strokeBorder(glass.tint.color.opacity(glass.border), lineWidth: 1) }
+            }
+        } else {
+            content.background(ThemeColor.field, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+        }
+    }
 }
 
 /// A row of `StatTile`s of equal width, `Space.s` apart. At the accessibility text sizes it is a column, so each
