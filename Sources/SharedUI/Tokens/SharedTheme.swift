@@ -124,23 +124,40 @@ public struct SharedTheme: Sendable, Hashable {
     /// bundled font isn't registered: a widget that doesn't carry it, a preview, a build without the file.
     public struct TitleFace: Sendable, Hashable {
         public var regular: String
+        /// The face for semibold and medium: the title roles. Without one they draw in `bold`.
+        public var semibold: String?
         public var bold: String
-        /// The system face to draw when `regular` isn't registered. `(regular, bold)` PostScript names.
+        /// The system face to draw when `regular` isn't registered. `(regular, semibold, bold)` PostScript names.
         public var fallbackRegular: String?
+        public var fallbackSemibold: String?
         public var fallbackBold: String?
 
-        public init(regular: String, bold: String, fallbackRegular: String? = nil, fallbackBold: String? = nil) {
+        public init(regular: String, semibold: String? = nil, bold: String, fallbackRegular: String? = nil,
+                    fallbackSemibold: String? = nil, fallbackBold: String? = nil) {
             self.regular = regular
+            self.semibold = semibold
             self.bold = bold
             self.fallbackRegular = fallbackRegular
+            self.fallbackSemibold = fallbackSemibold
             self.fallbackBold = fallbackBold
         }
 
         /// The PostScript name to draw at a weight: the face itself when it is registered (or has no fallback), the
-        /// fallback otherwise.
+        /// fallback otherwise. Semibold and medium take `semibold` when there is one; heavier weights take `bold`.
+        public func name(weight: Font.Weight, isRegistered: (String) -> Bool = FontRegistry.isRegistered) -> String {
+            let registered = fallbackRegular == nil || isRegistered(regular)
+            if [Font.Weight.regular, .light, .thin, .ultraLight].contains(weight) {
+                return registered ? regular : fallbackRegular ?? regular
+            }
+            if let semibold, weight == .medium || weight == .semibold {
+                return registered ? semibold : fallbackSemibold ?? fallbackBold ?? fallbackRegular ?? semibold
+            }
+            return registered ? bold : fallbackBold ?? fallbackRegular ?? bold
+        }
+
+        /// The regular face, or the bold one: `name(weight:)` for just the two.
         public func name(bold wantsBold: Bool, isRegistered: (String) -> Bool = FontRegistry.isRegistered) -> String {
-            if fallbackRegular == nil || isRegistered(regular) { return wantsBold ? bold : regular }
-            return wantsBold ? fallbackBold ?? fallbackRegular ?? bold : fallbackRegular ?? regular
+            name(weight: wantsBold ? .bold : .regular, isRegistered: isRegistered)
         }
     }
 

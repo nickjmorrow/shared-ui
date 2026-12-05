@@ -157,7 +157,7 @@ struct RoleFont: ViewModifier {
 
     private var font: Font {
         if family == .title, let face = theme.titleFace {
-            return .custom(face.name(bold: weight != .regular), fixedSize: size)
+            return .custom(face.name(weight: weight), fixedSize: size)
         }
         let design: Font.Design = switch family {
         case .plain: .default

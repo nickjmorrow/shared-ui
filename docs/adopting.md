@@ -239,6 +239,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.5.17 | Cauldron, Haunt, Coinbox | all others |
 | 0.5.18 | Tend, Practice | all others |
 | 0.5.19 | Practice, and any app with a button inside an edged card | all others |
+| 0.5.20 | Grimoire | all others |
 
 ## Values that differ from the apps' originals
 
@@ -843,4 +844,20 @@ highlight's ring no longer take taps. Nothing draws differently.
 |---|---|
 | Practice | bump (its redesign puts buttons in edged cards) |
 | any app with a button inside an edged card | bump |
+| others | nothing |
+
+## Moving from 0.5.19 to 0.5.20
+
+Two pieces, both asked for by Grimoire:
+
+- `StatusToast(message, systemImage:)`: a message that clears itself, with nothing to do ("Synced", "Saved"). It
+  is `UndoToast`'s capsule with no button; the app clears it and posts a VoiceOver announcement with the same text.
+  On the web, `.status-toast` in docs/reference.
+- A title face can name a semibold face: `TitleFace(regular:semibold:bold:…)`. The title roles (semibold) then draw
+  in it, and only display and figureHero (bold) take `bold`. `.grimoire` names Plus Jakarta Sans SemiBold, so
+  Grimoire's titles are the mockup's 600 rather than Bold. A face without `semibold` draws as before.
+
+| App | 0.5.20 |
+|---|---|
+| Grimoire | bump; swap RootView's hand-drawn status toast for `StatusToast`, and drop `bold: false` where it only asked for SemiBold |
 | others | nothing |

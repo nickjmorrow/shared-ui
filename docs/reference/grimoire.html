@@ -87,8 +87,9 @@
 .scrubber .preview { position: absolute; bottom: calc(50% + 18px); transform: translateX(-50%); padding: var(--space-s) var(--space-m); border-radius: var(--radius-control); background: var(--color-raised); color: var(--color-text); text-align: center; white-space: nowrap; box-shadow: 0 2px 8px color-mix(in srgb, #000 var(--overlay-shadow), transparent); }
 .progress-line { position: relative; height: 2px; border-radius: 999px; background: var(--color-line); overflow: hidden; }
 .progress-line i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--color-accent); }
-.undo-toast { display: inline-flex; align-items: center; min-height: var(--target-minimum); border-radius: 999px; background: var(--color-raised); color: var(--color-text); box-shadow: 0 2px 8px color-mix(in srgb, #000 var(--overlay-lift), transparent); font: 600 16px var(--font-text); }
+.undo-toast, .status-toast { display: inline-flex; align-items: center; min-height: var(--target-minimum); border-radius: 999px; background: var(--color-raised); color: var(--color-text); box-shadow: 0 2px 8px color-mix(in srgb, #000 var(--overlay-lift), transparent); font: 600 16px var(--font-text); }
 .undo-toast .action { padding: 0 var(--space-s) 0 var(--space-l); }
+.status-toast { gap: var(--space-s); padding: 0 var(--space-l); }
 .undo-toast .divider { width: 1px; height: 20px; background: var(--color-line); }
 .undo-toast .dismiss { display: inline-flex; align-items: center; justify-content: center; width: var(--target-minimum); font-size: 12px; }
 .button-primary:disabled, .button-secondary:disabled { background: var(--field-fill, var(--color-field)); color: var(--color-faint); }
@@ -274,11 +275,11 @@ body { margin: 0; display: flex; flex-wrap: wrap; align-items: flex-start; backg
 <div class="role-label section-label">StatTile, IconTile and the pill button</div>
 <div class="stat-row"><div class="stat-tile"><div class="role-figure-medium">12</div><div class="role-caption">Sets</div></div><div class="stat-tile"><div class="role-figure-medium">4,820</div><div class="role-caption">Volume</div></div><div class="stat-tile"><div class="role-figure-medium">48:10</div><div class="role-caption">Time</div></div></div>
 <div class="card rows"><div class="row"><span class="flow"><span class="icon-tile">&#9733;</span> Row with an IconTile</span><button class="button-primary compact capsule">Start</button></div><div class="row"><span class="flow"><span class="icon-tile record">&#9670;</span><span class="icon-tile info">&#9790;</span><span class="icon-tile done">&#10003;</span></span><span class="value">Tones</span></div></div>
-<div class="role-label section-label">SegmentedPill, Scrubber, ProgressLine and UndoToast</div>
+<div class="role-label section-label">SegmentedPill, Scrubber, ProgressLine, UndoToast and StatusToast</div>
 <div class="segmented-pill"><button>Want</button><button class="on">Reading</button><button>Read</button><button>Gave up</button></div>
 <div class="scrubber" style="margin-top: var(--space-xxl)"><div class="track"></div><div class="fill" style="width: 75%"></div><div class="thumb" style="left: 75%"></div><div class="preview" style="left: 75%"><div class="role-callout" style="font-weight: 600">Chapter 12</div><div class="role-figure-small">Page 218 of 288</div></div></div>
 <div class="progress-line"><i style="width: 42%"></i></div>
-<div class="flow"><span class="undo-toast"><span class="action">&#8630; Back to page 40</span><span class="divider"></span><span class="dismiss">&#10005;</span></span></div>
+<div class="flow"><span class="undo-toast"><span class="action">&#8630; Back to page 40</span><span class="divider"></span><span class="dismiss">&#10005;</span></span> <span class="status-toast">&#10003; Synced</span></div>
 <div class="role-label section-label">SectionLabel <span class="role-caption">3</span></div>
 <div class="empty-state"><div class="role-headline title">EmptyState</div><div class="role-secondary">Nothing to show yet, and what to do about it.</div><button class="button-primary compact">Optional action</button></div>
 <div class="role-label section-label">Spacing and radius</div>
@@ -354,11 +355,11 @@ body { margin: 0; display: flex; flex-wrap: wrap; align-items: flex-start; backg
 <div class="role-label section-label">StatTile, IconTile and the pill button</div>
 <div class="stat-row"><div class="stat-tile"><div class="role-figure-medium">12</div><div class="role-caption">Sets</div></div><div class="stat-tile"><div class="role-figure-medium">4,820</div><div class="role-caption">Volume</div></div><div class="stat-tile"><div class="role-figure-medium">48:10</div><div class="role-caption">Time</div></div></div>
 <div class="card rows"><div class="row"><span class="flow"><span class="icon-tile">&#9733;</span> Row with an IconTile</span><button class="button-primary compact capsule">Start</button></div><div class="row"><span class="flow"><span class="icon-tile record">&#9670;</span><span class="icon-tile info">&#9790;</span><span class="icon-tile done">&#10003;</span></span><span class="value">Tones</span></div></div>
-<div class="role-label section-label">SegmentedPill, Scrubber, ProgressLine and UndoToast</div>
+<div class="role-label section-label">SegmentedPill, Scrubber, ProgressLine, UndoToast and StatusToast</div>
 <div class="segmented-pill"><button>Want</button><button class="on">Reading</button><button>Read</button><button>Gave up</button></div>
 <div class="scrubber" style="margin-top: var(--space-xxl)"><div class="track"></div><div class="fill" style="width: 75%"></div><div class="thumb" style="left: 75%"></div><div class="preview" style="left: 75%"><div class="role-callout" style="font-weight: 600">Chapter 12</div><div class="role-figure-small">Page 218 of 288</div></div></div>
 <div class="progress-line"><i style="width: 42%"></i></div>
-<div class="flow"><span class="undo-toast"><span class="action">&#8630; Back to page 40</span><span class="divider"></span><span class="dismiss">&#10005;</span></span></div>
+<div class="flow"><span class="undo-toast"><span class="action">&#8630; Back to page 40</span><span class="divider"></span><span class="dismiss">&#10005;</span></span> <span class="status-toast">&#10003; Synced</span></div>
 <div class="role-label section-label">SectionLabel <span class="role-caption">3</span></div>
 <div class="empty-state"><div class="role-headline title">EmptyState</div><div class="role-secondary">Nothing to show yet, and what to do about it.</div><button class="button-primary compact">Optional action</button></div>
 <div class="role-label section-label">Spacing and radius</div>

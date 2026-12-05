@@ -110,8 +110,9 @@ public extension SharedTheme {
             "code": Extra(dark: RGB(0xF09C67), light: RGB(0xA64714)),
             "codeBackground": Extra(dark: RGB(0x1C212B), light: RGB(0xECEEF2), isSurface: true),
         ],
-        titleFace: TitleFace(regular: "PlusJakartaSans-SemiBold", bold: "PlusJakartaSans-Bold",
-                             fallbackRegular: "HelveticaNeue-Medium", fallbackBold: "HelveticaNeue-Bold"),
+        titleFace: TitleFace(regular: "PlusJakartaSans-SemiBold", semibold: "PlusJakartaSans-SemiBold", bold: "PlusJakartaSans-Bold",
+                             fallbackRegular: "HelveticaNeue-Medium", fallbackSemibold: "HelveticaNeue-Medium",
+                             fallbackBold: "HelveticaNeue-Bold"),
         cardStyle: .outlined)
 
     /// Practice's Nightshade, as its Juice pick redraws it in dark (direction B, "edged cards", 5 Dec 2026; every value as

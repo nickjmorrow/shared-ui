@@ -311,6 +311,16 @@ struct SharedThemeTests {
         #expect(face.name(bold: false) == "PlusJakartaSans-SemiBold" && face.name(bold: true) == "PlusJakartaSans-Bold")
     }
 
+    @Test func semiboldTitlesTakeTheSemiboldFaceWhenThereIsOne() throws {
+        let face = try #require(SharedTheme.grimoire.titleFace)
+        #expect(face.name(weight: .semibold) { _ in true } == "PlusJakartaSans-SemiBold")
+        #expect(face.name(weight: .bold) { _ in true } == "PlusJakartaSans-Bold")
+        #expect(face.name(weight: .semibold) { _ in false } == "HelveticaNeue-Medium")
+        let two = SharedTheme.TitleFace(regular: "Any-Regular", bold: "Any-Bold")
+        #expect(two.name(weight: .semibold) { _ in true } == "Any-Bold")
+        #expect(two.name(weight: .regular) { _ in true } == "Any-Regular")
+    }
+
     @Test func aFaceWithNoFallbackIsDrawnAsNamed() {
         let face = SharedTheme.TitleFace(regular: "Any-Regular", bold: "Any-Bold")
         #expect(face.name(bold: true) { _ in false } == "Any-Bold")
