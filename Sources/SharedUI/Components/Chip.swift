@@ -36,16 +36,20 @@ public struct Chip: View {
     @Environment(\.self) private var environment
     let text: String
     let systemImage: String?
+    private var trailingSystemImage: String?
     private let paint: Paint
     let filled: Bool
     let size: Size
     private var iconOnly = false
 
     /// `filled: false` (the default) is a soft tint behind colored text; `filled: true` is a solid fill, for the one
-    /// chip on a row that must stand out.
-    public init(_ text: String, systemImage: String? = nil, tone: Tone = .neutral, filled: Bool = false, size: Size = .regular) {
+    /// chip on a row that must stand out. `trailingSystemImage` is a symbol after the text: "chevron.down" on a chip
+    /// that is a `Menu`'s label.
+    public init(_ text: String, systemImage: String? = nil, trailingSystemImage: String? = nil, tone: Tone = .neutral,
+                filled: Bool = false, size: Size = .regular) {
         self.text = text
         self.systemImage = systemImage
+        self.trailingSystemImage = trailingSystemImage
         paint = .tone(tone)
         self.filled = filled
         self.size = size
@@ -98,6 +102,7 @@ public struct Chip: View {
         HStack(spacing: Space.xs) {
             if let systemImage { Image(systemName: systemImage).imageScale(.small) }
             if !iconOnly { Text(text).lineLimit(1) }
+            if let trailingSystemImage { Image(systemName: trailingSystemImage).imageScale(.small) }
         }
         .modifier(RoleFont(style: size.style, weight: .semibold))
         .monospacedDigit()
@@ -116,6 +121,7 @@ public struct Chip: View {
         HStack {
             Chip("Today", systemImage: "sun.max.fill", tone: .accent, filled: true)
             Chip("PR", systemImage: "trophy.fill", tone: .record)
+            Chip("Genre", trailingSystemImage: "chevron.down", size: .large)
             Chip(systemImage: "arrow.triangle.2.circlepath", label: "Syncing", tone: .info)
         }
         HStack {
