@@ -120,6 +120,11 @@ public extension SharedTheme {
             "moss": Extra(dark: RGB(0x9DC08B), light: RGB(0x3D6B2A)),
             "sand": Extra(dark: RGB(0xD9BC7A), light: RGB(0x7A5A12)),
             "dusk": Extra(dark: RGB(0x8FB0E8), light: RGB(0x2F5596)),
+            "plateInk": Extra(dark: RGB(0x161B2E), isSurface: true),
+            "brass": Extra(dark: RGB(0xC9A85C), on: "plateInk"),
+            "bone": Extra(dark: RGB(0xE8DCC0), on: "plateInk"),
+            "moon": Extra(dark: RGB(0x8FB3D9), on: "plateInk"),
+            "plateMuted": Extra(dark: RGB(0x8D8A80), on: "plateInk"),
         ])
 
     /// Almanac's tarot deck: black card stock, gold foil, warm white ink, serif titles. Dark only. Its muted text was
@@ -168,11 +173,21 @@ public extension SharedTheme {
         ])
 
     /// Sprig: the system look with the icon's sage (dark) and teal (light) as the accent and its star gold as record.
-    /// Grounds, separators and labels are the platform's own colors.
+    /// Grounds, separators and labels are the platform's own colors. Extras: the widget's plate (plateInk is its ground) and
+    /// indigo, the archive swipe action's tint.
     static let sprig = SharedTheme.system(
         name: "Sprig",
         dark: Accent(RGB(0x6AA89A), bright: RGB(0x7DB8AA), on: RGB(0x0F2321)),
-        light: Accent(RGB(0x1F6F62), bright: RGB(0x257D6F), on: RGB(0xFFFFFF)))
+        light: Accent(RGB(0x1F6F62), bright: RGB(0x257D6F), on: RGB(0xFFFFFF)),
+        extras: [
+            "plateInk": Extra(dark: RGB(0x0F2321), isSurface: true),
+            "brass": Extra(dark: RGB(0xC9A85C), on: "plateInk"),
+            "sage": Extra(dark: RGB(0x6AA89A), on: "plateInk"),
+            "ember": Extra(dark: RGB(0xCF6F45), on: "plateInk"),
+            "bone": Extra(dark: RGB(0xE8DCC0), on: "plateInk"),
+            "plateMuted": Extra(dark: RGB(0x8D8A80), on: "plateInk"),
+            "indigo": Extra(dark: RGB(0x7D7AFF), light: RGB(0x5856D6)),
+        ])
 
     /// Tend: the system look with a moss accent. Light is the app's moss; the dark value is new and lighter, because
     /// the app's one moss is 2.7:1 on a dark card.
@@ -192,6 +207,11 @@ public extension SharedTheme {
             "sun": Extra(dark: RGB(0xEDBD38), light: RGB(0x8A6400)),
             "teal": Extra(dark: RGB(0x33A89E), light: RGB(0x1F7A72)),
             "sky": Extra(dark: RGB(0x4F94DB), light: RGB(0x2F6FB0)),
+            "plateInk": Extra(dark: RGB(0x161B2E), isSurface: true),
+            "brass": Extra(dark: RGB(0xC9A85C), on: "plateInk"),
+            "bone": Extra(dark: RGB(0xE8DCC0), on: "plateInk"),
+            "moon": Extra(dark: RGB(0x8FB3D9), on: "plateInk"),
+            "plateMuted": Extra(dark: RGB(0x8D8A80), on: "plateInk"),
         ])
 
     /// Cauldron's fire plate: oxblood ground, cream text, brass as the one accent. Dark only. The bar, field, faint,
@@ -230,6 +250,11 @@ public extension SharedTheme {
             "highlightPink": Extra(dark: RGB(0xFF8FB1), isSurface: true),
             "highlightPurple": Extra(dark: RGB(0xC792EA), isSurface: true),
             "marigold": Extra(dark: RGB(0xB6A255), light: RGB(0x7A6A30)),
+            "plateInk": Extra(dark: RGB(0x33290F), isSurface: true),
+            "brass": Extra(dark: RGB(0xC9A85C), on: "plateInk"),
+            "bone": Extra(dark: RGB(0xE8DCC0), on: "plateInk"),
+            "ember": Extra(dark: RGB(0xCF6F45), on: "plateInk"),
+            "plateMuted": Extra(dark: RGB(0x8D8A80), on: "plateInk"),
         ])
 
     /// Every theme above, for tests and previews.

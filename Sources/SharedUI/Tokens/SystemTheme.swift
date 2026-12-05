@@ -3,9 +3,16 @@ import SwiftUI
 extension ColorRole {
     /// The platform's semantic color for a ground, separator or label role; nil for the accent and status roles,
     /// which always come from the theme's swatch. These follow light and dark, Increase Contrast and (on the Mac)
-    /// the window's material on their own.
+    /// the window's material on their own. The Watch has only the label colors: its grounds, separator and faint
+    /// text come from the swatch's dark values, which are the system's own dark grays.
     var systemColor: Color? {
-        #if canImport(UIKit)
+        #if os(watchOS)
+        switch self {
+        case .text: Color.primary
+        case .dim: Color.secondary
+        default: nil
+        }
+        #elseif canImport(UIKit)
         switch self {
         case .background, .bar: Color(uiColor: .systemBackground)
         case .card: Color(uiColor: .secondarySystemBackground)
@@ -75,12 +82,15 @@ public extension SharedTheme {
         accent: RGB(0x0A84FF), accentBright: RGB(0x0A84FF), onAccent: RGB(0x000000),
         done: RGB(0x30D158), danger: RGB(0xFF453A), warning: RGB(0xFF9F0A), info: RGB(0x0A84FF), record: RGB(0xFFD60A))
 
+    /// Light `warning` is an orange at hue 27 (`#B45100`, 4.57:1 on a card). An orange can't be lighter than this
+    /// and stay 4.5:1 on a light card, so it is a burnt orange; iOS's own accessible orange (`#C93400`, used until
+    /// 0.5.0) sits at hue 16 and read as an error red beside `danger`.
     private static let systemLight = Swatch(
         background: RGB(0xFFFFFF), bar: RGB(0xFFFFFF), card: RGB(0xF2F2F7),
         field: RGB(0xEEEEF0), raised: RGB(0xE5E5EA), line: RGB(0xC6C6C8),
         text: RGB(0x000000), dim: RGB(0x6B6B6E), faint: RGB(0x8A8A8A),
         accent: RGB(0x0040DD), accentBright: RGB(0x0040DD), onAccent: RGB(0xFFFFFF),
-        done: RGB(0x207E39), danger: RGB(0xD70015), warning: RGB(0xC93400), info: RGB(0x0040DD), record: RGB(0x916600))
+        done: RGB(0x207E39), danger: RGB(0xD70015), warning: RGB(0xB45100), info: RGB(0x0040DD), record: RGB(0x916600))
 }
 
 #Preview("System theme") {

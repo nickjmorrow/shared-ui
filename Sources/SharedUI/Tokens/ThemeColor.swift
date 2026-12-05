@@ -34,6 +34,36 @@ public struct ThemeColor: ShapeStyle, Sendable, Hashable {
     public static let warning = ThemeColor(.warning)
     public static let info = ThemeColor(.info)
     public static let record = ThemeColor(.record)
+
+    /// The role as a see-through fill behind content of the same role: `.background(ThemeColor.warning.soft(), in: shape)`
+    /// for a callout, `ThemeColor.done.soft(.mark)` behind a marked run of text.
+    public func soft(_ tint: SoftTint = .callout) -> ThemeTint { ThemeTint(role: role, tint: tint) }
+}
+
+/// How strong a role's see-through fill is. Three steps, so no app writes its own opacity.
+public enum SoftTint: Double, Sendable, CaseIterable {
+    /// A callout, banner or quote block: 12%.
+    case callout = 0.12
+    /// A tag: what `Chip` draws behind its text, 16%.
+    case chip = 0.16
+    /// A marked run in reading text, a search hit, a selected chip: 18%, the same as `ThemeOverlay.selection`.
+    case mark = 0.18
+
+    /// For code that needs the number (an attributed string's background): `color.opacity(SoftTint.mark.opacity)`.
+    public var opacity: Double { rawValue }
+}
+
+/// A role at a `SoftTint` strength. Made with `ThemeColor.<role>.soft(_:)`.
+public struct ThemeTint: ShapeStyle, Sendable, Hashable {
+    public let role: ColorRole
+    public let tint: SoftTint
+
+    public func resolve(in environment: EnvironmentValues) -> Color {
+        ThemeColor(role).resolve(in: environment).opacity(tint.opacity)
+    }
+
+    /// The tint as a view filling its space, for APIs that take a view.
+    public var view: some View { Rectangle().fill(self) }
 }
 
 /// One of the current theme's own colors (`SharedTheme.extras`), for what the shared roles don't cover: a kind tint,
@@ -66,12 +96,16 @@ public enum ThemeOverlay: ShapeStyle, Sendable, Hashable, CaseIterable {
     /// A floating panel's shadow: black at 40%. `.shadow` takes a `Color`: `theme.color(.shadow)`, or
     /// `ThemeOverlay.shadowColor`, which is the same in every theme.
     case shadow
+    /// The shadow of something that sits just above the page (an undo bar, a floating button, a thumbnail): black
+    /// at 12%. As a `Color`: `ThemeOverlay.liftColor`.
+    case lift
 
     public var opacity: Double {
         switch self {
         case .selection: 0.18
         case .scrim: 0.35
         case .shadow: 0.4
+        case .lift: 0.12
         }
     }
 
@@ -84,6 +118,7 @@ public enum ThemeOverlay: ShapeStyle, Sendable, Hashable, CaseIterable {
 
     public static let scrimColor = Color.black.opacity(ThemeOverlay.scrim.opacity)
     public static let shadowColor = Color.black.opacity(ThemeOverlay.shadow.opacity)
+    public static let liftColor = Color.black.opacity(ThemeOverlay.lift.opacity)
 }
 
 private struct ThemeRoot: ViewModifier {
@@ -149,7 +184,9 @@ public extension SharedTheme {
 
     private func adaptive(dark: RGB, light: RGB?) -> Color {
         guard let light, light != dark else { return dark.color }
-        #if canImport(UIKit)
+        #if os(watchOS)
+        return dark.color   // the Watch is always dark
+        #elseif canImport(UIKit)
         return Color(uiColor: UIColor { $0.userInterfaceStyle == .light ? light.platformColor : dark.platformColor })
         #else
         return Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .aqua ? light.platformColor : dark.platformColor })

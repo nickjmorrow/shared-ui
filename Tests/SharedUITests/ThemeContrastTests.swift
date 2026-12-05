@@ -101,6 +101,20 @@ struct ThemeContrastTests {
 }
 
 struct RGBTests {
+    @Test func inkIsBlackOrWhiteAndReads() {
+        for fill in [RGB(0xFFCC33), RGB(0x1F6F62), RGB(0x5C5EDB), RGB(0x000000), RGB(0xFFFFFF), RGB(0x777777), RGB(0xD70015)] {
+            #expect(fill.ink.contrast(with: fill) >= 4.5, "\(fill)")
+        }
+        #expect(RGB(0xD70015).ink == RGB(0xFFFFFF))
+    }
+
+    @Test func blendingMixesTowardTheGround() {
+        let (top, ground) = (RGB(0xFF0000), RGB(0x0000FF))
+        #expect(top.blended(over: ground, opacity: 1) == top)
+        #expect(top.blended(over: ground, opacity: 0) == ground)
+        #expect(top.blended(over: ground, opacity: 0.5) == RGB(0x800080))
+    }
+
     @Test func contrastMatchesKnownValues() {
         #expect(abs(RGB(0x000000).contrast(with: RGB(0xFFFFFF)) - 21) < 0.01)
         #expect(abs(RGB(0x777777).contrast(with: RGB(0xFFFFFF)) - 4.48) < 0.01)
@@ -195,13 +209,45 @@ struct SharedThemeTests {
     }
 
     @Test func widgetPlatesShareTheirNames() {
-        for theme in [SharedTheme.forge, .coinbox, .ledger, .almanac, .omen] {
+        for theme in [SharedTheme.forge, .coinbox, .ledger, .almanac, .omen, .sprig, .practice, .stacks, .haunt] {
             #expect(theme.extras["plateInk"]?.isSurface == true, "\(theme.name)")
             for name in ["brass", "bone"] { #expect(theme.extras[name] != nil, "\(theme.name) \(name)") }
         }
         #expect(SharedTheme.forge.extra("ember", for: .dark) == RGB(0xCF6F45))
         #expect(SharedTheme.ledger.extra("sage", for: .light) == RGB(0x6AA89A))
         #expect(SharedTheme.coinbox.extras["brass"]?.on == "plateInk")
+        #expect(SharedTheme.sprig.extra("plateInk", for: .light) == RGB(0x0F2321))
+        #expect(SharedTheme.sprig.extra("ember", for: .dark) == RGB(0xCF6F45))
+        #expect(SharedTheme.practice.extra("moon", for: .dark) == RGB(0x8FB3D9))
+        #expect(SharedTheme.haunt.extra("moon", for: .light) == RGB(0x8FB3D9))
+        #expect(SharedTheme.stacks.extra("plateInk", for: .dark) == RGB(0x33290F))
+    }
+
+    /// A system theme's light warning is an orange, not iOS's red-orange, and still reads on both light grounds.
+    @Test func systemLightWarningIsOrange() throws {
+        for theme in [SharedTheme.sprig, .tend, .haunt] {
+            let light = try #require(theme.light)
+            #expect(light.warning == RGB(0xB45100))
+            #expect(light.warning.contrast(with: light.card) >= 4.5 && light.warning.contrast(with: light.background) >= 4.5)
+            // Further from danger's red than the old #C93400 was: more green in it, less red.
+            #expect(light.warning.green > RGB(0xC93400).green && light.warning.red < RGB(0xC93400).red)
+            #expect(theme.dark.warning == RGB(0xFF9F0A), "dark is unchanged")
+        }
+    }
+
+    /// A role's text on its own soft fill over a card stays readable at every strength: a callout's title, a mark.
+    @Test func rolesReadOnTheirSoftTints() {
+        #expect(SoftTint.allCases.map(\.opacity) == [0.12, 0.16, 0.18])
+        #expect(SoftTint.mark.opacity == ThemeOverlay.selection.opacity)
+        #expect(ThemeColor.warning.soft() == ThemeColor.warning.soft(.callout))
+        #expect(ThemeColor.warning.soft().tint == .callout && ThemeColor.done.soft(.mark).role == .done)
+        for (name, swatch) in ThemeContrastTests.swatches {
+            for role in [ColorRole.accent, .done, .danger, .warning, .info, .record] {
+                let ground = swatch[role].blended(over: swatch.card, opacity: SoftTint.mark.opacity)
+                #expect(swatch[role].contrast(with: ground) >= 3, "\(name): \(role) on its mark tint is \(swatch[role].contrast(with: ground))")
+                #expect(swatch.text.contrast(with: ground) >= 4.5, "\(name): text on a \(role) mark tint")
+            }
+        }
     }
 
     @Test func almanacTitlesAreBaskerville() {

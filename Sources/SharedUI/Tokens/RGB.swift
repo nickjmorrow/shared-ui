@@ -34,6 +34,17 @@ public struct RGB: Sendable, Hashable, CustomStringConvertible {
         return (max(a, b) + 0.05) / (min(a, b) + 0.05)
     }
 
+    /// Black or white, whichever reads better on this color: the ink for a letter or symbol on a fill that is data
+    /// (a source's badge, a label's swatch). Always at least 4.5:1.
+    public var ink: RGB { luminance > 0.179 ? RGB(0x000000) : RGB(0xFFFFFF) }
+
+    /// This color at `opacity` over `ground`, as the solid color the eye sees: for checking what a see-through fill
+    /// does to contrast.
+    public func blended(over ground: RGB, opacity: Double) -> RGB {
+        func mix(_ a: Double, _ b: Double) -> UInt32 { UInt32(((a * opacity + b * (1 - opacity)) * 255).rounded()) }
+        return RGB(mix(red, ground.red) << 16 | mix(green, ground.green) << 8 | mix(blue, ground.blue))
+    }
+
     /// The value as a SwiftUI color, for a color that is data (a label's stored color, a chart stop computed from the
     /// theme's numbers). A theme's own colors are drawn with `ThemeColor` and `ThemeExtra`, never through this.
     public var color: Color { Color(.sRGB, red: red, green: green, blue: blue, opacity: 1) }

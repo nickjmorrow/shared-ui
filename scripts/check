@@ -1,5 +1,5 @@
 #!/bin/sh
-# Everything a change must pass before it's done: formatting, lint, the consumer lint rules, tests, and an iOS build.
+# Everything a change must pass before it's done: formatting, lint, the consumer lint rules, tests, and iOS and watchOS builds.
 # Usage: scripts/check          (about a minute once built)
 #        scripts/check --fast   (format, lint, the consumer lint rules and the suppression check only)
 set -e
@@ -57,5 +57,8 @@ swift test --quiet
 
 step "Build for the iOS simulator"
 xcodebuild -scheme SharedUI -destination 'generic/platform=iOS Simulator' -derivedDataPath .build/ios.noindex -quiet build
+
+step "Build for the watchOS simulator"
+xcodebuild -scheme SharedUI -destination 'generic/platform=watchOS Simulator' -derivedDataPath .build/watch.noindex -quiet build
 
 printf '\nAll checks passed.\n'
