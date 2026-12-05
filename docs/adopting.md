@@ -36,6 +36,11 @@ Read [AGENTS.md](../AGENTS.md) first. Run the app's `scripts/check` after every 
 
 ## 1. Add the dependency
 
+`scripts/adopt ../<app>` (from this checkout) does the mechanical part: it adds the newest tag to the app's
+`project.yml` `packages:` (or says the line to add to its `Package.swift`), copies the lint rules in with
+`lint/sync`, and prints what is left: the target dependencies, the check line, the theme, `SharedTheme.appDefault`,
+and an entry in `scripts/apps.json`. It refuses an app with uncommitted changes or one already on SharedUI. By hand:
+
 In the app's UI package:
 
 ```swift
@@ -192,6 +197,44 @@ Per screen, using the table in AGENTS.md: `Card` or `.cardSurface()`, `Chip`, `S
 - The app has no color values, fixed font sizes or literal radii of its own.
 - `lint/suppressions.allow` holds only entries with a real reason.
 - The app's `CLAUDE.md` tells agents to read SharedUI's AGENTS.md before writing UI.
+
+## Keeping apps current
+
+Three scripts, run from this checkout; the apps are the folders beside it listed in `scripts/apps.json`.
+
+| Command | What it does |
+|---|---|
+| `scripts/app-versions [app…]` | One row per app: the version its manifests pin (the lowest, if they disagree), its `Package.resolved`, its lint copy, and whether it is behind. `--json` prints the dashboard's fields (`sharedUiLatest`, and `sharedUi` per app), read from the real pins, never typed by hand |
+| `scripts/update-apps [app…]` | Moves each app to the newest tag (`--to` for another) in every place it pins one (`Package.swift`, `project.yml`, `Package.resolved`), runs this version's `lint/sync` on it, then the app's own `scripts/check` (`--fast` for format and lint only). One line per app: before → after, pass or FAIL with the first error and the log's path. A failing app is put back exactly as it was. `--commit` commits and pushes each passing app (only with a GitHub no-reply commit email). `--dry-run` lists what it would change |
+| `scripts/adopt <app folder>` | A new app's first step (see 1 below) |
+
+`update-apps` never touches app code, and skips an app that is busy: uncommitted changes, another branch, or
+commits not yet pushed or pulled. A chat mid-build shows up that way; one between commits does not, so leave out
+apps whose chats are building (name the others). Installing on devices stays with each app's chat.
+
+**The release routine:** tag and push; `scripts/update-apps --commit` for the apps the release is for and any idle
+app that is behind; `scripts/app-versions --json`, written to the dashboard (the shared-ui chat writes it with the
+dashboard's database tool: a script can't reach it); tell the chats whose apps failed.
+
+### Which releases an app must take
+
+Every 0.5.x release so far is additive: nothing an app calls was removed or renamed. A release is **must take**
+for the app it was made for (its theme or a piece it asked for) and for any app it fixes; **may skip** for the rest,
+which lose nothing by waiting. Because `update-apps` jumps straight to the newest tag, skipping costs nothing:
+five releases in an hour are one bump, whenever the app next needs one. Every release section ends with a table
+saying which apps must take it ("bump") and which need nothing.
+
+| Release | Must take | May skip |
+|---|---|---|
+| 0.5.8 | every app with soft chips or soft `FilterChip`s (labels now read in light) | — |
+| 0.5.9, 0.5.10 | Forge | all others |
+| 0.5.11 | Almanac | all others (the font ships in every app either way) |
+| 0.5.12 | Sprig | all others |
+| 0.5.13, 0.5.15, 0.5.16 | Grimoire | all others |
+| 0.5.14 | Ledger | all others |
+| 0.5.17 | Cauldron, Haunt, Coinbox | all others |
+| 0.5.18 | Tend, Practice | all others |
+| 0.5.19 | Practice, and any app with a button inside an edged card | all others |
 
 ## Values that differ from the apps' originals
 
@@ -784,4 +827,16 @@ Two more Juice picks, values only:
 |---|---|
 | Tend | bump; nothing in code |
 | Practice | bump; nothing in code |
+| others | nothing |
+
+## Moving from 0.5.18 to 0.5.19
+
+A fix, found by Practice: an edged card (`.cardSurface(_:edge:)`) took every tap meant for the buttons inside it,
+because its edge was a fill of the whole card that a mask only hid. The edge, the card's outline and the edit
+highlight's ring no longer take taps. Nothing draws differently.
+
+| App | 0.5.19 |
+|---|---|
+| Practice | bump (its redesign puts buttons in edged cards) |
+| any app with a button inside an edged card | bump |
 | others | nothing |

@@ -21,10 +21,13 @@ struct EditHighlight: ViewModifier {
             .background { if isEditing || isHovered { shape.fill(ThemeColor.field) } }
             .overlay {
                 if isEditing {
+                    Group {
                     shape.strokeBorder(ThemeColor.accent, lineWidth: 1)
                     shape.inset(by: -Self.ringWidth / 2)
                         .stroke(ThemeColor.accent.soft(.chip), lineWidth: Self.ringWidth)
                         .accessibilityHidden(true)
+                    }
+                    .allowsHitTesting(false)
                 }
             }
             .animation(Motion.press, value: isEditing)

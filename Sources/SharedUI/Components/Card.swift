@@ -71,17 +71,24 @@ private struct CardSurface<Edge: ShapeStyle>: ViewModifier {
                         .shadow(color: theme.swatch(for: scheme).text.color.opacity(shadow.opacity), radius: shadow.radius, y: shadow.y)
                 }
             }
+            // Decoration only: the overlays never take a tap from the content under them.
             .overlay {
-                if let seeThrough {
-                    shape.strokeBorder(seeThrough.tint.color.opacity(seeThrough.border), lineWidth: style.borderWidth)
-                } else if style.borderWidth > 0 {
-                    shape.strokeBorder(ThemeColor.line, lineWidth: style.borderWidth)
+                Group {
+                    if let seeThrough {
+                        shape.strokeBorder(seeThrough.tint.color.opacity(seeThrough.border), lineWidth: style.borderWidth)
+                    } else if style.borderWidth > 0 {
+                        shape.strokeBorder(ThemeColor.line, lineWidth: style.borderWidth)
+                    }
                 }
+                .allowsHitTesting(false)
             }
             // Over the outline, so an outlined theme shows the whole edge and not the outline on its outer point.
             .overlay {
+                // The fill covers the whole card and the mask only hides it, so without this the card's content
+                // takes no taps (0.5.16 and earlier).
                 if let edge {
                     shape.fill(edge).mask(alignment: .leading) { Rectangle().frame(width: CardDensity.edgeWidth) }
+                        .allowsHitTesting(false)
                 }
             }
     }
