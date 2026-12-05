@@ -39,7 +39,7 @@ Read [AGENTS.md](../AGENTS.md) first. Run the app's `scripts/check` after every 
 In the app's UI package:
 
 ```swift
-dependencies: [.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.5.2")],
+dependencies: [.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.5.3")],
 targets: [
     .target(name: "AppUI", dependencies: [.product(name: "SharedUI", package: "shared-ui")]),
 ]
@@ -49,7 +49,7 @@ An XcodeGen app with no UI package adds it in `project.yml`:
 
 ```yaml
 packages:
-  SharedUI: { url: https://github.com/nickjmorrow/shared-ui, from: 0.5.2 }
+  SharedUI: { url: https://github.com/nickjmorrow/shared-ui, from: 0.5.3 }
 targets:
   App:
     dependencies:
@@ -57,6 +57,8 @@ targets:
 ```
 
 Commit the updated `Package.resolved`.
+
+A widget, Watch or share target that draws with SharedUI declares the package itself (in `project.yml`), at the same version as the app's UI package. Xcode resolves one version for the whole project, so two different `from:` values only hide which one you are getting: bump them together.
 
 ## 2. Set the theme at the root
 
@@ -322,3 +324,29 @@ Asked for and not built:
 
 - Literata as `.stacks`'s title face. The app sets Literata only on its drawn covers, at a size scaled to the cover's width; that stays `.custom("Literata", fixedSize:)` in the app. Its screen titles were the system serif, which `titleDesign: .serif` now gives.
 - Light-mode values for the cuisine hues. As text they are 2.1 to 3.1:1 on a light card, as they were before; darker values would change how the app looks, which is the app's call. They are marked as decoration, so the contrast test doesn't cover them.
+
+## Moving from 0.5.2 to 0.5.3
+
+0.5.3 adds; no token value changed. Bump `from:` to `0.5.3` (the widget target's too), update `Package.resolved`, run `lint/sync` (the rules are unchanged), then drop what the table lists.
+
+One thing looks different without the app doing anything: a `Chip` with `size: .large` whose text is a number (a digit and no letters: "$147.40", "-12") is now set in the theme's figure design, and shrinks to half size before it truncates. Under a theme with rounded figures (Coinbox) its digits are rounded again, as they were before 0.5.0's large chip replaced the app's own.
+
+A row of `FilterChip`s on iPhone is 44 pt tall, with 6 pt of clear space above and below the drawn 32 pt: the tap area is real layout, because a sideways `ScrollView` clips touches to its own frame. A bar that swaps a hand-drawn chip for `FilterChip` takes 6 pt off its top and bottom padding (Sprig's bar went from 10 to `Space.xs`).
+
+| App | Workaround in the app | Replace with |
+| --- | --- | --- |
+| Coinbox | `.minimumScaleFactor(0.5)` on `AmountPill`'s chip | nothing: a large chip shrinks before truncating |
+| Coinbox | `AmountPill`'s hand-drawn empty amount (dim text on `raised`) | `Chip(text, size: .large).quiet()` (dim text on `field`, a step darker than `raised`); `AmountPill` becomes one expression or goes |
+| Stacks | `Pill`'s semibold soft chip while nothing is picked | `Chip(text, trailingSystemImage: "chevron.down").outlined()`: regular weight, text color, thin outline, as the original capsules |
+| Cauldron | the clear overlay over each reason chip with `.onTapGesture`, `.onLongPressGesture` and the hand-set accessibility traits and actions | `FilterChip(…) { tap(chip) }.onLongPress("Show only these") { … }`; keep the app's own `accessibilityLabel` and `accessibilityValue` |
+| Cauldron | hidden reason chips as a field fill | `look: focused ? .solid : .outlined`: shown is the tint with an accent outline, hidden is an empty outline |
+| Almanac | `Font.baskerville(_:bold:relativeTo:)` and its 16 call sites | `.titleFace(size: 24, relativeTo: .title2)` (`bold: false` for the regular weight): the same size on iPhone and the Mac, growing with Dynamic Type |
+| Forge | `.font(.subheadline.weight(.semibold))`, `.font(.title.weight(.bold).monospacedDigit())`, `.font(.system(.title, design: .rounded).weight(.bold)).monospacedDigit()` | `.textRole(.secondary, weight: .semibold)`, `.textRole(.figureLarge, weight: .bold)` |
+| Practice | `.padding(Space.m).background(Theme.field, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))` | `.insetSurface()`; with `Space.s` and `Radius.small`, `.insetSurface(compact: true)` |
+| Practice | the SQL schema cards drawn by hand because `.cardSurface(.compact)` stretches | `.cardSurface(.compact, hugsContent: true)` |
+| Sprig, Tend, Haunt, Ledger, Omen, Grimoire | nothing | nothing |
+
+Asked for and not built:
+
+- A `FilterChip` whose 44 pt tap area takes no layout height. A chip row lives in a sideways `ScrollView`, which drops touches outside its frame, so a tap area that isn't layout would be cut off exactly where it is needed. The height is documented above and on `FilterChip.hitHeight`.
+- A named neutral tone for chips. The empty amount is the `.quiet()` look instead, so the tones stay the status colors.
