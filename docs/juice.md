@@ -18,36 +18,106 @@ Themes: `almanac`, `cauldron`, `coinbox`, `forge`, `grimoire`, `haunt`, `ledger`
 
 `scripts/check` fails when these files differ from the code, so they are always current on `main`.
 
-## 1. Brief Juice from SharedUI
+## The one way to do a redesign
 
-Write the request in the owner's own words (the screens, the sample content, the feel he asked for), then append the app's `docs/reference/<theme>.brief.txt` unchanged and pass the theme's PNG as an image.
+Seven steps, each owned by one chat. **Tested** means run on 5 Dec 2026 against real files; **untested** means
+written down but never run end to end, because no Juice generation has been made from a SharedUI brief yet (the
+account's credit was spent; topping it up is the owner's to do).
 
-What the brief fixes: the spacing scale, the radii, the text roles and their sizes, the color roles (one value per role, with contrast minimums), 44 pt targets, the motion rule, and the components that exist by name (primary and secondary button, Chip, FilterChip, Card, inset surface, list rows, SectionLabel, EmptyState).
+| # | Step | Who | Status |
+|---|---|---|---|
+| 1 | Brief | app chat | brief files tested (generated and checked by `scripts/check`); a brief sent to Juice: **untested** |
+| 2 | Directions from Juice | app chat | **untested** with a brief; Almanac's three directions were made without one |
+| 3 | A preview page and one question | app chat | rendering tested (the same Chrome command `scripts/design-reference --png` runs); the page and question: **untested** |
+| 4 | Send the pick here | app chat → shared-ui chat | tested once by hand (Almanac, 0.5.4) |
+| 5 | Palette out of the mockup | shared-ui chat | **tested**: `scripts/juice-palette` on Almanac's `design/juice/a.html` (below) |
+| 6 | Release | shared-ui chat | tested (0.5.4 to 0.5.8) |
+| 7 | Build | app chat | Almanac built on 0.5.4 to 0.5.6; not seen on a device |
 
-What it leaves open: the palette (a value per role, and extra named colors), the title and figure faces, and new components, drawn from the same spacing, radii and roles.
+### 1. Brief
 
-It also asks Juice to declare the palette as `--color-<role>` custom properties, so a pick's values can be read straight out of the HTML.
+Write the request in the owner's own words (the screens, the sample content, the feel he asked for: for these apps
+"polished, modern, Apple-like", never "vibe coded"), then append `docs/reference/<theme>.brief.txt` unchanged and
+pass the theme's PNG as an image (`https://raw.githubusercontent.com/nickjmorrow/shared-ui/main/docs/reference/<theme>.png`).
+Name only real content; Juice invents none well. Sample data only, never his.
 
-Once a direction is picked, later generations for the same app pass its generation id in `reference_ids` and still append the brief.
+What the brief fixes: the spacing scale, the radii, the text roles and their sizes, the color roles (one value per
+role, with contrast minimums, including text on its own soft tint), 44 pt targets, the motion rule, and the
+components that exist by name. What it leaves open: the palette, the title and figure faces, and new components
+drawn from the same spacing, radii and roles. It asks Juice to declare the palette as `--color-<role>` on `:root`.
 
-## 2. Send the pick to SharedUI
+### 2. Directions
 
-After the pick, and before building it, the session sends the shared-ui owner (the session that owns `~/Projects/shared-ui`; a cross-session message, or an issue in the repo):
+`create_generation` with `count` 2 to 4 for distinct directions (a generation costs about $0.83; check
+`get_account` first and stop if the credit won't cover the count). `wait_for_generation`, then save each direction's
+HTML with `get_generation_download_url` into the app repo at `design/juice/<letter>.html`. Later generations for the
+same app pass the picked one's id in `reference_ids` and still append the brief.
 
-1. The app and the mockup: the generation id and the downloaded HTML's path.
-2. **Palette changes:** each `--color-<role>` (and each extra) whose value differs from `docs/reference/<theme>.html`, for dark and light. Say if an appearance is new (a dark-only app gaining light).
-3. **Faces:** the title and figure face if they changed, with the font's PostScript names if it is not a system design.
-4. **Components that don't exist:** each one's name, where it appears in the mockup, its measures in tokens, and which other apps could use it.
+### 3. Preview page and one question
+
+Render each direction at phone width with the command `scripts/design-reference --png` uses (headless Chrome,
+`--window-size=430,<height>`, `--screenshot`), never a simulator and never a window brought to the front. Publish one
+private page with the directions side by side, each with its letter and a two-line description, and put **one**
+question on the dashboard: "Which direction for <app>?" with the default the chat recommends and the page's link in
+the question. Nothing in the preview may hold his real data.
+
+### 4. Send the pick here
+
+Before building, the app chat sends the shared-ui chat (a cross-session message, through the orchestrator):
+
+1. The app, the generation id and the saved HTML's path.
+2. The palette: nothing to write by hand; step 5 reads it. Say if an appearance is new (a dark-only app gaining light).
+3. Faces: the title and figure face if they changed, with the PostScript names if not a system design. A font file
+   that must be downloaded needs the owner's yes first.
+4. Components that don't exist: each one's name, where it appears, its measures in tokens, and which other apps could
+   use it.
 5. Anything in the mockup that breaks a fixed rule (an off-scale spacing, a 9 pt label), so it is decided, not copied.
 
-## 3. What comes back
+### 5. Palette out of the mockup
 
-- A SharedUI release with the theme's new values (contrast-tested; a value that fails is adjusted and the change is reported), the faces, and any new component.
-- A row for the app in [adopting.md](adopting.md) under that release: what to use and what local code it replaces.
-- The regenerated `docs/reference/<theme>.*`, so the next brief starts from the picked look.
-- Anything declined (a component only one screen needs stays in the app, built from tokens), with the reason.
+```bash
+scripts/juice-palette ~/Projects/<app>/design/juice/a.html           # light, or the only appearance
+scripts/juice-palette dark.html --map dim=muted-2                    # name a role's variable when the guess is wrong
+```
 
-The app then bumps SharedUI, runs `lint/sync`, and builds the screens from roles and components only.
+It reads the mockup's custom properties (`--color-<role>`, or common names such as `--ink`, `--muted`, `--rule`,
+which it marks as guessed), checks every pair `SharedTheme.contrastPairs` checks, and proposes for each failing role
+the nearest value that passes, moved toward the text color in twentieths as `RGB.readable` does. The accent is moved
+until it reads on cards and fields, then the label on it is black or white, whichever reads. It lists the roles the
+mockup doesn't have (decide them; the theme's current values are the default) and the other colors it declares
+(candidate extras).
+
+Tested on Almanac's direction A (`almanac/design/juice/a.html`, made before the brief asked for role names):
+
+| Role | Mockup | `juice-palette` proposes | Shipped in 0.5.4 (by hand) |
+|---|---|---|---|
+| dim | `#86857E` (3.5:1 on the ground) | `#6C6B65` | `#6B6A63` |
+| faint | `#B5B3AC` (2.1:1 on a card) | `#95948E` | `#8F8D86` |
+| accent | `#E04B31` (4.0:1 on a card) | `#BA412B`, white label | `#C23B23`, white label |
+| the other surfaces and text | | unchanged | unchanged |
+
+The script is a proposal. The values go into the theme in `Themes.swift`, and the Swift contrast tests decide.
+
+### 6. Release
+
+A SharedUI release with the theme's values (a value moved for contrast is listed with its before and after), the
+faces, and any new component (with a laid-out test and its contrast pairs). A section in [adopting.md](adopting.md)
+says what the app uses and what local code it replaces; `docs/reference/<theme>.*` is regenerated so the next brief
+starts from the picked look. Anything declined (a component only one screen needs) is listed with the reason. Then
+the shared-ui chat tells the orchestrator, who tells the app chat.
+
+### 7. Build
+
+The app bumps SharedUI, runs `lint/sync`, and builds the screens from roles and components only. App-local styling
+of a pick is not allowed: the lint rules fail most of it, and the rest is review.
+
+## Redesigns in progress (5 Dec 2026)
+
+| App | Direction | Where it stands |
+|---|---|---|
+| Almanac | A, ivory serif | In the theme since 0.5.4 (values above), band 0.5.5. Libre Caslon Display is not bundled; fetching the font needs the owner's yes (a dashboard question). Not seen on a device |
+| Forge | "Studio Glass" (his pick) | Waiting for the Forge chat's palette and glass needs, through the orchestrator. The earlier "Precision Dark" values are dropped |
+| Stacks | A, in its existing theme | Its components are 0.5.7 (SegmentedPill, Scrubber, ProgressLine, UndoToast); 0.5.8 makes the pill's thumb hold at large text sizes |
 
 ## First case: Almanac, direction A
 

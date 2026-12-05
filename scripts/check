@@ -58,6 +58,12 @@ for html in docs/reference/*.html; do
 done
 echo "Every docs/reference PNG matches its HTML."
 
+step "scripts/juice-palette reads every reference theme and finds nothing to change"
+for html in docs/reference/*.html; do
+    if scripts/juice-palette "$html" | grep -q 'changed'; then echo "juice-palette would change $html: it disagrees with the contrast rules"; exit 1; fi
+done
+echo "It reads all $(ls docs/reference/*.html | wc -l | tr -d ' ') themes and proposes no change."
+
 [ "$1" = "--fast" ] && { printf '\nFormat and lint passed.\n'; exit 0; }
 
 step "Tests (macOS)"

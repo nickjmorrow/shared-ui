@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Reads the palette out of a design tool's HTML mockup and checks it against SharedUI's contrast rules.
+
+Usage: scripts/juice-palette <mockup.html> [--map role=css-name ...] [--json]
+
+Prints, for each color role: the mockup's value, where it came from, and, where the role fails a contrast minimum,
+the nearest value that passes (the color moved toward the text color, in twentieths, as `RGB.readable` does). The
+output is a proposal for `Themes.swift`; the Swift contrast tests stay the judge once the values land.
+
+A mockup briefed from docs/reference/<theme>.brief.txt declares `--color-<role>` (`--color-on-accent` for onAccent)
+on :root. An older mockup uses its own names: the script guesses the role from common names (`--ink` is text,
+`--muted` is dim, `--rule` is line) and says it guessed. `--map dim=muted-2` overrides a guess. The values read are
+the first declaration of each name (:root, light); for a dark appearance, save the dark variant's HTML and run again.
+"""
+import json
+import re
+import sys
+
+ROLES = ["background", "bar", "card", "field", "raised", "line", "text", "dim", "faint",
+         "accent", "accentBright", "onAccent", "done", "danger", "warning", "info", "record"]
+
+# The minimums SharedTheme.contrastPairs holds (foreground, ground, minimum).
+PAIRS = [("text", "background", 7), ("text", "card", 7), ("text", "raised", 4.5),
+         ("dim", "background", 4.5), ("dim", "card", 4.5), ("dim", "field", 4.5), ("faint", "card", 3),
+         ("accent", "card", 4.5), ("accent", "field", 4.5), ("onAccent", "accent", 4.5),
+         ("onAccent", "accentBright", 4.5), ("done", "card", 4.5), ("danger", "card", 4.5),
+         ("warning", "card", 4.5), ("warning", "background", 4.5), ("info", "card", 4.5), ("record", "card", 4.5)]
+
+# Names mockups use for a role when they weren't asked for --color-<role>, most likely first.
+GUESSES = {
+    "background": ["screen-ground", "background", "bg", "paper", "ground", "page"],
+    "bar": ["panel-ground", "bar", "toolbar", "chrome", "sidebar"],
+    "card": ["card-bg", "card", "surface", "panel"],
+    "field": ["surface-pill", "field", "input", "control", "pill"],
+    "raised": ["surface-today", "raised", "selected", "hover"],
+    "line": ["rule", "line", "border", "divider", "separator", "hairline"],
+    "text": ["ink", "text", "fg", "foreground"],
+    "dim": ["muted", "dim", "text-secondary", "secondary"],
+    "faint": ["muted-4", "faint", "muted-3", "text-tertiary", "tertiary"],
+    "accent": ["accent", "accent-now", "primary", "brand"],
+    "onAccent": ["on-accent", "on-primary"],
+    "done": ["done", "success", "positive", "green", "video-green"],
+    "danger": ["danger", "error", "negative", "red"],
+    "warning": ["warning", "caution", "amber"],
+    "info": ["info", "blue"],
+    "record": ["record", "gold", "highlight"],
+}
+
+
+def kebab(name):
+    return re.sub(r"([A-Z])", lambda m: "-" + m.group(1).lower(), name)
+
+
+def parse_hex(text):
+    m = re.fullmatch(r"#([0-9a-fA-F]{3,8})", text.strip())
+    if not m:
+        return None
+    d = m.group(1)
+    if len(d) in (4, 8):
+        d = d[: len(d) * 3 // 4]
+    if len(d) == 3:
+        d = "".join(c * 2 for c in d)
+    return int(d, 16) if len(d) == 6 else None
+
+
+def channels(v):
+    return [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255]
+
+
+def luminance(v):
+    lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels(v)]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+def contrast(a, b):
+    la, lb = luminance(a), luminance(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+def mix(top, bottom, opacity):
+    return sum(round((t * opacity + b * (1 - opacity)) * 255) << s
+               for t, b, s in zip(channels(top), channels(bottom), (16, 8, 0)))
+
+
+def readable(color, ground, ink, minimum):
+    if contrast(color, ground) >= minimum:
+        return color
+    for step in range(1, 20):
+        mixed = mix(ink, color, step / 20)
+        if contrast(mixed, ground) >= minimum:
+            return mixed
+    return ink
+
+
+def hexs(v):
+    return f"#{v:06X}"
+
+
+def main(argv):
+    args = [a for a in argv if not a.startswith("--")]
+    if len(args) != 1:
+        print(__doc__.strip())
+        return 2
+    overrides = dict(a[6:].split("=", 1) for a in argv if a.startswith("--map="))
+    for i, a in enumerate(argv):
+        if a == "--map" and i + 1 < len(argv):
+            k, v = argv[i + 1].split("=", 1)
+            overrides[k] = v
+    html = open(args[0], encoding="utf-8", errors="replace").read()
+    declared = {}
+    for name, value in re.findall(r"--([a-zA-Z0-9-]+)\s*:\s*([^;}{]+)", html):
+        if name not in declared and parse_hex(value) is not None:
+            declared[name] = parse_hex(value)
+
+    palette, source = {}, {}
+    for role in ROLES:
+        names = [overrides[role]] if role in overrides else []
+        names += ["color-" + kebab(role)]
+        names += [g for g in GUESSES.get(role, [])]
+        for n in names:
+            n = n.removeprefix("--")
+            if n in declared:
+                palette[role] = declared[n]
+                source[role] = ("--" + n) + ("" if n.startswith("color-") or role in overrides else " (guessed)")
+                break
+
+    # Roles a mockup rarely draws get the value SharedUI derives when a theme is made by hand.
+    if "card" in palette:
+        palette.setdefault("raised", palette.get("bar", palette["card"])); source.setdefault("raised", "= bar")
+
+    fixed = dict(palette)
+    problems = []
+    # Text and status colors first, each moved toward the text color until it reads on its ground.
+    for fg, bg, minimum in PAIRS:
+        if fg == "onAccent" or fg not in fixed or bg not in fixed:
+            continue
+        ratio = contrast(fixed[fg], fixed[bg])
+        if ratio < minimum:
+            fixed[fg] = readable(fixed[fg], fixed[bg], fixed.get("text", 0), minimum)
+            problems.append((fg, f"{fg} on {bg} {ratio:.2f} < {minimum}"))
+    if "accent" in fixed:
+        if "accentBright" not in palette:
+            fixed["accentBright"] = fixed["accent"]
+            source["accentBright"] = "= accent"
+        if "onAccent" not in palette:
+            # The label on the accent: black or white, whichever reads better on the (possibly moved) accent.
+            fixed["onAccent"] = max((0x000000, 0xFFFFFF), key=lambda ink: contrast(ink, fixed["accent"]))
+            source["onAccent"] = "black or white, whichever reads on the accent"
+        # Then the fills under onAccent, moved away from it until the label reads.
+        away = 0x000000 if luminance(fixed["onAccent"]) > 0.179 else 0xFFFFFF
+        for fill in ("accent", "accentBright"):
+            ratio = contrast(fixed["onAccent"], fixed[fill])
+            if ratio < 4.5:
+                fixed[fill] = readable(fixed[fill], fixed["onAccent"], away, 4.5)
+                problems.append((fill, f"onAccent on {fill} {ratio:.2f} < 4.5"))
+
+    rows = [{"role": r, "mockup": hexs(palette[r]) if r in palette else None, "from": source.get(r),
+             "proposed": hexs(fixed[r]) if r in fixed else None,
+             "why": "; ".join(w for k, w in problems if k == r) or None} for r in ROLES]
+    if "--json" in argv:
+        print(json.dumps(rows, indent=1))
+        return 0
+    print(f"{'role':<13}{'mockup':<10}{'proposed':<10}from / why")
+    for row in rows:
+        mark = "" if row["mockup"] == row["proposed"] else "  ← changed"
+        print(f"{row['role']:<13}{row['mockup'] or '—':<10}{row['proposed'] or '—':<10}"
+              f"{row['from'] or 'not in the mockup: decide'}{('; ' + row['why']) if row['why'] else ''}{mark}")
+    missing = [r for r in ROLES if r not in palette]
+    if missing:
+        print("\nNot in the mockup: " + ", ".join(missing) + ". Pick these (the brief's current values are the default).")
+    others = sorted(set(declared) - {s.split()[0].removeprefix("--") for s in source.values() if s.startswith("--")})
+    if others:
+        print("Other colors it declares (candidate extras): " + ", ".join(f"--{n} {hexs(declared[n])}" for n in others))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
