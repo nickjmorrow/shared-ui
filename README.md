@@ -4,6 +4,8 @@ A small SwiftUI package of design tokens and components for the Apple apps (iOS 
 
 It is written for coding agents as much as people: [AGENTS.md](AGENTS.md) is the short rule set an agent follows when building UI in an app, and lint rules catch drift in the app's own check: color literals, named colors used as styles, fixed font sizes, literal corner radii, outdated SwiftUI calls, and checks switched off with a suppression comment. Each lint message names the replacement.
 
+**Redesigning an app with Juice?** Start at [docs/juice.md](docs/juice.md#start-here-an-app-chat-redesigning-its-app).
+
 ## What's in it
 
 | | |

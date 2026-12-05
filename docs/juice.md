@@ -4,6 +4,25 @@ Juice (the `mcp__juice__*` tools) returns HTML mockups from a brief. A session p
 
 The rule: **a picked direction lands in the package, not in the app.** New colors go into the app's theme in `Themes.swift`, a new face into the theme's title or figure design, a new component into `Sources/SharedUI/Components`. The app then takes a release. App-local styling of a Juice pick is a lint failure waiting to happen and is not allowed.
 
+## Start here: an app chat redesigning its app
+
+Coinbox, Cauldron, Grimoire, Haunt, Ledger, Practice and Tend are each moving to the newest SharedUI and taking a
+Juice redesign (the owner's ask, 5 Dec 2026). Each app chat does its own steps; the shared-ui chat owns the package.
+
+1. **Move to the newest release first.** Bump `from:` to the newest tag (the README's install line names it), update
+   `Package.resolved`, run `lint/sync`, and work through every "Moving from…" section in
+   [adopting.md](adopting.md) between your version and the newest. Build and run `scripts/check` in the app.
+2. **Brief** (step 1 below): his words plus `docs/reference/<theme>.brief.txt` unchanged, plus the theme's PNG.
+3. **Directions** (step 2): `count` 2 to 4, saved to `design/juice/<letter>.html` in the app repo.
+4. **Preview and one dashboard question** (step 3), with `project` set to your app's id.
+5. **Send the pick to the shared-ui chat** (step 4) through the orchestrator, even when you think nothing needs a
+   release: the palette check (step 5) runs there, and a new color, face or component lands in SharedUI, never in
+   the app.
+6. **Build** (step 7) once the release is out: roles, components and theme extras only. A one-off look in the app
+   (a hex value, a hand-made chip, a fixed font size) is what the lint and the spot-check after you finish look for.
+
+One writer at a time on this repo: app chats never commit here; they ask, and the shared-ui chat releases.
+
 ## What Juice can be given
 
 `create_generation` takes a text `prompt` (up to 32,000 characters), up to four `images` (https URLs or data URIs) and up to five `reference_ids` (earlier generations in the account whose look to build on). It takes no CSS or HTML file. So SharedUI reaches it three ways, all generated from the package's own values by `scripts/design-reference` into [docs/reference](reference):
@@ -20,9 +39,8 @@ Themes: `almanac`, `cauldron`, `coinbox`, `forge`, `grimoire`, `haunt`, `ledger`
 
 ## The one way to do a redesign
 
-Seven steps, each owned by one chat. **Tested** means run on 5 Dec 2026 against real files; **untested** means
-written down but never run end to end, because no Juice generation has been made from a SharedUI brief yet (the
-account's credit was spent; topping it up is the owner's to do).
+Seven steps, each owned by one chat. **Tested** means run on 5 Dec 2026 against real files. Every step has now run
+end to end once, on Sprig. A generation costs about $0.83 of the owner's Juice credit: check `get_account` first.
 
 | # | Step | Who | Status |
 |---|---|---|---|
@@ -32,7 +50,7 @@ account's credit was spent; topping it up is the owner's to do).
 | 4 | Send the pick here | app chat → shared-ui chat | tested by hand (Almanac, 0.5.4; Sprig, 0.5.12) |
 | 5 | Palette out of the mockup | shared-ui chat | **tested**: `scripts/juice-palette` on Almanac's `design/juice/a.html` (below) |
 | 6 | Release | shared-ui chat | tested (0.5.4 to 0.5.8) |
-| 7 | Build | app chat | Almanac built on 0.5.4 to 0.5.6; not seen on a device |
+| 7 | Build | app chat | **tested**: Sprig built direction A on 0.5.12 (`ae182d1`); Forge built Studio Glass on 0.5.10 (`286b657`) |
 
 ### 1. Brief
 
@@ -121,13 +139,14 @@ the shared-ui chat tells the orchestrator, who tells the app chat.
 The app bumps SharedUI, runs `lint/sync`, and builds the screens from roles and components only. App-local styling
 of a pick is not allowed: the lint rules fail most of it, and the rest is review.
 
-## Redesigns in progress (5 Dec 2026)
+## Redesigns (5 Dec 2026)
 
 | App | Direction | Where it stands |
 |---|---|---|
-| Almanac | A, ivory serif | In the theme since 0.5.4 (values above), band 0.5.5, Libre Caslon Display carried by SharedUI since 0.5.11 (his yes, 5 Dec). Not seen on a device |
-| Forge | "Studio Glass" (his pick) | In the theme since 0.5.9: palette, glass cards, list rows and tiles, the ambient ground, glowing primary buttons (what changed from the mockup is in docs/adopting.md). Drawn offscreen in tests only; not yet built in Forge or seen on a device |
-| Sprig | A, topic chips colored by group (`gen_FUvUg1erZsBIyz9F_i6iqPJR`; his pick, 5 Dec, over B and C) | Palette unchanged (`scripts/juice-palette` changed nothing). The group colors are the `topic…` extras and `FilterChip.tint(_:)` draws them, since 0.5.12. Not yet built in Sprig |
+| Almanac | A, ivory serif | In the theme since 0.5.4 (values above), band 0.5.5, Libre Caslon Display carried by SharedUI since 0.5.11 (his yes, 5 Dec). Almanac on 0.5.11; titles seen in the Mac app and the iPhone simulator |
+| Forge | "Studio Glass" (his pick) | In the theme since 0.5.9: palette, glass cards, list rows and tiles, the ambient ground, glowing primary buttons (what changed from the mockup is in docs/adopting.md). Built in Forge on 0.5.10 (`286b657`), seen in its iPhone simulator |
+| Sprig | A, topic chips colored by group (`gen_FUvUg1erZsBIyz9F_i6iqPJR`; his pick, 5 Dec, over B and C) | Palette unchanged (`scripts/juice-palette` changed nothing). The group colors are the `topic…` extras and `FilterChip.tint(_:)` draws them, since 0.5.12. Built in Sprig (`ae182d1`) |
+| Coinbox, Cauldron, Grimoire, Haunt, Ledger, Practice, Tend | Starting 5 Dec | Each app chat runs the steps above |
 | Stacks | A, in its existing theme | Its components are 0.5.7 (SegmentedPill, Scrubber, ProgressLine, UndoToast); 0.5.8 makes the pill's thumb hold at large text sizes |
 
 ## First case: Almanac, direction A
