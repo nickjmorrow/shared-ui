@@ -29,7 +29,8 @@ public struct StatTile: View {
 }
 
 /// A row of `StatTile`s of equal width, `Space.s` apart. At the accessibility text sizes it is a column, so each
-/// value keeps the full width.
+/// value keeps the full width. In a grouped `List` row, keep it `Space.m` from the row's bottom edge: closer and the
+/// cell's rounded mask clips the outer tiles' bottom corners.
 public struct StatTileRow<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let content: Content
