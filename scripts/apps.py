@@ -227,7 +227,7 @@ def busy(app):
     if branch != "main":
         return f"busy: on branch {branch}"
     if run(["git", "-C", app, "fetch", "-q", "origin"], check=False).returncode != 0:
-        return "skipped: could not fetch origin"
+        return "could not fetch origin"
     ahead, behind = git(app, "rev-list", "--left-right", "--count", "main...origin/main", check=False).split() or ["0", "0"]
     if ahead != "0":
         return f"busy: {ahead} unpushed commit(s)"
@@ -282,7 +282,12 @@ def cmd_update(args):
         if not os.path.isdir(app):
             print(f"{name:<10} skipped: no folder at {app}")
             continue
-        s = status(app)
+        try:
+            s = status(app)
+        except (OSError, UnicodeDecodeError) as e:
+            failed = True
+            print(f"{name:<10} skipped: can't read its manifests ({e})")
+            continue
         before = s["version"]
         if not before:
             print(f"{name:<10} skipped: not on SharedUI (scripts/adopt first)")
@@ -327,8 +332,16 @@ def cmd_update(args):
                 print(line + "; not committed: the commit email is not a GitHub no-reply address (bump left in the tree)")
                 failed = True
                 continue
-            git(app, "add", "-A", "--", *changed, "lint/shared-ui", "lint/suppressions.allow")
-            git(app, "commit", "-q", "-m", f"Move to SharedUI {target} (shared-ui's scripts/update-apps; scripts/check passes)")
+            paths = [p for p in [*changed, "lint/shared-ui", "lint/suppressions.allow"] if os.path.exists(os.path.join(app, p))]
+            try:
+                git(app, "add", "-A", "--", *paths)
+                git(app, "commit", "-q", "-m", f"Move to SharedUI {target} (shared-ui's scripts/update-apps; scripts/check passes)")
+            except RuntimeError as e:  # a hook refused it, say: put the app back and go on
+                git(app, "reset", "-q", check=False)
+                revert(app, before_new)
+                failed = True
+                print(line + f"; NOT COMMITTED (reverted): {str(e)[:160]}")
+                continue
             push = run(["git", "-C", app, "push", "-q", "origin", "main"], check=False)
             line += f"; committed {git(app, 'rev-parse', '--short', 'HEAD')}"
             if push.returncode != 0:
