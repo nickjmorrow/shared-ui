@@ -331,3 +331,24 @@ struct SharedThemeTests {
         #expect(s[.accent] == RGB(0xFFCC33))
     }
 }
+
+struct SegmentedPillContrastTests {
+    /// The chosen label is text on the accent's mark tint over the field; the others are dim on the field (a pair
+    /// `contrastPairs` already holds). An accent label on the tint would miss 4.5:1 in several light themes.
+    @Test func thePillsLabelsRead() {
+        for (name, swatch) in ThemeContrastTests.swatches {
+            let thumb = swatch.accent.blended(over: swatch.field, opacity: SoftTint.mark.opacity)
+            #expect(swatch.text.contrast(with: thumb) >= 4.5, "\(name): text on the pill's thumb is \(swatch.text.contrast(with: thumb))")
+            #expect(swatch.dim.contrast(with: swatch.field) >= 4.5, "\(name): dim on the pill's track")
+            // The thumb's outline tells it from the track in every theme.
+            #expect(swatch.accent.contrast(with: swatch.field) >= 3, "\(name): the thumb's outline on the track")
+        }
+    }
+
+    /// The toast's label and the scrubber preview's text are text on the raised color.
+    @Test func theToastReads() {
+        for (name, swatch) in ThemeContrastTests.swatches {
+            #expect(swatch.text.contrast(with: swatch.raised) >= 4.5, "\(name): text on raised")
+        }
+    }
+}

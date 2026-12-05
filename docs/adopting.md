@@ -459,3 +459,27 @@ Where the apps draw these by hand (grep of the app repos on 5 Dec 2026):
 Hoard's Mac `StatsView` draws number tiles too, but leading-aligned with a third line and not on SharedUI: not the same shape. No other app draws a stat tile, an icon tile or an accent pill button.
 
 The `.forge` palette is unchanged. A proposed warmer palette is waiting on the owner's pick; white on its accent `FF4B0C` is 3.35:1 and its line `231F1C` is darker than its raised surface, so it ships with `onAccent` `0B0908` (5.93:1 on the accent, 6.41:1 on `FF5B21`), `accentPressed` `DC440A` (4.61:1) and line `403832` (1.63:1 on the card, where today's line is 1.65:1).
+
+## Moving from 0.5.6 to 0.5.7
+
+Additive: four components. Nothing drawn today changes, and no token or theme value moved. Bump `from:` to `0.5.7`, update `Package.resolved`, run `lint/sync` (the rules are unchanged).
+
+- `SegmentedPill("Status", selection: $status, options: Status.allCases) { $0.label }`: two to five choices in a field-colored capsule at least 44 pt tall. The chosen one sits under a thumb of the accent's mark tint (`SoftTint.mark`) with a 1 pt accent outline and a semibold text-colored label; the others are dim. The thumb slides on `Motion.standard` and jumps under Reduce Motion; a choice plays the `.selection` haptic. Labels wrap at accessibility sizes. VoiceOver reads the group by its title and each choice as a button, the chosen one selected. The label is the text color, not the accent, because accent on the tint is under 4.5:1 in several light themes (`thePillsLabelsRead`).
+- `Scrubber(value:accessibilityLabel:step:dragging:valueText:onCommit:preview:)`: a 4 pt line-colored track, an accent fill and a 12 pt thumb that grows to 20 pt while dragged, 44 pt tall. `preview` draws above the thumb while dragging and stays inside the bar; `ScrubberPreview(title:detail:)` is the standard raised label. Letting go calls `onCommit(fraction)`; VoiceOver swipes up and down by `step` and commits each one. Disabled, it is faint and ignores drags.
+- `ProgressLine(fraction, thickness:label:)`: a 2 pt (up to 4 pt) capsule track in the line color with an accent fill; any progress above zero shows at least a dot. Hidden from VoiceOver unless given a `label`.
+- `UndoToast(title, systemImage:, action:, onDismiss:)`: a raised capsule with a symbol and label as one button, a hairline and a 44 pt X ("Dismiss"), over the light `ThemeOverlay.lift` shadow. Without `onDismiss` it has no X. Show it with `.enters(from: .bottom)`.
+
+What Stacks can drop (read from the app's source on 5 Dec 2026; Stacks' own session makes the change):
+
+| In Stacks | By hand | Shared |
+|---|---|---|
+| `Book/BookView.swift` | `Picker("Status", …).pickerStyle(.segmented)` | `SegmentedPill("Status", selection: …, options: BookStatus.allCases) { $0.label }` |
+| `Reader/ReaderChrome.swift` | `BookScrubber` (track, fill, growing thumb, drag gesture, bubble placement, adjustable action) | `Scrubber(value: progression, accessibilityLabel: "Position in book", step: 10 / pageCount, dragging: $scrubbing, valueText: { page text or percent }, onCommit: scrub) { f in ScrubberPreview(title: chapter(f), detail: pageText(f)) }`; the page and chapter lookups stay in the app. The bubble's page line is the text color now (dim is not tested on `raised`) |
+| `Reader/ReaderChrome.swift` | `JumpOffer` | `UndoToast(JumpHistory.label(offer), systemImage: offer.isBack ? "arrow.uturn.backward" : "arrow.uturn.forward", action: onTake, onDismiss: …)`; its shadow becomes the lighter `lift` |
+| `Reader/ReaderView.swift` | the "Center page" capsule | `UndoToast("Center page", systemImage: "arrow.left.and.right") { controller?.recenter() }`; it gains the lift shadow |
+| `Reader/ContentsView.swift` | private `ProgressLine` | `ProgressLine(read)` (same 2 pt line; the type name is the same, so delete the private one) |
+| `Library/CoverWall.swift` | private `ProgressLine`'s 3 pt bar | `ProgressLine(value, thickness: 3)` with the app's own "42% read" text under it |
+
+| App | Can drop | Use |
+|---|---|---|
+| Every other app | Nothing has to change. A segmented `Picker` may move to `SegmentedPill` when a screen is redesigned | `docs/survey.md` lists where they are |

@@ -326,3 +326,51 @@ struct TileAndPillTests {
         #expect(StatTile.minimumScale < 1)
     }
 }
+
+struct PillScrubberAndToastTests {
+    /// The thumb covers one segment inside the track's inset, and its last position ends at the track's far inset.
+    @Test func theThumbCoversOneSegment() {
+        let width: CGFloat = 304
+        #expect(SegmentedPillMetrics.thumbWidth(count: 4, width: width) == 75)
+        #expect(SegmentedPillMetrics.thumbOffset(index: 0, count: 4, width: width) == SegmentedPillMetrics.inset)
+        let last = SegmentedPillMetrics.thumbOffset(index: 3, count: 4, width: width) + SegmentedPillMetrics.thumbWidth(count: 4, width: width)
+        #expect(last == width - SegmentedPillMetrics.inset)
+        #expect(SegmentedPillMetrics.thumbOffset(index: 9, count: 4, width: width) == SegmentedPillMetrics.thumbOffset(index: 3, count: 4, width: width))
+        #expect(SegmentedPillMetrics.thumbWidth(count: 0, width: width) == 0)
+        #expect(SegmentedPill<Int>.optionCount == 2...5)
+    }
+
+    @Test func aScrubberMapsTouchesAndStepsInsideTheBar() {
+        #expect(Scrubber<EmptyView>.fraction(x: 50, width: 200) == 0.25)
+        #expect(Scrubber<EmptyView>.fraction(x: -10, width: 200) == 0)
+        #expect(Scrubber<EmptyView>.fraction(x: 500, width: 200) == 1)
+        #expect(Scrubber<EmptyView>.fraction(x: 5, width: 0) == 0)
+        #expect(Scrubber<EmptyView>.stepped(0.95, by: 0.1) == 1)
+        #expect(Scrubber<EmptyView>.stepped(0.05, by: -0.1) == 0)
+        #expect(abs(Scrubber<EmptyView>.stepped(0.5, by: 0.1) - 0.6) < 1e-9)
+        #expect(Scrubber<EmptyView>.thumbSize < Scrubber<EmptyView>.draggingThumbSize)
+        #expect(Scrubber<EmptyView>.draggingThumbSize < Target.minimum)
+    }
+
+    /// The preview centers over the thumb and stays inside the bar at both ends.
+    @Test func theScrubberPreviewStaysInsideTheBar() {
+        #expect(Scrubber<EmptyView>.previewX(fraction: 0.5, width: 400, previewWidth: 100) == 150)
+        #expect(Scrubber<EmptyView>.previewX(fraction: 0, width: 400, previewWidth: 100) == 0)
+        #expect(Scrubber<EmptyView>.previewX(fraction: 1, width: 400, previewWidth: 100) == 300)
+        #expect(Scrubber<EmptyView>.previewX(fraction: 0.5, width: 80, previewWidth: 100) == 0)
+    }
+
+    @Test func aProgressLineIsThinAndShowsAnyProgress() {
+        #expect(ProgressLine.thicknessRange == 2...4)
+        #expect(ProgressLine.fillWidth(fraction: 0, width: 200, thickness: 2) == 0)
+        #expect(ProgressLine.fillWidth(fraction: 0.001, width: 200, thickness: 3) == 3)
+        #expect(ProgressLine.fillWidth(fraction: 0.5, width: 200, thickness: 2) == 100)
+        #expect(ProgressLine.fillWidth(fraction: 2, width: 200, thickness: 2) == 200)
+        #expect(ProgressText.percent(0.424) == "42%")
+        #expect(ProgressText.percent(-1) == "0%" && ProgressText.percent(.nan) == "0%")
+    }
+
+    @Test func theToastsDividerFitsInsideItsTarget() {
+        #expect(UndoToast.dividerHeight < Target.minimum)
+    }
+}

@@ -81,6 +81,9 @@ Several files document contrast in comments ("8.1:1 on a card", "`faint` is for 
 - **Empty states**: `ContentUnavailableView` (6 apps), `ledger/.../Components.swift` (`EmptyState`).
 - **Themed lists**: `themedList()` in forge and coinbox; the same two modifiers by hand in seven more apps.
 - **Summary line**: `StatLine` ("1h 5m · 12,340 lb · 18 sets") in `forge/UI/Sources/ForgeUI/Views/Components.swift`; forge only, so not shared.
+- **Segmented choices** (5 Dec 2026, for 0.5.7): `.pickerStyle(.segmented)` in Stacks (`Book/BookView.swift`, `Library/LibraryView.swift`), Hoard, Tend, Ledger, Haunt, Coinbox, Sprig and Practice. `SegmentedPill` draws it in the theme.
+- **Thin progress line**: an accent capsule over a line-colored one in `stacks/app/Stacks/Reader/ContentsView.swift`, `stacks/app/Stacks/Library/CoverWall.swift` and `ledger/UI/Sources/LedgerUI/Views/Components.swift`. `ProgressLine`.
+- **Scrubber and floating undo capsule**: Stacks only (`Reader/ReaderChrome.swift`'s `BookScrubber` and `JumpOffer`, and the "Center page" capsule in `Reader/ReaderView.swift`). Shared on the owner's request ahead of a third app, shaped generically (`Scrubber`, `UndoToast`).
 - **Sheets and toolbars**: every app uses plain `.sheet` and `ToolbarItem`; `presentationDetents` in 6. No custom sheet chrome worth sharing.
 
 ## 5. Formatting

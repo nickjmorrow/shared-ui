@@ -27,6 +27,9 @@ It is written for coding agents as much as people: [AGENTS.md](AGENTS.md) is the
 | `Chip` | Status and tags, soft or filled, regular or large, in a tone or a stored color, or a symbol alone |
 | `StatTile`, `StatTileRow` | A summary number over its name on a field-colored tile; two to four in a row, a column at accessibility sizes |
 | `IconTile` | A row's symbol on a small square tinted with its tone or a stored color |
+| `SegmentedPill` | Two to five choices in a capsule, the chosen one under a thumb that slides on `Motion.standard` |
+| `Scrubber`, `ScrubberPreview`, `ProgressLine` | A progress bar you drag, with a floating preview while dragging and a VoiceOver step; a 2 to 4 pt read-so-far line |
+| `UndoToast` | A raised floating capsule with one action and an optional X: undo, "Back to page 40" |
 | `FilterChip` | A filter or choice you tap on and off: solid or soft, capsule or rounded, with a count or a trailing symbol; wraps at accessibility sizes |
 | `SectionLabel` | Small-capitals group label with an optional count |
 | `EmptyState` | `ContentUnavailableView` in the theme |
@@ -39,13 +42,13 @@ Every component has a `#Preview`. Tests check every theme's contrast for each te
 
 [docs/adopting.md](docs/adopting.md) is the full recipe. In short:
 
-1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.5.6")`, or `packages:` in an XcodeGen `project.yml`.
+1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.5.7")`, or `packages:` in an XcodeGen `project.yml`.
 2. Set `.sharedTheme(.<app>)` on the root view.
 3. Make the app's old `Theme` enum pass through to the shared values (`SharedTheme.<app>.color(.background)`), so every screen draws from SharedUI at once with nothing changing on screen.
 4. Copy the lint rules and checker into the app with `lint/sync <app folder>`, and run `lint/shared-ui/shared-ui-lint <UI folders>` from the app's `scripts/check`. It applies [the rules](lint/consumer.swiftlint.yml) and fails on suppressions not listed in the app's `lint/suppressions.allow`, which can also leave a file out of the rules (`file | exclude | reason`). The copy carries a hash, so a rule weakened inside an app fails that app's check.
 5. Replace what the rules flag, then swap in the shared components, one screen at a time.
 
-To release, tag `main` (`git tag -a 0.5.6 -m …`), push the tag, then in each app bump `from:`, update `Package.resolved` and run `lint/sync` again. What each app can drop on the way from 0.4.0 to 0.5.0, from 0.5.0 to 0.5.1, from 0.5.1 to 0.5.2, from 0.5.2 to 0.5.3, from 0.5.3 to 0.5.4, from 0.5.4 to 0.5.5, and from 0.5.5 to 0.5.6, is at the end of [docs/adopting.md](docs/adopting.md). A redesign from a design tool starts from the generated reference in [docs/reference](docs/reference): see [docs/juice.md](docs/juice.md).
+To release, tag `main` (`git tag -a 0.5.7 -m …`), push the tag, then in each app bump `from:`, update `Package.resolved` and run `lint/sync` again. What each app can drop on the way from 0.4.0 to 0.5.0, from 0.5.0 to 0.5.1, from 0.5.1 to 0.5.2, from 0.5.2 to 0.5.3, from 0.5.3 to 0.5.4, from 0.5.4 to 0.5.5, from 0.5.5 to 0.5.6, and from 0.5.6 to 0.5.7, is at the end of [docs/adopting.md](docs/adopting.md). A redesign from a design tool starts from the generated reference in [docs/reference](docs/reference): see [docs/juice.md](docs/juice.md).
 
 ## Working on it
 
