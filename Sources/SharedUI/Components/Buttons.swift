@@ -38,7 +38,7 @@ public enum ButtonMetrics {
     public static func radius(_ controlSize: ControlSize) -> CGFloat { isSmall(controlSize) ? Radius.small : Radius.card }
 }
 
-private struct ButtonBody: View {
+struct ButtonBody: View {
     enum Kind { case primary, secondary }
 
     @Environment(\.isEnabled) private var isEnabled
@@ -47,13 +47,21 @@ private struct ButtonBody: View {
     let kind: Kind
     let fills: Bool
 
+    /// The label's role. A secondary `Button(role: .destructive)` reads in the danger color; a primary one keeps
+    /// the accent fill, because a screen's main action is never the destructive one.
+    static func ink(primary: Bool, destructive: Bool, isEnabled: Bool) -> ColorRole {
+        guard isEnabled else { return .faint }
+        if primary { return .onAccent }
+        return destructive ? .danger : .accent
+    }
+
     var body: some View {
         let small = ButtonMetrics.isSmall(controlSize)
         let shape = RoundedRectangle(cornerRadius: ButtonMetrics.radius(controlSize), style: .continuous)
         PressBody(configuration: configuration) {
             configuration.label
                 .modifier(RoleFont(style: kind == .primary && !small ? .headline : .subheadline, weight: .semibold))
-                .foregroundStyle(isEnabled ? (kind == .primary ? ThemeColor.onAccent : ThemeColor.accent) : ThemeColor.faint)
+                .foregroundStyle(ThemeColor(Self.ink(primary: kind == .primary, destructive: configuration.role == .destructive, isEnabled: isEnabled)))
                 .frame(maxWidth: fills ? .infinity : nil, minHeight: ButtonMetrics.minHeight(controlSize))
                 .padding(.horizontal, small ? Space.s : Space.m)
                 .background {
@@ -141,6 +149,7 @@ public extension ButtonStyle where Self == PressableButtonStyle {
         Button("Add exercise") {}.buttonStyle(.secondary)
         Button("Finish") {}.buttonStyle(.primary).disabled(true)
         Button("Skip") {}.buttonStyle(.secondary).disabled(true)
+        Button("End series", role: .destructive) {}.buttonStyle(.secondary)
         HStack {
             Button("Small") {}.buttonStyle(.primary(compact: true))
             Button("Small") {}.buttonStyle(.secondary(fills: false))

@@ -43,6 +43,7 @@ public struct Chip: View {
     let size: Size
     private var iconOnly = false
     private var look = Look.standard
+    private var multicolor = false
 
     /// `filled: false` (the default) is a soft tint behind colored text; `filled: true` is a solid fill, for the one
     /// chip on a row that must stand out. `trailingSystemImage` is a symbol after the text: "chevron.down" on a chip
@@ -87,6 +88,14 @@ public struct Chip: View {
 
     /// The chip as dim text on the field color: an amount or state that is empty ("$0.00", "None"), beside filled
     /// chips for the ones that aren't.
+    /// Draws the chip's symbols in their own colors (a weather symbol's sun and cloud) instead of the chip's ink.
+    /// The text keeps the tone, so the chip still reads without the color.
+    public func multicolorSymbol() -> Chip {
+        var chip = self
+        chip.multicolor = true
+        return chip
+    }
+
     public func quiet() -> Chip {
         var chip = self
         chip.look = .quiet
@@ -137,7 +146,7 @@ public struct Chip: View {
 
     public var body: some View {
         HStack(spacing: Space.xs) {
-            if let systemImage { Image(systemName: systemImage).imageScale(.small) }
+            if let systemImage { Image(systemName: systemImage).imageScale(.small).symbolRenderingMode(multicolor ? .multicolor : nil) }
             // A large chip is a row's main fact, so it shrinks before it truncates.
             if !iconOnly { Text(text).lineLimit(1).minimumScaleFactor(size == .large ? 0.5 : 1) }
             if let trailingSystemImage { Image(systemName: trailingSystemImage).imageScale(.small) }
@@ -170,6 +179,7 @@ public struct Chip: View {
             Chip("$42.10", tone: .done, filled: true, size: .large)
             Chip("$0.00", size: .large).quiet()
             Chip("Genre", trailingSystemImage: "chevron.down").outlined()
+            Chip("55°/41°", systemImage: "cloud.sun.fill").multicolorSymbol()
         }
     }
     .padding(Space.l)

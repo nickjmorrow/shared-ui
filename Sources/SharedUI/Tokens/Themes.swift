@@ -127,10 +127,17 @@ public extension SharedTheme {
             "plateMuted": Extra(dark: RGB(0x8D8A80), on: "plateInk"),
         ])
 
-    /// Almanac's tarot deck: black card stock, gold foil, warm white ink, serif titles. Dark only. Its muted text was
-    /// the ink at 62%; here it is that blend as a solid. The field, raised, faint and status values are new: the app
-    /// had none.
-    /// Titles are set in Baskerville. Extras: the widget's plate (plateInk is its ground).
+    /// Almanac: in dark, its tarot deck (black card stock, gold foil, warm white ink); in light, ivory paper with ink
+    /// text and one vermilion accent (the Juice direction "A, ivory serif", December 2026). The dark muted text was
+    /// the ink at 62%; here it is that blend as a solid. The dark field, raised, faint and status values are new: the
+    /// app had none.
+    /// Light differs from the mockup where the mockup can't be read: dim is `#6B6A63` (its `#86857E` is 3.7:1 on a
+    /// card), faint `#8F8D86` (its `#B5B3AC` is 2.1:1), and the accent `#C23B23` (its `#E04B31` is 4.0:1 as text on
+    /// a card and 4.0:1 under white ink). The mockup's vermilion survives as the `accentFill` extra, for what is
+    /// drawn and not read (today's circle, the now line: put `RGB.ink` on it, which is black at 4.5:1); in dark it
+    /// is the gold accent. Light cards are outlined, dark cards flat.
+    /// Titles are set in Libre Caslon Display when the app bundles it, else Baskerville. Extras: `accentFill` and
+    /// the widget's plate (plateInk is its ground).
     static let almanac = SharedTheme(
         name: "Almanac",
         dark: Swatch(
@@ -139,14 +146,23 @@ public extension SharedTheme {
             text: RGB(0xF2EDE3), dim: RGB(0x9A9790), faint: RGB(0x6E6B64),
             accent: RGB(0xC2A453), accentBright: RGB(0xD0B56A), onAccent: RGB(0x0B0A08),
             done: RGB(0x8FB68A), danger: RGB(0xD47C68), warning: RGB(0xD39A5E), info: RGB(0x90A8CA), record: RGB(0xC2A453)),
+        light: Swatch(
+            background: RGB(0xFAF9F6), bar: RGB(0xEEECE7), card: RGB(0xFFFFFF),
+            field: RGB(0xEFEDE8), raised: RGB(0xEEECE7), line: RGB(0xE7E5DF),
+            text: RGB(0x161614), dim: RGB(0x6B6A63), faint: RGB(0x8F8D86),
+            accent: RGB(0xC23B23), accentBright: RGB(0xD2442B), onAccent: RGB(0xFFFFFF),
+            done: RGB(0x2C7A4B), danger: RGB(0xB3261E), warning: RGB(0x8A5A00), info: RGB(0x2F6F7C), record: RGB(0x8A6400)),
         titleDesign: .serif,
         extras: [
+            "accentFill": Extra(dark: RGB(0xC2A453), light: RGB(0xE04B31), isSurface: true),
             "plateInk": Extra(dark: RGB(0x161B2E), isSurface: true),
             "brass": Extra(dark: RGB(0xC9A85C), on: "plateInk"),
             "bone": Extra(dark: RGB(0xE8DCC0), on: "plateInk"),
             "plateMuted": Extra(dark: RGB(0x8D8A80), on: "plateInk"),
         ],
-        titleFace: TitleFace(regular: "Baskerville", bold: "Baskerville-SemiBold"))
+        titleFace: TitleFace(regular: "LibreCaslonDisplay-Regular", bold: "LibreCaslonDisplay-Regular",
+                             fallbackRegular: "Baskerville", fallbackBold: "Baskerville-SemiBold"),
+        lightCardStyle: .outlined)
 
     /// Omen: the tarot ink ground with lavender text and a gold accent. Dark only. The card, field, raised, faint and
     /// status values are new: the app had none. Extras: the temperature ramp's stops (aqua, gold, orchid) and the

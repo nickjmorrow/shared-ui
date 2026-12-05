@@ -283,9 +283,46 @@ struct SharedThemeTests {
         }
     }
 
-    @Test func almanacTitlesAreBaskerville() {
-        #expect(SharedTheme.almanac.titleFace == SharedTheme.TitleFace(regular: "Baskerville", bold: "Baskerville-SemiBold"))
+    @Test func almanacTitlesAreCaslonWithBaskervilleUntilItIsBundled() throws {
+        let face = try #require(SharedTheme.almanac.titleFace)
+        #expect(face.name(bold: false) { _ in true } == "LibreCaslonDisplay-Regular")
+        #expect(face.name(bold: true) { _ in true } == "LibreCaslonDisplay-Regular")
+        #expect(face.name(bold: false) { _ in false } == "Baskerville")
+        #expect(face.name(bold: true) { _ in false } == "Baskerville-SemiBold")
         #expect(SharedTheme.ledger.titleFace == nil)
+    }
+
+    @Test func aFaceWithNoFallbackIsDrawnAsNamed() {
+        let face = SharedTheme.TitleFace(regular: "Any-Regular", bold: "Any-Bold")
+        #expect(face.name(bold: true) { _ in false } == "Any-Bold")
+    }
+
+    @Test func fontRegistryKnowsSystemFontsFromMissingOnes() {
+        #expect(FontRegistry.isRegistered("Baskerville"))
+        #expect(!FontRegistry.isRegistered("NoSuchFace-Regular"))
+    }
+
+    @Test func almanacIsIvoryInLightAndUnchangedInDark() {
+        let theme = SharedTheme.almanac
+        #expect(theme.dark.accent == RGB(0xC2A453) && theme.dark.background == RGB(0x0B0A08))
+        #expect(theme.light?.background == RGB(0xFAF9F6) && theme.light?.card == RGB(0xFFFFFF))
+        // The mockup's vermilion is a fill, not text: black ink reads on it, and it is the gold in dark.
+        let fill = try? #require(theme.extra("accentFill", for: .light))
+        #expect(fill == RGB(0xE04B31))
+        #expect((fill?.contrast(with: fill?.ink ?? RGB(0xFFFFFF)) ?? 0) >= 4.5)
+        #expect(theme.extra("accentFill", for: .dark) == theme.dark.accent)
+    }
+
+    @Test func onlyAlmanacsLightCardsAreOutlined() {
+        #expect(SharedTheme.almanac.cardStyle(for: .light) == .outlined)
+        #expect(SharedTheme.almanac.cardStyle(for: .dark) == .flat)
+        for theme in SharedTheme.all where theme.name != "Almanac" {
+            #expect(theme.cardStyle(for: .light) == .flat && theme.cardStyle(for: .dark) == .flat, "\(theme.name)")
+        }
+        var darkOnly = SharedTheme.forge
+        darkOnly.lightCardStyle = .outlined
+        #expect(darkOnly.cardStyle(for: .light) == .flat)
+        #expect(SharedTheme.CardStyle.flat.borderWidth == 0 && SharedTheme.CardStyle.outlined.borderWidth == 1)
     }
 
     @Test func everyRoleResolves() {

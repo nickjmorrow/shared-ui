@@ -27,6 +27,42 @@ public enum CardDensity: Sendable, CaseIterable {
     }
 
     public var radius: CGFloat { self == .compact ? Radius.control : Radius.card }
+
+    /// The width of the colored leading edge `.cardSurface(_:edge:)` draws.
+    public static let edgeWidth: CGFloat = 3
+}
+
+/// The one place a card is drawn: the card color in the density's shape, with the outline and shadow the theme's
+/// `cardStyle` asks for in this appearance, and an optional colored leading edge.
+private struct CardSurface<Edge: ShapeStyle>: ViewModifier {
+    @Environment(\.sharedTheme) private var theme
+    @Environment(\.colorScheme) private var scheme
+    let density: CardDensity
+    let hugsContent: Bool
+    let edge: Edge?
+    /// `.cardSurface()` has never clipped its content; the densities always have.
+    let clips: Bool
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: density.radius, style: .continuous)
+        let style = theme.cardStyle(for: scheme)
+        let shadow = style.shadow
+        let padded = content
+            .padding(density.padding)
+            .padding(.leading, edge == nil ? 0 : CardDensity.edgeWidth)
+            .frame(maxWidth: hugsContent ? nil : .infinity, alignment: .leading)
+            .overlay(alignment: .leading) { if let edge { Rectangle().fill(edge).frame(width: CardDensity.edgeWidth) } }
+        return Group { if clips { padded.clipShape(shape) } else { padded } }
+            .background {
+                if style == .flat {
+                    shape.fill(ThemeColor.card)
+                } else {
+                    shape.fill(ThemeColor.card)
+                        .shadow(color: theme.swatch(for: scheme).text.color.opacity(shadow.opacity), radius: shadow.radius, y: shadow.y)
+                }
+            }
+            .overlay { if style.borderWidth > 0 { shape.strokeBorder(ThemeColor.line, lineWidth: style.borderWidth) } }
+    }
 }
 
 public extension View {
@@ -34,18 +70,19 @@ public extension View {
     /// `.cardSurface(.rows)` around a `VStack(spacing: 0)` of rows. `hugsContent: true` keeps the card as wide as
     /// what's in it instead of the full width, for cards side by side in a flow row.
     func cardSurface(_ density: CardDensity, hugsContent: Bool = false) -> some View {
-        let shape = RoundedRectangle(cornerRadius: density.radius, style: .continuous)
-        return padding(density.padding)
-            .frame(maxWidth: hugsContent ? nil : .infinity, alignment: .leading)
-            .background(ThemeColor.card, in: shape)
-            .clipShape(shape)
+        modifier(CardSurface<ThemeColor>(density: density, hugsContent: hugsContent, edge: nil, clips: true))
     }
 
     /// Draws this view as a card. Fills inside it use `Radius.nested(in: Radius.card, padding: Space.l)`.
     func cardSurface() -> some View {
-        padding(Space.l)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(ThemeColor.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        modifier(CardSurface<ThemeColor>(density: .regular, hugsContent: false, edge: nil, clips: false))
+    }
+
+    /// A card with a colored leading edge, for a row whose color is data: an event in its calendar's color, an
+    /// issue in its label's. The edge is `CardDensity.edgeWidth` wide and follows the card's corners; the content
+    /// is padded clear of it. Color alone never carries meaning, so the row still names what the color stands for.
+    func cardSurface(_ density: CardDensity = .compact, edge: some ShapeStyle, hugsContent: Bool = false) -> some View {
+        modifier(CardSurface(density: density, hugsContent: hugsContent, edge: edge, clips: true))
     }
 
     /// A block set into a card or a screen on the field color, as wide as its content: a revealed answer, a code
@@ -66,6 +103,7 @@ public extension View {
             }
         }
         Text("Compact, for a Mac list").foregroundStyle(ThemeColor.text).cardSurface(.compact)
+        Text("Edged: a row in its calendar's color").foregroundStyle(ThemeColor.text).cardSurface(edge: ThemeColor.info)
         HStack {
             Text("Hugs").foregroundStyle(ThemeColor.text).cardSurface(.compact, hugsContent: true)
             Card { Text("Set in").foregroundStyle(ThemeColor.text).insetSurface() }
@@ -81,4 +119,15 @@ public extension View {
     .padding(Space.l)
     .frame(maxHeight: .infinity, alignment: .top)
     .sharedTheme(.midnightSun)
+}
+
+#Preview("Outlined cards (Almanac, light)") {
+    VStack(spacing: Space.m) {
+        Card { Text("Dinner with Maya").textRole(.title).foregroundStyle(ThemeColor.text) }
+        Text("Morning run").foregroundStyle(ThemeColor.text).cardSurface(edge: ThemeColor.warning)
+    }
+    .padding(Space.l)
+    .frame(maxHeight: .infinity, alignment: .top)
+    .sharedTheme(.almanac)
+    .environment(\.colorScheme, .light)
 }

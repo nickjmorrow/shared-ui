@@ -99,6 +99,10 @@ public enum ThemeOverlay: ShapeStyle, Sendable, Hashable, CaseIterable {
     /// The shadow of something that sits just above the page (an undo bar, a floating button, a thumbnail): black
     /// at 12%. As a `Color`: `ThemeOverlay.liftColor`.
     case lift
+    /// A column or row set apart from its neighbors without a border: a calendar's weekend columns, every other
+    /// row of a table. The line color at 45%, so it shows on the screen ground and on a card. Decoration only:
+    /// what sits on it keeps its own role.
+    case band
 
     public var opacity: Double {
         switch self {
@@ -106,11 +110,21 @@ public enum ThemeOverlay: ShapeStyle, Sendable, Hashable, CaseIterable {
         case .scrim: 0.35
         case .shadow: 0.4
         case .lift: 0.12
+        case .band: 0.45
+        }
+    }
+
+    /// The role the overlay tints with; nil is black.
+    public var role: ColorRole? {
+        switch self {
+        case .selection: .accent
+        case .band: .line
+        case .scrim, .shadow, .lift: nil
         }
     }
 
     public func resolve(in environment: EnvironmentValues) -> Color {
-        self == .selection ? ThemeColor.accent.resolve(in: environment).opacity(opacity) : Color.black.opacity(opacity)
+        (role.map { ThemeColor($0).resolve(in: environment) } ?? Color.black).opacity(opacity)
     }
 
     /// The overlay as a view filling its space.
@@ -179,7 +193,7 @@ public extension SharedTheme {
 
     /// An overlay as a plain `Color`, for APIs that take one: `.shadow(color: theme.color(.shadow), radius: 24, y: 10)`.
     func color(_ overlay: ThemeOverlay) -> Color {
-        overlay == .selection ? color(.accent).opacity(overlay.opacity) : Color.black.opacity(overlay.opacity)
+        (overlay.role.map { color($0) } ?? Color.black).opacity(overlay.opacity)
     }
 
     private func adaptive(dark: RGB, light: RGB?) -> Color {

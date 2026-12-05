@@ -91,7 +91,8 @@ extension Font.TextStyle {
         #endif
     }
 
-    private var macSize: CGFloat {
+    /// The Mac's size for the style. Internal so the design reference can list both platforms.
+    var macSize: CGFloat {
         switch self {
         case .largeTitle: 26
         case .title: 22
@@ -105,7 +106,8 @@ extension Font.TextStyle {
         }
     }
 
-    private var phoneSize: CGFloat {
+    /// The iPhone's size for the style at the default text size.
+    var phoneSize: CGFloat {
         switch self {
         case .largeTitle: 34
         case .title: 28
@@ -155,7 +157,7 @@ struct RoleFont: ViewModifier {
 
     private var font: Font {
         if family == .title, let face = theme.titleFace {
-            return .custom(weight == .regular ? face.regular : face.bold, fixedSize: size)
+            return .custom(face.name(bold: weight != .regular), fixedSize: size)
         }
         let design: Font.Design = switch family {
         case .plain: .default

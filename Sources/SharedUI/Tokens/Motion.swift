@@ -2,14 +2,21 @@ import SwiftUI
 
 /// Motion: quick and decelerating, never bouncy. With Reduce Motion on, movement becomes a short fade.
 public enum Motion {
+    /// The durations in seconds, for code that needs the number (a `Task.sleep` that waits out an animation, the
+    /// design reference). Views use the animations below.
+    public static let pressDuration = 0.15
+    public static let standardDuration = 0.28
+    public static let settleDuration = 0.4
+    public static let reducedDuration = 0.12
+
     /// Press feedback on buttons: 150 ms.
-    public static let press = Animation.snappy(duration: 0.15)
+    public static let press = Animation.snappy(duration: pressDuration)
     /// Toggles, rows appearing, small state changes: 280 ms.
-    public static let standard = Animation.snappy(duration: 0.28)
+    public static let standard = Animation.snappy(duration: standardDuration)
     /// Larger rearrangements: 400 ms.
-    public static let settle = Animation.smooth(duration: 0.4)
+    public static let settle = Animation.smooth(duration: settleDuration)
     /// What any animation becomes under Reduce Motion.
-    public static let reduced = Animation.easeOut(duration: 0.12)
+    public static let reduced = Animation.easeOut(duration: reducedDuration)
 
     /// How far a pressed control shrinks. Never below 0.95: smaller reads as a bug.
     public static let pressScale: CGFloat = 0.96

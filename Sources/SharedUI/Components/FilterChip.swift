@@ -59,12 +59,15 @@ public struct FilterChip: View {
         return chip
     }
 
+    /// The chip's drawn height on iPhone. Internal so the design reference can state it.
+    static let phoneHeight: CGFloat = 32
+
     /// How tall the chip draws: 32 pt, or 28 and 22 on the Mac at the regular and small control sizes.
     public static func height(_ controlSize: ControlSize) -> CGFloat {
         #if os(macOS)
         ButtonMetrics.isSmall(controlSize) ? 22 : 28
         #else
-        32
+        phoneHeight
         #endif
     }
 

@@ -1,7 +1,46 @@
 import Foundation
-import SharedUI
 import SwiftUI
 import Testing
+@testable import SharedUI
+
+struct ButtonInkTests {
+    @Test func aDestructiveSecondaryButtonReadsAsDanger() {
+        #expect(ButtonBody.ink(primary: false, destructive: true, isEnabled: true) == .danger)
+        #expect(ButtonBody.ink(primary: false, destructive: false, isEnabled: true) == .accent)
+        #expect(ButtonBody.ink(primary: true, destructive: true, isEnabled: true) == .onAccent)
+        #expect(ButtonBody.ink(primary: false, destructive: true, isEnabled: false) == .faint)
+    }
+
+    @Test func dangerReadsOnASecondaryButtonsFill() {
+        for theme in SharedTheme.all {
+            for swatch in [theme.dark, theme.light].compactMap(\.self) {
+                #expect(swatch.danger.contrast(with: swatch.field) >= 3, "\(theme.name)")
+            }
+        }
+    }
+}
+
+struct OverlayTests {
+    @Test func overlaysTintWithARoleOrBlack() {
+        #expect(ThemeOverlay.selection.role == .accent)
+        #expect(ThemeOverlay.band.role == .line)
+        #expect(ThemeOverlay.allCases.filter { $0.role == nil } == [.scrim, .shadow, .lift])
+    }
+
+    @Test func bandShowsOnTheGroundAndOnACard() {
+        // The band is decoration, but it must be visible: the blended fill differs from what it sits on.
+        for theme in SharedTheme.all {
+            let swatch = theme.dark
+            for ground in [swatch.background, swatch.card] {
+                #expect(swatch.line.blended(over: ground, opacity: ThemeOverlay.band.opacity) != ground, "\(theme.name)")
+            }
+        }
+    }
+
+    @Test func motionDurationsStayShort() {
+        #expect([Motion.reducedDuration, Motion.pressDuration, Motion.standardDuration, Motion.settleDuration] == [0.12, 0.15, 0.28, 0.4])
+    }
+}
 
 struct LayoutTests {
     @Test func nestedRadiusIsConcentric() {
@@ -189,7 +228,7 @@ struct OverlayStepTests {
     @Test func liftIsTheLightShadow() {
         #expect(ThemeOverlay.lift.opacity == 0.12)
         #expect(ThemeOverlay.lift.opacity < ThemeOverlay.shadow.opacity)
-        #expect(ThemeOverlay.allCases.count == 4)
+        #expect(ThemeOverlay.allCases.count == 5)
     }
 }
 

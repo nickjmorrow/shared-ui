@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 
 /// What a color is for. Views ask for a role, never a value, so every app and both appearances stay consistent.
@@ -101,15 +102,43 @@ public struct SharedTheme: Sendable, Hashable {
         public func rgb(for scheme: ColorScheme) -> RGB { scheme == .light ? light ?? dark : dark }
     }
 
-    /// A font family for titles in place of a system design, by PostScript name: Almanac's Baskerville.
+    /// A font family for titles in place of a system design, by PostScript name: Almanac's Libre Caslon Display.
+    /// A face the app bundles (add the font files to the app target and list them under `UIAppFonts`, or
+    /// `ATSApplicationFontsPath` on the Mac) names a `fallback` that ships with the system, drawn wherever the
+    /// bundled font isn't registered: a widget that doesn't carry it, a preview, a build without the file.
     public struct TitleFace: Sendable, Hashable {
         public var regular: String
         public var bold: String
+        /// The system face to draw when `regular` isn't registered. `(regular, bold)` PostScript names.
+        public var fallbackRegular: String?
+        public var fallbackBold: String?
 
-        public init(regular: String, bold: String) {
+        public init(regular: String, bold: String, fallbackRegular: String? = nil, fallbackBold: String? = nil) {
             self.regular = regular
             self.bold = bold
+            self.fallbackRegular = fallbackRegular
+            self.fallbackBold = fallbackBold
         }
+
+        /// The PostScript name to draw at a weight: the face itself when it is registered (or has no fallback), the
+        /// fallback otherwise.
+        public func name(bold wantsBold: Bool, isRegistered: (String) -> Bool = FontRegistry.isRegistered) -> String {
+            if fallbackRegular == nil || isRegistered(regular) { return wantsBold ? bold : regular }
+            return wantsBold ? fallbackBold ?? fallbackRegular ?? bold : fallbackRegular ?? regular
+        }
+    }
+
+    /// How a theme draws `Card`, `.cardSurface(…)` and their densities in one appearance.
+    public enum CardStyle: Sendable, Hashable, CaseIterable {
+        /// A fill of the card color and nothing else: every dark theme.
+        case flat
+        /// The card color with a 1 pt outline in the line color and a faint shadow (the text color at 4%, 2 pt blur,
+        /// 1 pt down): paper on a light ground, where a white card on ivory needs an edge.
+        case outlined
+
+        /// The shadow's opacity, blur radius and drop; all zero for `.flat`.
+        public var shadow: (opacity: Double, radius: CGFloat, y: CGFloat) { self == .outlined ? (0.04, 2, 1) : (0, 0, 0) }
+        public var borderWidth: CGFloat { self == .outlined ? 1 : 0 }
     }
 
     public var name: String
@@ -129,10 +158,14 @@ public struct SharedTheme: Sendable, Hashable {
     /// `SharedTheme.system(…)` fills it. The swatch still holds a close fixed value for each, for the contrast tests
     /// and for code that needs a number.
     public var systemRoles: Set<ColorRole>
+    /// How cards draw in dark, and in light when `lightCardStyle` is nil.
+    public var cardStyle: CardStyle
+    /// How cards draw in light, when that differs from dark: Almanac's cards are flat on black and outlined on ivory.
+    public var lightCardStyle: CardStyle?
 
     public init(name: String, dark: Swatch, light: Swatch? = nil, titleDesign: TitleDesign = .standard,
                 figureDesign: TitleDesign = .standard, extras: [String: Extra] = [:], titleFace: TitleFace? = nil,
-                systemRoles: Set<ColorRole> = []) {
+                systemRoles: Set<ColorRole> = [], cardStyle: CardStyle = .flat, lightCardStyle: CardStyle? = nil) {
         self.name = name
         self.dark = dark
         self.light = light
@@ -141,6 +174,13 @@ public struct SharedTheme: Sendable, Hashable {
         self.extras = extras
         self.titleFace = titleFace
         self.systemRoles = systemRoles
+        self.cardStyle = cardStyle
+        self.lightCardStyle = lightCardStyle
+    }
+
+    /// How cards draw in an appearance. A dark-only theme always answers its dark style.
+    public func cardStyle(for scheme: ColorScheme) -> CardStyle {
+        scheme == .light && !isDarkOnly ? lightCardStyle ?? cardStyle : cardStyle
     }
 
     /// true when the theme's grounds and labels are the platform's (`SharedTheme.system(…)`).
@@ -219,6 +259,30 @@ extension SharedTheme.TitleDesign {
         case .serif: .serif
         case .rounded: .rounded
         case .monospaced: .monospaced
+        }
+    }
+}
+
+/// Whether a font is registered with the system by PostScript name: how a bundled title face falls back.
+public enum FontRegistry {
+    private static let known = KnownFonts()
+
+    public static func isRegistered(_ postScriptName: String) -> Bool { known.contains(postScriptName) }
+
+    /// Remembers the fonts found, so text doesn't ask the system on every draw. A font that wasn't there is asked
+    /// for again, because an app may register its fonts after the first view is built.
+    private final class KnownFonts: @unchecked Sendable {
+        private let lock = NSLock()
+        private var found: Set<String> = []
+
+        func contains(_ name: String) -> Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            if found.contains(name) { return true }
+            let font = CTFontCreateWithName(name as CFString, 12, nil)
+            guard (CTFontCopyPostScriptName(font) as String).caseInsensitiveCompare(name) == .orderedSame else { return false }
+            found.insert(name)
+            return true
         }
     }
 }
