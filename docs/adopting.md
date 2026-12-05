@@ -39,7 +39,7 @@ Read [AGENTS.md](../AGENTS.md) first. Run the app's `scripts/check` after every 
 In the app's UI package:
 
 ```swift
-dependencies: [.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.5.1")],
+dependencies: [.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.5.2")],
 targets: [
     .target(name: "AppUI", dependencies: [.product(name: "SharedUI", package: "shared-ui")]),
 ]
@@ -49,7 +49,7 @@ An XcodeGen app with no UI package adds it in `project.yml`:
 
 ```yaml
 packages:
-  SharedUI: { url: https://github.com/nickjmorrow/shared-ui, from: 0.5.1 }
+  SharedUI: { url: https://github.com/nickjmorrow/shared-ui, from: 0.5.2 }
 targets:
   App:
     dependencies:
@@ -302,3 +302,23 @@ Asked for and not built:
 - An outlined `FilterChip`. Only Cauldron outlines its chips; an off chip is a field fill.
 - A lint rule for `.primary` and `.secondary`. They are correct under a system theme, and a regex can't tell which theme an app has.
 - Light-mode values on the Watch. watchOS has no light appearance, so every theme draws its dark swatch there.
+
+## Moving from 0.5.1 to 0.5.2
+
+0.5.2 only adds; no existing value changed. Bump `from:` to `0.5.2`, update `Package.resolved`, run `lint/sync` (the rules are unchanged), then drop what the table lists. Nothing looks different until an app takes a row: `.stacks` now has serif titles, but Stacks uses no title role or `.titleFace` yet.
+
+Haunt's sun is now two colors. `sun` is for text and darkens in light mode (`#8A6400`, 4.5:1 on a card). `sunFill` is for what is drawn and not read, and stays yellow in light (`#E5A800`; dark is the same `#EDBD38` as `sun`). It is 1.9:1 on a light card, because no yellow reaches 3:1 there, so it is never text, and a star's or dot's meaning must not rest on it alone (the filled star's shape, the chip's word carry it). A label on a `sunFill` fill is black: `RGB.ink`.
+
+| App | Workaround in the app | Replace with |
+| --- | --- | --- |
+| Haunt | filled stars, the want dot, the Want button's fill and the map pin in `sun` (dark amber in light mode) | `ThemeExtra("sunFill")` / `SharedTheme.haunt.color(extra: "sunFill")`; keep `sun` for error text and the Want chip's soft-tint label |
+| Haunt | `CuisineFamily.color`'s seven literals, the lint-disable comment and its allow-list line | `SharedTheme.haunt.color(extra:)` with `cuisineEastAsian`, `cuisineSoutheastAsian`, `cuisineSouthAsian`, `cuisineLatin`, `cuisineAmerican`, `cuisineCoffee`, `cuisineBars` (the app's values, same in light and dark) |
+| Stacks | `Library/CoverCloth.swift` and its allow-list line | `SharedTheme.stacksCloths` (the six extra names, in the app's order) with `SharedTheme.stacks.color(extra:)`, and `ThemeExtra("stampInk")` |
+| Stacks | `.font(.system(.title2, design: .serif).weight(.semibold))`, `.font(.system(.body, design: .serif))` | `.titleFace(.title2)`, `.titleFace(.body, bold: false)`, or a title role |
+| Stacks | `Pill`'s `Chip(text, systemImage: "chevron.down", …)` with the chevron on the left | `Chip(text, trailingSystemImage: "chevron.down", …)` |
+| Stacks | the deleted "Night has no blue" test | nothing: `stacksNightStaysWarm` in SharedUI's tests |
+
+Asked for and not built:
+
+- Literata as `.stacks`'s title face. The app sets Literata only on its drawn covers, at a size scaled to the cover's width; that stays `.custom("Literata", fixedSize:)` in the app. Its screen titles were the system serif, which `titleDesign: .serif` now gives.
+- Light-mode values for the cuisine hues. As text they are 2.1 to 3.1:1 on a light card, as they were before; darker values would change how the app looks, which is the app's call. They are marked as decoration, so the contrast test doesn't cover them.
