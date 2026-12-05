@@ -112,6 +112,12 @@ enum DesignReference {
         .button-secondary { background: var(--color-field); color: var(--color-accent); font-size: \(px(Font.TextStyle.subheadline.phoneSize)); }
         .button-secondary.destructive { color: var(--color-danger); box-shadow: inset 0 0 0 1px var(--color-danger); }
         .button-primary.compact, .button-secondary.compact { width: auto; display: inline-flex; }
+        .button-primary.capsule { min-height: \(px(ButtonMetrics.pillHeight)); border-radius: 999px; font-size: \(px(Font.TextStyle.subheadline.phoneSize)); }
+        .stat-row { display: flex; gap: var(--space-s); }
+        .stat-tile { flex: 1; padding: var(--space-m) var(--space-s); border-radius: var(--radius-control); background: var(--color-field); text-align: center; }
+        .stat-tile .role-caption { color: var(--color-dim); }
+        .icon-tile { display: inline-flex; align-items: center; justify-content: center; width: \(px(IconTile.side)); height: \(px(IconTile.side)); border-radius: var(--radius-control); --tone: var(--color-accent); color: var(--tone); background: color-mix(in srgb, var(--tone) var(--soft-chip), transparent); font-size: \(px(Font.TextStyle.callout.phoneSize)); }
+        .icon-tile.record { --tone: var(--color-record); } .icon-tile.info { --tone: var(--color-info); } .icon-tile.done { --tone: var(--color-done); }
         .button-primary:disabled, .button-secondary:disabled { background: var(--color-field); color: var(--color-faint); }
         .button-primary:active { background: var(--color-accent); transform: scale(var(--press-scale)); transition: transform var(--motion-press); }
         .chip { display: inline-flex; align-items: center; gap: var(--space-xs); padding: \(px(chip.vertical)) \(px(chip.horizontal)); border-radius: 999px; font: 600 \(px(chip.style.phoneSize)) var(--font-text); font-variant-numeric: tabular-nums; white-space: nowrap; --tone: var(--color-dim); color: var(--tone); background: color-mix(in srgb, var(--tone) var(--soft-chip), transparent); }
@@ -140,6 +146,7 @@ enum DesignReference {
         .inset.compact { padding: var(--space-s); border-radius: var(--radius-small); }
         .row { display: flex; align-items: center; gap: var(--space-m); min-height: var(--target-minimum); padding: var(--space-m) var(--space-l); color: var(--color-text); }
         .row .value { margin-left: auto; color: var(--color-dim); }
+        .row .button-primary { margin-left: auto; }
         .section-label { display: flex; align-items: baseline; gap: var(--space-s); color: var(--color-dim); }
         .empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-s); padding: var(--space-xl); text-align: center; color: var(--color-dim); }
         .empty-state .title { color: var(--color-text); }
@@ -221,6 +228,9 @@ enum DesignReference {
     <div class="card compact edged"><div class="role-headline">Edged card</div><div class="role-secondary" style="color: var(--color-dim)">A row whose color is data; the edge covers the outline</div></div>
     <div class="card"><div class="inset">Inset surface, set into a card</div></div>
     <div class="card rows"><div class="row">List row<span class="value">Value</span></div><div class="row selected">Selected row<span class="value" style="color: var(--color-text)">Value</span></div><div class="row band">Banded row<span class="value">Value</span></div></div>
+    <div class="role-label section-label">StatTile, IconTile and the pill button</div>
+    <div class="stat-row"><div class="stat-tile"><div class="role-figure-medium">12</div><div class="role-caption">Sets</div></div><div class="stat-tile"><div class="role-figure-medium">4,820</div><div class="role-caption">Volume</div></div><div class="stat-tile"><div class="role-figure-medium">48:10</div><div class="role-caption">Time</div></div></div>
+    <div class="card rows"><div class="row"><span class="flow"><span class="icon-tile">&#9733;</span> Row with an IconTile</span><button class="button-primary compact capsule">Start</button></div><div class="row"><span class="flow"><span class="icon-tile record">&#9670;</span><span class="icon-tile info">&#9790;</span><span class="icon-tile done">&#10003;</span></span><span class="value">Tones</span></div></div>
     <div class="role-label section-label">SectionLabel <span class="role-caption">3</span></div>
     <div class="empty-state"><div class="role-headline title">EmptyState</div><div class="role-secondary">Nothing to show yet, and what to do about it.</div><button class="button-primary compact">Optional action</button></div>
 
@@ -308,7 +318,7 @@ enum DesignReference {
         - Color is used by role, one value per role: background (screens), bar (bars, sheets), card (grouped content), field (inputs, secondary buttons), raised (pressed, selected), line (separators), text, dim (secondary text), faint (decoration only), accent (what you can act on, one accent only), accentBright, onAccent, done, danger, warning, info, record.
         - Contrast: text on card and background at least 7:1, dim and accent and status colors on a card at least 4.5:1, faint at least 3:1, onAccent on accent at least 4.5:1.
         - Tappable things are at least 44 pt tall. Motion is quick and never bouncy (\(motions.prefix(3).map { "\($0.0) \(ms($0.1))" }.joined(separator: ", "))).
-        - Components that exist, use them by these names where they fit: primary button (accent gradient fill, 44 tall, radius 12), secondary button (field fill, accent text; danger text and a 1 pt danger outline when destructive), Chip (capsule tag; tones neutral, accent, done, danger, warning, info, record; soft, filled, large, outlined, quiet), FilterChip (on/off capsule, 32 tall; solid, soft, outlined), Card (card color, 16 padding, radius 12; compact 12/10; edged with a 3 pt colored leading edge that covers any outline; a theme may outline its cards with a 1 pt line and a faint shadow), inset surface (field color block inside a card), list rows on the card color with line separators, SectionLabel (small capitals over a group, optional count), EmptyState (title, message, optional action).
+        - Components that exist, use them by these names where they fit: primary button (accent gradient fill, 44 tall, radius 12), secondary button (field fill, accent text; danger text and a 1 pt danger outline when destructive), pill button (a capsule primary 32 tall for the one action inside a row, such as Start), StatTile (a figure over a caption, centered on a field-colored tile, radius 10, two to four in a row), IconTile (a symbol on a 30 pt rounded square tinted with its tone at 16%, at the start of a row), Chip (capsule tag; tones neutral, accent, done, danger, warning, info, record; soft, filled, large, outlined, quiet), FilterChip (on/off capsule, 32 tall; solid, soft, outlined), Card (card color, 16 padding, radius 12; compact 12/10; edged with a 3 pt colored leading edge that covers any outline; a theme may outline its cards with a 1 pt line and a faint shadow), inset surface (field color block inside a card), list rows on the card color with line separators, SectionLabel (small capitals over a group, optional count), EmptyState (title, message, optional action).
 
         Open, propose freely:
         - The palette: a value for each color role above (and for dark and light if both are shown), plus any extra named colors the design needs.

@@ -32,7 +32,7 @@ Rules for any agent writing SwiftUI in an app that depends on SharedUI. Follow t
 
 | Job | Use |
 | --- | --- |
-| The one main action on a screen | `Button(…).buttonStyle(.primary)` (`.primary(compact: true)` inline). `.disabled(true)` draws the disabled look; `.controlSize(.small)` is the 28 pt Mac size |
+| The one main action on a screen | `Button(…).buttonStyle(.primary)` (`.primary(compact: true)` inline; `.primary(compact: true, capsule: true)` for the pill that repeats in each row, like "Start"). `.disabled(true)` draws the disabled look; `.controlSize(.small)` is the 28 pt Mac size |
 | Other actions | `.buttonStyle(.secondary)` (`Button(role: .destructive)` reads in the danger color with a danger outline), or a plain toolbar/menu button |
 | A custom-drawn tappable thing (chip, card, row) | `.buttonStyle(.pressable)` |
 | Grouped content outside a `List` | `Card { … }` or `.cardSurface()`; `.cardSurface(.compact)` in a Mac list or dense column; `.cardSurface(.rows)` around rows that pad themselves; `hugsContent: true` in a flow row; `.insetSurface()` for a block on the field color set into a card; `.cardSurface(.compact, edge: color)` for a row whose color is data (an event in its calendar's color). A card's outline or shadow is the theme's `cardStyle`: never draw one by hand |
@@ -40,6 +40,8 @@ Rules for any agent writing SwiftUI in an app that depends on SharedUI. Follow t
 | A scroll view screen | `.screenSurface()` |
 | A short status or tag | `Chip("Today", tone: .accent)`; `filled: true` for the one that must stand out; `size: .large` for a row's main amount; `Chip(name, color:)` for a stored color; `Chip(systemImage:label:)` for a symbol alone; `trailingSystemImage: "chevron.down"` on a `Menu`'s label; `.outlined()` for a quiet thin-outline chip; `.quiet()` for an empty amount; `.multicolorSymbol()` when the symbol's own colors matter (weather) |
 | A filter or choice you tap on and off | `FilterChip("Unread", isOn: on) { … }`; `look: .soft` when several are on or for a search term (`trailingSystemImage: "xmark"`); `detail:` for a count; `outline: .rounded`; `strikesWhenOff:` for one that hides things; `look: .outlined` when off chips should recede; `.onLongPress("Show only these") { … }` for a second action. On iPhone a row of them is 44 pt tall |
+| A few summary numbers side by side | `StatTileRow { StatTile("12", label: "Sets") … }` |
+| A row's symbol on a tinted square | `IconTile(systemImage:, tone:)`, or `color:` for a stored color |
 | A label over a group | `SectionLabel("New records", count: n)`; in a `List`, as the section `header:` |
 | Nothing to show yet | `EmptyState(title, systemImage:, message:) { optional action }` |
 | Dates and durations | `DisplayFormat.day` (`weekday: true` for "Wed, Nov 5"), `.ago`, `.duration(seconds:)`, `.summary([...])` |

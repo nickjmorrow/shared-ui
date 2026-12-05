@@ -437,3 +437,25 @@ The accent `C23B23` on the light band over the background is 4.46:1, just under 
 | Weather chip symbols | Use the `.fill` names with `.multicolorSymbol()` |
 
 Not fixed: the white cloud of `cloud.sun.fill` is faint on the light chip fill `EFEDE8`. A multicolor symbol's white is the system's, and a darker fill or a hairline for one symbol would change every chip. Keep the chip's text label beside the symbol, so the symbol is never the only carrier of the meaning.
+
+## Moving from 0.5.5 to 0.5.6
+
+Additive: three components and one optional color. Nothing drawn today changes.
+
+- `StatTile("12", label: "Sets")` inside `StatTileRow { … }`: a figure (`figureMedium`, tabular digits) over a caption, centered on a field-colored tile with `Radius.control` corners. The row shares the width equally, `Space.s` apart, and becomes a column at the accessibility text sizes. The value shrinks to 60% before it truncates.
+- `IconTile(systemImage:tone:label:)`: an SF Symbol on a 30 pt square (`IconTile.side`, growing with the text size) filled with the tone at `SoftTint.chip`. `IconTile(systemImage:color:label:)` takes a stored color, as `Chip(_:color:)` does. Hidden from VoiceOver unless it has a `label`.
+- `.buttonStyle(.primary(compact: true, capsule: true))`: the pill inside a row. A capsule `ButtonMetrics.pillHeight` (32 pt) tall with a subheadline label, in a tap area that is still 44 pt tall, with the same press as every primary button.
+- `Swatch.accentPressed`: the fill of a pressed primary button, for a theme that darkens it. No theme sets it, so a pressed button still draws the accent (`thePressedAccentIsTheAccentUnlessAThemeSetsOne`). When set it must carry `onAccent` at 4.5:1; `contrastProblems()` reports it.
+
+Where the apps draw these by hand (grep of the app repos on 5 Dec 2026):
+
+| App | By hand | Shared |
+|---|---|---|
+| Forge | `StatTile` in `FinishSummaryView.swift` | `StatTile` in a `StatTileRow` (the value is `figureMedium`; it was `headline`) |
+| Forge | `IconTile` in `FinishSummaryView.swift`, used in `GuideView.swift` | `IconTile(systemImage:tone:)` (30 pt; it was 30.8) |
+| Forge | The accent capsule under "Start" in `StartWorkoutView.swift` | `.buttonStyle(.primary(compact: true, capsule: true))` |
+| Haunt | `KindTile` in `HauntKit/Theme.swift`: the same square in a cuisine's color | `IconTile(systemImage:color:)` |
+
+Hoard's Mac `StatsView` draws number tiles too, but leading-aligned with a third line and not on SharedUI: not the same shape. No other app draws a stat tile, an icon tile or an accent pill button.
+
+The `.forge` palette is unchanged. A proposed warmer palette is waiting on the owner's pick; white on its accent `FF4B0C` is 3.35:1 and its line `231F1C` is darker than its raised surface, so it ships with `onAccent` `0B0908` (5.93:1 on the accent, 6.41:1 on `FF5B21`), `accentPressed` `DC440A` (4.61:1) and line `403832` (1.63:1 on the card, where today's line is 1.65:1).
