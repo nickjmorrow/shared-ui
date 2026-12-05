@@ -146,3 +146,47 @@ struct ChipTests {
         #expect(Set(Chip.Tone.allCases.map(\.role)).count == Chip.Tone.allCases.count)
     }
 }
+
+struct FilterChipTests {
+    @Test func labelRoleFollowsTheState() {
+        #expect(FilterChip.ink(isOn: true, look: .solid) == .onAccent)
+        #expect(FilterChip.ink(isOn: true, look: .soft) == .accent)
+        #expect(FilterChip.ink(isOn: false, look: .solid) == .text)
+        #expect(FilterChip.ink(isOn: false, look: .soft, strikesWhenOff: true) == .dim)
+    }
+
+    /// A soft chip's accent label sits on the accent's mark tint over a field: it must still read.
+    @Test func softLabelReadsOnItsTint() {
+        for theme in SharedTheme.all {
+            for swatch in [theme.dark] + (theme.light.map { [$0] } ?? []) {
+                let ground = swatch.accent.blended(over: swatch.card, opacity: SoftTint.mark.opacity)
+                #expect(swatch.accent.contrast(with: ground) >= 3, "\(theme.name)")
+            }
+        }
+    }
+
+    @Test func tapAreaIsFortyFourWhereFingersTap() {
+        #if os(macOS)
+        #expect(FilterChip.height(.regular) == 28 && FilterChip.height(.small) == 22)
+        #expect(FilterChip.hitHeight(.small) == 22)
+        #else
+        #expect(FilterChip.height(.regular) == 32 && FilterChip.hitHeight(.regular) == Target.minimum)
+        #endif
+    }
+}
+
+struct CardDensityTests {
+    @Test func compactIsTighterAndRowsPadThemselves() {
+        #expect(CardDensity.regular.padding == Space.l && CardDensity.regular.radius == Radius.card)
+        #expect(CardDensity.compact.padding == Space.m && CardDensity.compact.radius == Radius.control)
+        #expect(CardDensity.rows.padding == 0 && CardDensity.rows.radius == Radius.card)
+    }
+}
+
+struct OverlayStepTests {
+    @Test func liftIsTheLightShadow() {
+        #expect(ThemeOverlay.lift.opacity == 0.12)
+        #expect(ThemeOverlay.lift.opacity < ThemeOverlay.shadow.opacity)
+        #expect(ThemeOverlay.allCases.count == 4)
+    }
+}

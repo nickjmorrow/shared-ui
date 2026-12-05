@@ -104,7 +104,7 @@ public struct Chip: View {
         .foregroundStyle(ink)
         .padding(.horizontal, size.horizontal)
         .padding(.vertical, size.vertical)
-        .background(filled ? color : AnyShapeStyle(color.opacity(0.16)), in: Capsule())
+        .background(filled ? color : AnyShapeStyle(color.opacity(SoftTint.chip.opacity)), in: Capsule())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(text)
     }

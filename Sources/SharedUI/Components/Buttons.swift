@@ -101,6 +101,25 @@ private struct PressBody<Content: View>: View {
     }
 }
 
+/// The label of a system `.borderedProminent` button, for an app that keeps system buttons under a system theme:
+/// `Button { } label: { Text("Keep").onProminentButton() }.buttonStyle(.borderedProminent)`. It draws the theme's
+/// `onAccent`, because the system's white label is too faint on a light dark-mode accent. Where the system drops the
+/// accent fill (disabled, or a Mac window that isn't frontmost) the system's own label shows.
+private struct ProminentLabel<Label: View>: View {
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.appearsActive) private var appearsActive
+    let label: Label
+
+    var body: some View {
+        if isEnabled, appearsActive { label.foregroundStyle(ThemeColor.onAccent) } else { label }
+    }
+}
+
+public extension View {
+    /// Call on the label of a `.borderedProminent` button so it reads on the theme's accent. See `ProminentLabel`.
+    func onProminentButton() -> some View { ProminentLabel(label: self) }
+}
+
 public extension ButtonStyle where Self == PrimaryButtonStyle {
     static var primary: PrimaryButtonStyle { PrimaryButtonStyle() }
     static func primary(compact: Bool) -> PrimaryButtonStyle { PrimaryButtonStyle(compact: compact) }
@@ -128,6 +147,7 @@ public extension ButtonStyle where Self == PressableButtonStyle {
         }
         .controlSize(.small)
         Button {} label: { Chip("Tap me", tone: .accent) }.buttonStyle(.pressable)
+        Button {} label: { Text("System button").onProminentButton() }.buttonStyle(.borderedProminent)
     }
     .padding(Space.l)
     .sharedTheme(.forge)

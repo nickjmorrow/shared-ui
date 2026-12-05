@@ -1,0 +1,131 @@
+import SwiftUI
+
+/// A chip you tap to turn a filter or choice on and off: "Unread", "Chest", "Produce 4". It is a button, it says
+/// whether it is selected to VoiceOver, and at accessibility text sizes its title wraps instead of truncating.
+/// Put a row of them in a sideways `ScrollView`. `Chip` is the one that only shows a status.
+public struct FilterChip: View {
+    public enum Look: Sendable, CaseIterable {
+        /// On is an accent fill with an `onAccent` label: a filter bar's current choice.
+        case solid
+        /// On is an accent tint with an accent label: one of several things that are on, or a search term.
+        case soft
+    }
+
+    public enum Outline: Sendable, CaseIterable {
+        case capsule
+        /// `Radius.control` corners, for chips beside square controls.
+        case rounded
+    }
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.controlSize) private var controlSize
+    @Environment(\.isEnabled) private var isEnabled
+    let title: String
+    let systemImage: String?
+    let trailingSystemImage: String?
+    let detail: String?
+    let isOn: Bool
+    let look: Look
+    let outline: Outline
+    let strikesWhenOff: Bool
+    let action: @MainActor () -> Void
+
+    /// `detail` is a count or amount after the title. `trailingSystemImage` is a symbol at the end: "xmark" on a
+    /// search term a tap removes, "chevron.down" on a chip that opens a menu. `strikesWhenOff` strikes the title
+    /// through and dims it when off, for a chip that hides things.
+    public init(_ title: String, systemImage: String? = nil, trailingSystemImage: String? = nil, detail: String? = nil,
+                isOn: Bool, look: Look = .solid, outline: Outline = .capsule, strikesWhenOff: Bool = false,
+                action: @escaping @MainActor () -> Void) {
+        self.title = title
+        self.systemImage = systemImage
+        self.trailingSystemImage = trailingSystemImage
+        self.detail = detail
+        self.isOn = isOn
+        self.look = look
+        self.outline = outline
+        self.strikesWhenOff = strikesWhenOff
+        self.action = action
+    }
+
+    /// How tall the chip draws: 32 pt, or 28 and 22 on the Mac at the regular and small control sizes.
+    public static func height(_ controlSize: ControlSize) -> CGFloat {
+        #if os(macOS)
+        ButtonMetrics.isSmall(controlSize) ? 22 : 28
+        #else
+        32
+        #endif
+    }
+
+    /// How tall the tap area is: Apple's 44 pt where fingers tap, the drawn height on the Mac.
+    public static func hitHeight(_ controlSize: ControlSize) -> CGFloat {
+        #if os(macOS)
+        height(controlSize)
+        #else
+        Target.minimum
+        #endif
+    }
+
+    /// The role of the label for a state. The fill is the field color when off, the accent or its tint when on.
+    public static func ink(isOn: Bool, look: Look, strikesWhenOff: Bool = false) -> ColorRole {
+        guard isOn else { return strikesWhenOff ? .dim : .text }
+        return look == .solid ? .onAccent : .accent
+    }
+
+    private var fill: AnyShapeStyle {
+        guard isOn, isEnabled else { return AnyShapeStyle(ThemeColor.field) }
+        return look == .solid ? AnyShapeStyle(ThemeColor.accent) : AnyShapeStyle(ThemeColor.accent.soft(.mark))
+    }
+
+    private var shape: AnyShape {
+        // A wrapped title in a capsule loses its corners, so big text gets a rounded rectangle.
+        outline == .rounded || typeSize.isAccessibilitySize
+            ? AnyShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous)) : AnyShape(Capsule())
+    }
+
+    public var body: some View {
+        Button(action: action) {
+            HStack(spacing: Space.xs) {
+                if let systemImage { Image(systemName: systemImage).imageScale(.small) }
+                Text(title)
+                    .strikethrough(strikesWhenOff && !isOn)
+                    .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                    .multilineTextAlignment(.leading)
+                if let detail { Text(detail).monospacedDigit().opacity(0.75) }
+                if let trailingSystemImage { Image(systemName: trailingSystemImage).imageScale(.small).fontWeight(.semibold) }
+            }
+            .modifier(RoleFont(style: .subheadline, weight: isOn ? .semibold : .regular))
+            .foregroundStyle(isEnabled ? ThemeColor(Self.ink(isOn: isOn, look: look, strikesWhenOff: strikesWhenOff)) : ThemeColor.faint)
+            .padding(.horizontal, Space.m)
+            .padding(.vertical, Space.xs)
+            .frame(minHeight: Self.height(controlSize))
+            .background(fill, in: shape)
+            .frame(minHeight: Self.hitHeight(controlSize))
+        }
+        .buttonStyle(.pressable)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+#Preview("Filter chips") {
+    @Previewable @State var on: Set = ["Unread", "Produce"]
+    func flip(_ name: String) { on.formSymmetricDifference([name]) }
+    return VStack(alignment: .leading, spacing: Space.s) {
+        HStack {
+            ForEach(["All", "Unread", "Starred"], id: \.self) { name in
+                FilterChip(name, systemImage: name == "Starred" ? "star.fill" : nil, isOn: on.contains(name)) { flip(name) }
+            }
+        }
+        HStack {
+            FilterChip("Produce", detail: "4", isOn: on.contains("Produce"), look: .soft, strikesWhenOff: true) { flip("Produce") }
+            FilterChip("Dairy", detail: "2", isOn: on.contains("Dairy"), look: .soft, strikesWhenOff: true) { flip("Dairy") }
+            FilterChip("from: nyt", trailingSystemImage: "xmark", isOn: true, look: .soft) {}
+        }
+        HStack {
+            FilterChip("Rounded", isOn: true, outline: .rounded) {}
+            FilterChip("Off", isOn: false, outline: .rounded) {}
+            FilterChip("Disabled", isOn: true) {}.disabled(true)
+        }
+    }
+    .padding(Space.l)
+    .sharedTheme(.sprig)
+}
