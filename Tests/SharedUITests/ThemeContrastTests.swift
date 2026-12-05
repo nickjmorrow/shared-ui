@@ -187,7 +187,7 @@ struct SharedThemeTests {
         }
         #expect(!SharedTheme.forge.usesSystemColors)
         #expect(SharedTheme.sprig.dark.accent == RGB(0x6AA89A))
-        #expect(SharedTheme.tend.light?.accent == RGB(0x2E6B4A))
+        #expect(SharedTheme.tend.light?.accent == RGB(0x226B44))
         #expect(SharedTheme.haunt.light?.accent == RGB(0x5759D6))
         let made = SharedTheme.system(name: "x", dark: .init(RGB(0x8E90F5), on: RGB(0x0F1030)), light: .init(RGB(0x5C5EDB), on: RGB(0xFFFFFF)))
         #expect(made.dark.accentBright == made.dark.accent, "bright defaults to the accent")
@@ -261,11 +261,12 @@ struct SharedThemeTests {
     @Test func systemLightWarningIsOrange() throws {
         for theme in [SharedTheme.sprig, .tend, .haunt] {
             let light = try #require(theme.light)
-            #expect(light.warning == RGB(0xB45100))
+            // Tend's Juice pick sets its own status colors (A34E00 is its orange); the others keep the system's.
+            if theme != .tend { #expect(light.warning == RGB(0xB45100)) }
             #expect(light.warning.contrast(with: light.card) >= 4.5 && light.warning.contrast(with: light.background) >= 4.5)
             // Further from danger's red than the old #C93400 was: more green in it, less red.
             #expect(light.warning.green > RGB(0xC93400).green && light.warning.red < RGB(0xC93400).red)
-            #expect(theme.dark.warning == RGB(0xFF9F0A), "dark is unchanged")
+            if theme != .tend { #expect(theme.dark.warning == RGB(0xFF9F0A), "dark is unchanged") }
         }
     }
 

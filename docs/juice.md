@@ -151,7 +151,8 @@ of a pick is not allowed: the lint rules fail most of it, and the rest is review
 | Cauldron | B, one-line rows | Palette unchanged; outlined cards and `reason1`–`reason6` tag colors in 0.5.17 |
 | Haunt | A, Nocturne (`gen_PkrK5TlfvroO_HG3L4liAauH`) | Palette unchanged but `accentBright` `#B3B6F9` (0.5.17); its month grid stays in the app |
 | Coinbox | C, readable rows | Palette unchanged; `ProgressLine(tone:)` in 0.5.17 |
-| Practice, Tend | Starting 5 Dec | Each app chat runs the steps above |
+| Practice | B, edged cards (`gen_KroJTo-kMBUEURoX2AI4izeY`) | Dark redrawn in 0.5.18 (as drawn but for raised); light unchanged |
+| Tend | C, One clear Keep (`gen_h5glJwzeB4nv6QlXxCw5GRZY`) | Accent and status colors in 0.5.18, as drawn | Each app chat runs the steps above |
 | Stacks | A, in its existing theme | Its components are 0.5.7 (SegmentedPill, Scrubber, ProgressLine, UndoToast); 0.5.8 makes the pill's thumb hold at large text sizes |
 
 ## First case: Almanac, direction A

@@ -15,8 +15,8 @@ Open, propose freely:
 - New components the design needs that are not in the list: draw them from the same spacing, radii and roles, and name them.
 
 Current Tend values, as the starting point:
-- Dark: background #000000, bar #000000, card #1C1C1E, field #2C2C2E, raised #363638, line #38383A, text #FFFFFF, dim #939399, faint #696969, accent #7CC29B, accentBright #7CC29B, onAccent #0F2318, done #30D158, danger #FF453A, warning #FF9F0A, info #0A84FF, record #FFD60A
-- Light: background #FFFFFF, bar #FFFFFF, card #F2F2F7, field #EEEEF0, raised #E5E5EA, line #C6C6C8, text #000000, dim #6B6B6E, faint #8A8A8A, accent #2E6B4A, accentBright #2E6B4A, onAccent #FFFFFF, done #207E39, danger #D70015, warning #B45100, info #0040DD, record #916600
+- Dark: background #000000, bar #000000, card #1C1C1E, field #2C2C2E, raised #363638, line #38383A, text #FFFFFF, dim #939399, faint #696969, accent #8EE06C, accentBright #A8F088, onAccent #0B2012, done #32D75B, danger #FF4D42, warning #FFB340, info #409CFF, record #FFD60A
+- Light: background #FFFFFF, bar #FFFFFF, card #F2F2F7, field #EEEEF0, raised #E5E5EA, line #C6C6C8, text #000000, dim #6B6B6E, faint #8A8A8A, accent #226B44, accentBright #2B8253, onAccent #FFFFFF, done #1E7B34, danger #C81E2B, warning #A34E00, info #0047CC, record #855B00
 - Title face: system sans. Figure face: system sans.
 - This app keeps the platform's own grounds and text colors (the values above are close stand-ins); only its accent and status colors are its own.
 

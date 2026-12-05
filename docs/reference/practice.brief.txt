@@ -15,7 +15,7 @@ Open, propose freely:
 - New components the design needs that are not in the list: draw them from the same spacing, radii and roles, and name them.
 
 Current Practice values, as the starting point:
-- Dark: background #0B0912, bar #120F1D, card #1B172B, field #27213C, raised #27213C, line #2C2644, text #E4E0EE, dim #A49DBB, faint #857E9E, accent #A592F2, accentBright #B5A5F5, onAccent #130E26, done #79C2BE, danger #E27B9B, warning #D9BC7A, info #8FB0E8, record #D9BC7A
+- Dark: background #0B0912, bar #120F1D, card #191528, field #241E38, raised #28223E, line #2A2440, text #EDEAF5, dim #A8A1C0, faint #7E7799, accent #A592F2, accentBright #B9A8FA, onAccent #120D24, done #76C7C0, danger #E87D9D, warning #DEC07B, info #8EB2EB, record #DEC07B
 - Light: background #F3F1F8, bar #EAE7F2, card #DEDAEA, field #D0CBE0, raised #D0CBE0, line #C6C0D8, text #1A1628, dim #47405E, faint #625B7A, accent #5B3FC4, accentBright #6A4FD0, onAccent #FFFFFF, done #17655F, danger #A82556, warning #7A5A12, info #2F5596, record #7A5A12
 - Extra colors: bone #E8DCC0, brass #C9A85C, coral #E39A7C, dusk #8FB0E8, moon #8FB3D9, moss #9DC08B, plateInk #161B2E, plateMuted #8D8A80, sand #D9BC7A
 - Title face: system sans. Figure face: system sans.

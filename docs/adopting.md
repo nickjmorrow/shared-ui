@@ -763,3 +763,25 @@ Three Juice picks land, all additive:
 | Haunt | bump; nothing in code |
 | Coinbox | bump; category lines to `ProgressLine(…, tone:)` by funding status |
 | others | nothing |
+
+## Moving from 0.5.17 to 0.5.18
+
+Two more Juice picks, values only:
+
+- **Tend** (direction C, "One clear Keep", `gen_h5glJwzeB4nv6QlXxCw5GRZY`): still a system theme (the platform's
+  grounds, lines and text), with a leaf green accent and its own status colors. Dark: accent `#8EE06C`, accentBright
+  `#A8F088`, onAccent `#0B2012`, done `#32D75B`, danger `#FF4D42`, warning `#FFB340`, info `#409CFF`, record
+  `#FFD60A`. Light: accent `#226B44`, accentBright `#2B8253`, onAccent white, done `#1E7B34`, danger `#C81E2B`,
+  warning `#A34E00`, info `#0047CC`, record `#855B00`. Every value as drawn. Figures stay the system sans; draw
+  the "4 left" count as a figure (tabular digits), not monospaced.
+- **Practice** (direction B, "edged cards", `gen_KroJTo-kMBUEURoX2AI4izeY`): dark is redrawn, light is unchanged.
+  Card `#191528`, field `#241E38`, line `#2A2440`, text `#EDEAF5`, dim `#A8A1C0`, faint `#7E7799`, accentBright
+  `#B9A8FA`, onAccent `#120D24`, done `#76C7C0`, danger `#E87D9D`, warning and record `#DEC07B`, info `#8EB2EB`.
+  One value moved from the mockup: raised is `#28223E`, not `#2C2544`, so the line color stays lighter than it (as
+  in Grimoire). Background, bar, accent and the step-kind extras are unchanged.
+
+| App | 0.5.18 |
+|---|---|
+| Tend | bump; nothing in code |
+| Practice | bump; nothing in code |
+| others | nothing |

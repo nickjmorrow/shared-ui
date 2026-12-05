@@ -114,17 +114,19 @@ public extension SharedTheme {
                              fallbackRegular: "HelveticaNeue-Medium", fallbackBold: "HelveticaNeue-Bold"),
         cardStyle: .outlined)
 
-    /// Practice's Nightshade: violet-black ground with one quiet violet light; light is the same violet on lavender
+    /// Practice's Nightshade, as its Juice pick redraws it in dark (direction B, "edged cards", 5 Dec 2026; every value as
+    /// drawn but raised, moved from the mockup's `#2C2544` to `#28223E` so it sits under the line color): violet-black
+    /// ground with one quiet violet light; light is the same violet on lavender
     /// paper. done is its sea-glass, danger its rose, warning and record its sand, info its dusk. Extras: the step-kind
     /// tints, drawn on icons and dots, never on text.
     static let practice = SharedTheme(
         name: "Practice",
         dark: Swatch(
-            background: RGB(0x0B0912), bar: RGB(0x120F1D), card: RGB(0x1B172B),
-            field: RGB(0x27213C), raised: RGB(0x27213C), line: RGB(0x2C2644),
-            text: RGB(0xE4E0EE), dim: RGB(0xA49DBB), faint: RGB(0x857E9E),
-            accent: RGB(0xA592F2), accentBright: RGB(0xB5A5F5), onAccent: RGB(0x130E26),
-            done: RGB(0x79C2BE), danger: RGB(0xE27B9B), warning: RGB(0xD9BC7A), info: RGB(0x8FB0E8), record: RGB(0xD9BC7A)),
+            background: RGB(0x0B0912), bar: RGB(0x120F1D), card: RGB(0x191528),
+            field: RGB(0x241E38), raised: RGB(0x28223E), line: RGB(0x2A2440),
+            text: RGB(0xEDEAF5), dim: RGB(0xA8A1C0), faint: RGB(0x7E7799),
+            accent: RGB(0xA592F2), accentBright: RGB(0xB9A8FA), onAccent: RGB(0x120D24),
+            done: RGB(0x76C7C0), danger: RGB(0xE87D9D), warning: RGB(0xDEC07B), info: RGB(0x8EB2EB), record: RGB(0xDEC07B)),
         light: Swatch(
             background: RGB(0xF3F1F8), bar: RGB(0xEAE7F2), card: RGB(0xDEDAEA),
             field: RGB(0xD0CBE0), raised: RGB(0xD0CBE0), line: RGB(0xC6C0D8),
@@ -229,12 +231,23 @@ public extension SharedTheme {
             "topicOther": Extra(dark: RGB(0x98989F), light: RGB(0x6B6B6E)),
         ])
 
-    /// Tend: the system look with a moss accent. Light is the app's moss; the dark value is new and lighter, because
-    /// the app's one moss is 2.7:1 on a dark card.
-    static let tend = SharedTheme.system(
-        name: "Tend",
-        dark: Accent(RGB(0x7CC29B), on: RGB(0x0F2318)),
-        light: Accent(RGB(0x2E6B4A), on: RGB(0xFFFFFF)))
+    /// Tend: the system look (platform grounds, lines and text) with its Juice pick's colors (direction C, "One clear
+    /// Keep", 5 Dec 2026): a leaf green accent, and its own status colors in both appearances. Every value as drawn
+    /// (`scripts/juice-palette` proposed no change).
+    static let tend: SharedTheme = {
+        var theme = SharedTheme.system(
+            name: "Tend",
+            dark: Accent(RGB(0x8EE06C), bright: RGB(0xA8F088), on: RGB(0x0B2012)),
+            light: Accent(RGB(0x226B44), bright: RGB(0x2B8253), on: RGB(0xFFFFFF)))
+        (theme.dark.done, theme.dark.danger, theme.dark.warning, theme.dark.info, theme.dark.record)
+            = (RGB(0x32D75B), RGB(0xFF4D42), RGB(0xFFB340), RGB(0x409CFF), RGB(0xFFD60A))
+        theme.light?.done = RGB(0x1E7B34)
+        theme.light?.danger = RGB(0xC81E2B)
+        theme.light?.warning = RGB(0xA34E00)
+        theme.light?.info = RGB(0x0047CC)
+        theme.light?.record = RGB(0x855B00)
+        return theme
+    }()
 
     /// Haunt: the system look with a bluish indigo accent (accentBright the softer violet of its Juice pick, Nocturne). Light is the app's indigo a shade darker (`#5C5EDB` is 4.4:1
     /// on a field); the dark value is new and lighter, because that indigo is 3.3:1 on a dark card. Extras: the list colors (sun for want, teal for
