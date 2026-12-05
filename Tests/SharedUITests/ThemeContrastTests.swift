@@ -152,9 +152,10 @@ struct SharedThemeTests {
 
     /// The app themes carry the apps' own values, so adopting one changes nothing on screen.
     @Test func appThemesKeepTheAppsValues() {
-        #expect(SharedTheme.grimoire.dark.line == RGB(0x22304F))
-        #expect(SharedTheme.grimoire.light?.bar == RGB(0xFFFFFF))
-        #expect(SharedTheme.grimoire.dark.accent == SharedTheme.midnightSun.dark.accent)
+        // Grimoire is its Juice pick, Quiet Studio (5 Dec 2026), as drawn but for dark raised.
+        #expect(SharedTheme.grimoire.dark.line == RGB(0x262C38))
+        #expect(SharedTheme.grimoire.light?.bar == RGB(0xECEDF0))
+        #expect(SharedTheme.grimoire.dark.accent == RGB(0x5FA8FF))
         #expect(SharedTheme.practice.dark.accent == RGB(0xA592F2))
         #expect(SharedTheme.almanac.dark.accent == RGB(0xC2A453))
         #expect(SharedTheme.cauldron.dark.background == RGB(0x190909))
@@ -322,11 +323,12 @@ struct SharedThemeTests {
         #expect(theme.extra("accentFill", for: .dark) == theme.dark.accent)
     }
 
-    @Test func onlyAlmanacsLightCardsAreOutlinedAndOnlyForgesAreGlass() {
+    @Test func onlyAlmanacsLightCardsAndGrimoiresAreOutlinedAndOnlyForgesAreGlass() {
         #expect(SharedTheme.almanac.cardStyle(for: .light) == .outlined)
         #expect(SharedTheme.almanac.cardStyle(for: .dark) == .flat)
+        #expect(SharedTheme.grimoire.cardStyle(for: .light) == .outlined && SharedTheme.grimoire.cardStyle(for: .dark) == .outlined)
         #expect(SharedTheme.forge.cardStyle(for: .dark) == .glass && SharedTheme.forge.cardStyle(for: .light) == .glass)
-        for theme in SharedTheme.all where !["Almanac", "Forge"].contains(theme.name) {
+        for theme in SharedTheme.all where !["Almanac", "Forge", "Grimoire"].contains(theme.name) {
             #expect(theme.cardStyle(for: .light) == .flat && theme.cardStyle(for: .dark) == .flat, "\(theme.name)")
             #expect(theme.glass == nil && theme.ambient == nil, "\(theme.name)")
         }

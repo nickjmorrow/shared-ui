@@ -75,6 +75,14 @@ struct RenderedLayoutTests {
         let content = Color.clear.frame(width: 100, height: 40)
         #expect(size(Card { content }.fixedSize()).height == 40 + 2 * CardDensity.regular.padding)
         #expect(size(content.cardSurface(.compact).fixedSize()).height == 40 + 2 * CardDensity.compact.padding)
+        #expect(size(content.cardSurface(.roomy).fixedSize()).height == 40 + 2 * CardDensity.roomy.padding)
+    }
+
+    /// The edit highlight draws around a row without moving it.
+    @Test func anEditHighlightKeepsTheRowsSize() {
+        let row = Color.clear.frame(width: 100, height: 24)
+        #expect(size(row.editHighlight(isEditing: true).fixedSize()) == size(row.fixedSize()))
+        #expect(size(row.editHighlight(isEditing: false, isHovered: true).fixedSize()) == size(row.fixedSize()))
     }
 
     @Test func the057ControlsAreAtLeastATargetTall() {

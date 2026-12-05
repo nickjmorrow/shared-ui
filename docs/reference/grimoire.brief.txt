@@ -15,9 +15,9 @@ Open, propose freely:
 - New components the design needs that are not in the list: draw them from the same spacing, radii and roles, and name them.
 
 Current Grimoire values, as the starting point:
-- Dark: background #0B1120, bar #0F172A, card #131D33, field #18233D, raised #22304F, line #22304F, text #E3E8F2, dim #9AA8C2, faint #6B7A96, accent #FFCC33, accentBright #FFD95C, onAccent #0B1120, done #7EE0A1, danger #FF6B6B, warning #FFCC33, info #6EA8FF, record #FFD95C
-- Light: background #F3F5F9, bar #FFFFFF, card #FFFFFF, field #E6EAF2, raised #E6EAF2, line #D3D9E6, text #131B2E, dim #4A5670, faint #6B7A96, accent #8A5D00, accentBright #A06C00, onAccent #FFFFFF, done #1D7A45, danger #C23030, warning #8A5D00, info #1F5FC4, record #8A5D00
-- Extra colors: code #FFA657, codeBackground #131D33, tag #C792EA
+- Dark: background #0E1014, bar #13161C, card #171B22, field #1F242E, raised #242A35, line #262C38, text #EDF0F5, dim #96A0B2, faint #677185, accent #5FA8FF, accentBright #82BCFF, onAccent #0E1014, done #64D99B, danger #F27272, warning #F2C15A, info #5FA8FF, record #F2C15A
+- Light: background #F4F5F7, bar #ECEDF0, card #FFFFFF, field #E6E8ED, raised #DFE2E8, line #D8DCE3, text #11151C, dim #4C5566, faint #757F91, accent #185ADB, accentBright #2468EC, onAccent #FFFFFF, done #187544, danger #C42B2B, warning #946200, info #185ADB, record #946200
+- Extra colors: code #F09C67, codeBackground #1C212B, tag #B794F4
 - Title face: system sans. Figure face: system sans.
 
 In the HTML you return, declare the palette as CSS custom properties named --color-<role> (for example --color-accent, --color-on-accent) on :root, so the values can be read back.

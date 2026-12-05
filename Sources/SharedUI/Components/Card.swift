@@ -18,9 +18,13 @@ public enum CardDensity: Sendable, CaseIterable {
     /// No padding, `Radius.card` corners, content clipped to them: a group of rows that pad themselves and are
     /// separated by hairlines.
     case rows
+    /// `Space.xl` padding, `Radius.card` corners: a reading surface that wants room around its text (a journal day,
+    /// a page body), on a wide screen.
+    case roomy
 
     public var padding: CGFloat {
         switch self {
+        case .roomy: Space.xl
         case .regular: Space.l
         case .compact: Space.m
         case .rows: 0

@@ -254,6 +254,7 @@ struct CardDensityTests {
         #expect(CardDensity.regular.padding == Space.l && CardDensity.regular.radius == Radius.card)
         #expect(CardDensity.compact.padding == Space.m && CardDensity.compact.radius == Radius.control)
         #expect(CardDensity.rows.padding == 0 && CardDensity.rows.radius == Radius.card)
+        #expect(CardDensity.roomy.padding == Space.xl && CardDensity.roomy.radius == Radius.card)
     }
 }
 

@@ -664,3 +664,30 @@ extra by name through `theme.extra(_:for:)`. `TintedFilterChipTests` checks ever
 |---|---|
 | Sprig | bump; the topic filter becomes a wrapping grid of `FilterChip(topic, isOn:…).tint(group)` in the order of the four groups, Other last; Format and length stay `look: .outlined` |
 | others | nothing |
+
+## Moving from 0.5.12 to 0.5.13
+
+**Grimoire** becomes Quiet Studio, its Juice pick (direction 3, `gen_4GR3x1jXMKbSvdFh0NkI763R`): cool graphite grounds
+and a clear blue accent in both appearances, replacing the Midnight Sun gold. Every value is as the mockup draws it
+(`scripts/juice-palette` proposed no change) except dark `raised`, moved from `#282F3C` to `#242A35` so the line
+color stays lighter than it. info is the accent; record is warning. The extras keep their names with new values: tag
+`#B794F4` / `#6E3BB8`, code `#F09C67` / `#A64714`, codeBackground `#1C212B` / `#ECEEF2`. A tag chip is
+`Chip(tag, color: …)`'s soft tint, nothing new. Cards are now `.outlined` in both appearances (a 1 pt line and a
+faint shadow). Titles stay the system sans until Plus Jakarta Sans is bundled, which waits on the owner's yes to
+download it; when it lands, the title face changes with no app code.
+
+Two additions, for any app:
+
+- `CardDensity.roomy`: `Space.xl` (24) padding, `Radius.card` corners. `.cardSurface(.roomy)` for a journal day or a
+  page body on a wide screen.
+- `.editHighlight(isEditing:isHovered:)`: a row edited in place. Hovered, it sits on the field color with
+  `Radius.small` corners; editing, it adds a 1 pt accent outline and a 3 pt ring of the accent at 16% outside it. It
+  never changes the row's size; leave at least `Space.xs` between rows for the ring.
+
+Not added: a linked-references group is a `Card` with a `SectionLabel` (or a footnote date over the rows) and block
+rows; no component of its own.
+
+| App | 0.5.13 |
+|---|---|
+| Grimoire | bump; journal days and page bodies to `.cardSurface(.roomy)`; the block being edited and block hover to `.editHighlight`; drop any hand-drawn outline, ring or card border; check that nothing hard-codes the old gold |
+| others | nothing |

@@ -82,28 +82,32 @@ public extension SharedTheme {
             "plateMuted": Extra(dark: RGB(0x8D8A80), on: "plateInk"),
         ])
 
-    /// Grimoire's Midnight Sun: the shared theme with Grimoire's own surfaces (its panels are the bar color in dark and
-    /// white in light, its borders the raised color) and its warning, which is the accent. Extras: tag, code and the
+    /// Grimoire's Quiet Studio (its Juice pick, direction 3, 5 Dec 2026): cool graphite grounds with a clear blue
+    /// accent, every value as drawn (`scripts/juice-palette` proposed no change) but dark raised, moved from the
+    /// mockup's `#282F3C` to `#242A35` so it sits under the line color, as separators on it need. info is the accent, as in the mockup;
+    /// record is warning. Cards are outlined in both appearances (journal days and page bodies sit in framed cards,
+    /// `CardDensity.roomy`). Titles are the system sans until Plus Jakarta Sans is bundled. Extras: tag, code and the
     /// code block's ground.
     static let grimoire = SharedTheme(
         name: "Grimoire",
         dark: Swatch(
-            background: RGB(0x0B1120), bar: RGB(0x0F172A), card: RGB(0x131D33),
-            field: RGB(0x18233D), raised: RGB(0x22304F), line: RGB(0x22304F),
-            text: RGB(0xE3E8F2), dim: RGB(0x9AA8C2), faint: RGB(0x6B7A96),
-            accent: RGB(0xFFCC33), accentBright: RGB(0xFFD95C), onAccent: RGB(0x0B1120),
-            done: RGB(0x7EE0A1), danger: RGB(0xFF6B6B), warning: RGB(0xFFCC33), info: RGB(0x6EA8FF), record: RGB(0xFFD95C)),
+            background: RGB(0x0E1014), bar: RGB(0x13161C), card: RGB(0x171B22),
+            field: RGB(0x1F242E), raised: RGB(0x242A35), line: RGB(0x262C38),
+            text: RGB(0xEDF0F5), dim: RGB(0x96A0B2), faint: RGB(0x677185),
+            accent: RGB(0x5FA8FF), accentBright: RGB(0x82BCFF), onAccent: RGB(0x0E1014),
+            done: RGB(0x64D99B), danger: RGB(0xF27272), warning: RGB(0xF2C15A), info: RGB(0x5FA8FF), record: RGB(0xF2C15A)),
         light: Swatch(
-            background: RGB(0xF3F5F9), bar: RGB(0xFFFFFF), card: RGB(0xFFFFFF),
-            field: RGB(0xE6EAF2), raised: RGB(0xE6EAF2), line: RGB(0xD3D9E6),
-            text: RGB(0x131B2E), dim: RGB(0x4A5670), faint: RGB(0x6B7A96),
-            accent: RGB(0x8A5D00), accentBright: RGB(0xA06C00), onAccent: RGB(0xFFFFFF),
-            done: RGB(0x1D7A45), danger: RGB(0xC23030), warning: RGB(0x8A5D00), info: RGB(0x1F5FC4), record: RGB(0x8A5D00)),
+            background: RGB(0xF4F5F7), bar: RGB(0xECEDF0), card: RGB(0xFFFFFF),
+            field: RGB(0xE6E8ED), raised: RGB(0xDFE2E8), line: RGB(0xD8DCE3),
+            text: RGB(0x11151C), dim: RGB(0x4C5566), faint: RGB(0x757F91),
+            accent: RGB(0x185ADB), accentBright: RGB(0x2468EC), onAccent: RGB(0xFFFFFF),
+            done: RGB(0x187544), danger: RGB(0xC42B2B), warning: RGB(0x946200), info: RGB(0x185ADB), record: RGB(0x946200)),
         extras: [
-            "tag": Extra(dark: RGB(0xC792EA), light: RGB(0x7A3FC4)),
-            "code": Extra(dark: RGB(0xFFA657), light: RGB(0xA24A00)),
-            "codeBackground": Extra(dark: RGB(0x131D33), light: RGB(0xE9EDF5), isSurface: true),
-        ])
+            "tag": Extra(dark: RGB(0xB794F4), light: RGB(0x6E3BB8)),
+            "code": Extra(dark: RGB(0xF09C67), light: RGB(0xA64714)),
+            "codeBackground": Extra(dark: RGB(0x1C212B), light: RGB(0xECEEF2), isSurface: true),
+        ],
+        cardStyle: .outlined)
 
     /// Practice's Nightshade: violet-black ground with one quiet violet light; light is the same violet on lavender
     /// paper. done is its sea-glass, danger its rose, warning and record its sand, info its dusk. Extras: the step-kind
