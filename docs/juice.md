@@ -28,7 +28,7 @@ account's credit was spent; topping it up is the owner's to do).
 |---|---|---|---|
 | 1 | Brief | app chat | **tested**: Sprig's brief sent to Juice on 5 Dec 2026 (below) |
 | 2 | Directions from Juice | app chat | **tested** once (one Sprig direction, `gen_kkjLBx73jyghmsaxmfzYUCmz`) |
-| 3 | A preview page and one question | app chat | rendering tested on the Sprig direction; the page and question: **untested** |
+| 3 | A preview page and one question | app chat | **tested** on Sprig's three directions (5 Dec): rendered, published, one dashboard question |
 | 4 | Send the pick here | app chat → shared-ui chat | tested once by hand (Almanac, 0.5.4) |
 | 5 | Palette out of the mockup | shared-ui chat | **tested**: `scripts/juice-palette` on Almanac's `design/juice/a.html` (below) |
 | 6 | Release | shared-ui chat | tested (0.5.4 to 0.5.8) |
@@ -125,9 +125,9 @@ of a pick is not allowed: the lint rules fail most of it, and the rest is review
 
 | App | Direction | Where it stands |
 |---|---|---|
-| Almanac | A, ivory serif | In the theme since 0.5.4 (values above), band 0.5.5. Libre Caslon Display is carried by SharedUI since 0.5.11 (his yes, 5 Dec). Not seen on a device |
+| Almanac | A, ivory serif | In the theme since 0.5.4 (values above), band 0.5.5, Libre Caslon Display carried by SharedUI since 0.5.11 (his yes, 5 Dec). Not seen on a device |
 | Forge | "Studio Glass" (his pick) | In the theme since 0.5.9: palette, glass cards, list rows and tiles, the ambient ground, glowing primary buttons (what changed from the mockup is in docs/adopting.md). Drawn offscreen in tests only; not yet built in Forge or seen on a device |
-| Sprig | Inbox topic grid (a test generation, `gen_kkjLBx73jyghmsaxmfzYUCmz`) | Not picked; a dashboard question asks which apps get a pass next |
+| Sprig | Three directions for Today and the Inbox (`gen_FUvUg1erZsBIyz9F_i6iqPJR` A, `gen__iJlSbLbRv3Hbh9LJjlQlE6k` B, `gen_CMy64uoLW7mXIxQx_1yxvFiO` C) | Waiting on his pick (dashboard question, C recommended). All three declared every role and `scripts/juice-palette` changed nothing. Whichever wins needs a topic color per chip, which `FilterChip` can't do yet |
 | Stacks | A, in its existing theme | Its components are 0.5.7 (SegmentedPill, Scrubber, ProgressLine, UndoToast); 0.5.8 makes the pill's thumb hold at large text sizes |
 
 ## First case: Almanac, direction A
