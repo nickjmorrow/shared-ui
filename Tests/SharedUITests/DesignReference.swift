@@ -112,7 +112,7 @@ enum DesignReference {
         * { box-sizing: border-box; }
         .button-primary, .button-secondary { display: flex; align-items: center; justify-content: center; width: 100%; min-height: \(px(ButtonMetrics.minHeight(.regular))); padding: 0 var(--space-m); border: 0; border-radius: var(--radius-card); font: 600 \(px(Font.TextStyle.headline.phoneSize)) var(--font-text); }
         .button-primary { background: linear-gradient(var(--color-accent-bright), var(--color-accent)); color: var(--color-on-accent); box-shadow: var(--button-glow, none); }
-        .button-secondary { background: var(--color-field); color: var(--color-accent); font-size: \(px(Font.TextStyle.subheadline.phoneSize)); }
+        .button-secondary { background: var(--field-fill, var(--color-field)); color: var(--color-accent); font-size: \(px(Font.TextStyle.subheadline.phoneSize)); }
         .button-secondary.destructive { color: var(--color-danger); box-shadow: inset 0 0 0 1px var(--color-danger); }
         .button-primary.compact, .button-secondary.compact { width: auto; display: inline-flex; }
         .button-primary.capsule { min-height: \(px(ButtonMetrics.pillHeight)); border-radius: 999px; font-size: \(px(Font.TextStyle.subheadline.phoneSize)); }
@@ -121,7 +121,7 @@ enum DesignReference {
         .stat-tile .role-caption { color: var(--color-dim); }
         .icon-tile { display: inline-flex; align-items: center; justify-content: center; width: \(px(IconTile.side)); height: \(px(IconTile.side)); border-radius: var(--radius-control); --tone: var(--color-accent); color: var(--tone); background: color-mix(in srgb, var(--tone) var(--soft-chip), transparent); font-size: \(px(Font.TextStyle.callout.phoneSize)); }
         .icon-tile.record { --tone: var(--color-record); } .icon-tile.info { --tone: var(--color-info); } .icon-tile.done { --tone: var(--color-done); }
-        .segmented-pill { display: flex; padding: \(px(SegmentedPillMetrics.inset)); border-radius: 999px; background: var(--color-field); }
+        .segmented-pill { display: flex; padding: \(px(SegmentedPillMetrics.inset)); border-radius: 999px; background: var(--field-fill, var(--color-field)); }
         .segmented-pill button { flex: 1; min-height: \(px(Target.minimum - 2 * SegmentedPillMetrics.inset)); border: 0; border-radius: 999px; background: transparent; color: var(--color-dim); font: 400 \(px(Font.TextStyle.subheadline.phoneSize)) var(--font-text); }
         .segmented-pill button.on { font-weight: 600; color: var(--color-text); background: color-mix(in srgb, var(--color-accent) var(--soft-mark), var(--color-field)); box-shadow: inset 0 0 0 1px var(--color-accent); transition: background var(--motion-standard); }
         .scrubber { position: relative; height: var(--target-minimum); }
@@ -136,7 +136,7 @@ enum DesignReference {
         .undo-toast .action { padding: 0 var(--space-s) 0 var(--space-l); }
         .undo-toast .divider { width: 1px; height: \(px(UndoToast.dividerHeight)); background: var(--color-line); }
         .undo-toast .dismiss { display: inline-flex; align-items: center; justify-content: center; width: var(--target-minimum); font-size: \(px(Font.TextStyle.caption.phoneSize)); }
-        .button-primary:disabled, .button-secondary:disabled { background: var(--color-field); color: var(--color-faint); }
+        .button-primary:disabled, .button-secondary:disabled { background: var(--field-fill, var(--color-field)); color: var(--color-faint); }
         .button-primary:active { background: var(--color-accent); transform: scale(var(--press-scale)); transition: transform var(--motion-press); }
         .chip { display: inline-flex; align-items: center; gap: var(--space-xs); padding: \(px(chip.vertical)) \(px(chip.horizontal)); border-radius: 999px; font: 600 \(px(chip.style.phoneSize)) var(--font-text); font-variant-numeric: tabular-nums; white-space: nowrap; --tone: var(--color-dim); color: var(--tone); background: color-mix(in srgb, var(--tone) var(--soft-chip), transparent); }
         .chip.accent { --tone: var(--color-accent); } .chip.done { --tone: var(--color-done); } .chip.danger { --tone: var(--color-danger); }
@@ -145,8 +145,8 @@ enum DesignReference {
         .chip.large { padding: \(px(large.vertical)) \(px(large.horizontal)); font-size: \(px(large.style.phoneSize)); }
         .chip.large.figure { font-family: var(--font-figure); }
         .chip.outlined { background: var(--color-card); color: var(--color-text); font-weight: 400; box-shadow: inset 0 0 0 1px var(--color-line); }
-        .chip.quiet { background: var(--color-field); color: var(--color-dim); }
-        .filter-chip { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: \(px(FilterChip.phoneHeight)); padding: var(--space-xs) var(--space-m); border: 0; border-radius: 999px; font: 400 \(px(Font.TextStyle.subheadline.phoneSize)) var(--font-text); background: var(--color-field); color: var(--color-text); white-space: nowrap; }
+        .chip.quiet { background: var(--field-fill, var(--color-field)); color: var(--color-dim); }
+        .filter-chip { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: \(px(FilterChip.phoneHeight)); padding: var(--space-xs) var(--space-m); border: 0; border-radius: 999px; font: 400 \(px(Font.TextStyle.subheadline.phoneSize)) var(--font-text); background: var(--field-fill, var(--color-field)); color: var(--color-text); white-space: nowrap; }
         .filter-chip.rounded { border-radius: var(--radius-control); }
         .filter-chip.on { font-weight: 600; background: var(--color-accent); color: var(--color-on-accent); }
         .filter-chip.soft.on { background: color-mix(in srgb, var(--color-accent) var(--soft-mark), transparent); color: var(--color-accent); }
@@ -160,7 +160,7 @@ enum DesignReference {
         .card.rows > .row + .row { border-top: 1px solid var(--color-line); }
         .card.hugs { display: inline-block; }
         .card.edged { padding-left: calc(\(px(CardDensity.compact.padding)) + var(--card-edge)); box-shadow: inset var(--card-edge) 0 0 0 var(--edge, var(--color-info)), var(--card-border), var(--card-shadow); }
-        .inset { display: inline-block; padding: var(--space-m); border-radius: var(--radius-control); background: var(--color-field); color: var(--color-text); }
+        .inset { display: inline-block; padding: var(--space-m); border-radius: var(--radius-control); background: var(--field-fill, var(--color-field)); color: var(--color-text); }
         .inset.compact { padding: var(--space-s); border-radius: var(--radius-small); }
         .row { display: flex; align-items: center; gap: var(--space-m); min-height: var(--target-minimum); padding: var(--space-m) var(--space-l); color: var(--color-text); }
         .row .value { margin-left: auto; color: var(--color-dim); }
@@ -209,6 +209,7 @@ enum DesignReference {
             func tint(_ opacity: Double) -> String { "color-mix(in srgb, \(hex(glass.tint)) \(percent(opacity)), transparent)" }
             out += "  --card-fill: \(tint(glass.fill));\n  --card-border: inset 0 0 0 1px \(tint(glass.border));\n"
             out += "  --card-radius: \(px(glass.radius));\n  --card-radius-compact: \(px(glass.compactRadius));\n"
+            out += "  --field-fill: \(tint(glass.tileFill));\n"
             out += "  --tile-fill: \(tint(glass.tileFill));\n  --tile-border: inset 0 0 0 1px \(tint(glass.border));\n  --tile-radius: \(px(glass.compactRadius));\n"
             if glass.buttonGlow > 0 {
                 out += "  --button-glow: 0 \(px(glass.buttonGlowY)) \(px(glass.buttonGlowRadius * 2)) color-mix(in srgb, \(accent) \(percent(glass.buttonGlow)), transparent);\n"
@@ -323,7 +324,7 @@ enum DesignReference {
         .type-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-m); }
         .measure { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); }
         .measure i { display: block; background: var(--color-accent); }
-        .measure i.corner { width: 44px; height: 44px; background: var(--color-field); box-shadow: inset 0 0 0 1px var(--color-line); }
+        .measure i.corner { width: 44px; height: 44px; background: var(--field-fill, var(--color-field)); box-shadow: inset 0 0 0 1px var(--color-line); }
         </style>
         </head>
         <body>
@@ -372,7 +373,7 @@ enum DesignReference {
         }
         text += "- Title face: \(titleName(theme)). Figure face: \(designName(theme.figureDesign)).\n"
         if let glass = theme.glass(for: .dark) {
-            text += "- Cards are glass: \(hex(glass.tint)) at \(percent(glass.fill)) over the screen with a 1 pt hairline of it at \(percent(glass.border)), radius \(Int(glass.radius)) (compact cards and stat tiles \(Int(glass.compactRadius)), tiles \(hex(glass.tint)) at \(percent(glass.tileFill))); card and field above are their solid equivalents. No backdrop blur. Primary buttons glow: the accent at \(percent(glass.buttonGlow)), \(Int(glass.buttonGlowRadius * 2)) blur, \(Int(glass.buttonGlowY)) down.\n"
+            text += "- Cards are glass: \(hex(glass.tint)) at \(percent(glass.fill)) over the screen with a 1 pt hairline of it at \(percent(glass.border)), radius \(Int(glass.radius)) (compact cards and stat tiles \(Int(glass.compactRadius))). Fields, secondary buttons and stat tiles are \(hex(glass.tint)) at \(percent(glass.tileFill)) inside a card; card and field above are their solid equivalents. No backdrop blur. Primary buttons glow: the accent at \(percent(glass.buttonGlow)), \(Int(glass.buttonGlowRadius * 2)) blur, \(Int(glass.buttonGlowY)) down (\(percent(glass.compactGlowScale)) of that under a button inside a row). A bar on the bottom edge fades from clear into the ground, never a flat strip.\n"
         }
         if let ambient = theme.ambient(for: .dark) {
             text += "- The screen ground is a vertical gradient \(hex(ambient.top)) to \(hex(ambient.bottom)) with the accent glowing at \(percent(ambient.glow)), centered \(percent(ambient.glowX)) across and \(percent(ambient.glowY)) down, faded out by \(percent(ambient.reach)) of the way to the farthest corner.\n"

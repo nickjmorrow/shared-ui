@@ -37,6 +37,8 @@ It is written for coding agents as much as people: [AGENTS.md](AGENTS.md) is the
 | `SectionLabel` | Small-capitals group label with an optional count |
 | `EmptyState` | `ContentUnavailableView` in the theme |
 | `.sharedTheme(_:)`, `.themeOnly(_:)`, `.listSurface()`, `.screenSurface()` | Root look; the theme without a painted ground (widgets, toolbars); themed lists and screens |
+| `.bottomBarSurface()` | The ground under a button on the bottom edge: the bar color, or a fade into a glass theme's ground |
+| `ThemeColor.accent.onField` | A role as text on the field color; in a glass theme nudged until it reads there (secondary buttons use it) |
 | `DisplayFormat` | "Today / Tomorrow / Yesterday / Nov 5" (or "Wed, Nov 5"), "3 min ago", "1h 5m", "a · b · c" |
 
 Every component has a `#Preview`. Tests check every theme's contrast for each text-on-fill pair (WCAG 2), the formatting and the token math, and lay out the components for real (tap areas, button heights, the stat row turning into a column at accessibility sizes). They run on macOS and, in CI and with `scripts/check --ios`, on an iOS simulator.
@@ -45,13 +47,13 @@ Every component has a `#Preview`. Tests check every theme's contrast for each te
 
 [docs/adopting.md](docs/adopting.md) is the full recipe. In short:
 
-1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.5.9")`, or `packages:` in an XcodeGen `project.yml`.
+1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.5.10")`, or `packages:` in an XcodeGen `project.yml`.
 2. Set `.sharedTheme(.<app>)` on the root view.
 3. Make the app's old `Theme` enum pass through to the shared values (`SharedTheme.<app>.color(.background)`), so every screen draws from SharedUI at once with nothing changing on screen.
 4. Copy the lint rules and checker into the app with `lint/sync <app folder>`, and run `lint/shared-ui/shared-ui-lint <UI folders>` from the app's `scripts/check`. It applies [the rules](lint/consumer.swiftlint.yml) and fails on suppressions not listed in the app's `lint/suppressions.allow`, which can also leave a file out of the rules (`file | exclude | reason`). The copy carries a hash, so a rule weakened inside an app fails that app's check.
 5. Replace what the rules flag, then swap in the shared components, one screen at a time.
 
-To release, tag `main` (`git tag -a 0.5.9 -m …`), push the tag, then in each app bump `from:`, update `Package.resolved` and run `lint/sync` again. What each app can drop on the way from 0.4.0 to 0.5.0, from 0.5.0 to 0.5.1, from 0.5.1 to 0.5.2, from 0.5.2 to 0.5.3, from 0.5.3 to 0.5.4, from 0.5.4 to 0.5.5, from 0.5.5 to 0.5.6, from 0.5.6 to 0.5.7, from 0.5.7 to 0.5.8, and from 0.5.8 to 0.5.9, is at the end of [docs/adopting.md](docs/adopting.md). A redesign from a design tool starts from the generated reference in [docs/reference](docs/reference): see [docs/juice.md](docs/juice.md).
+To release, tag `main` (`git tag -a 0.5.10 -m …`), push the tag, then in each app bump `from:`, update `Package.resolved` and run `lint/sync` again. What each app can drop on the way from 0.4.0 to 0.5.0, from 0.5.0 to 0.5.1, from 0.5.1 to 0.5.2, from 0.5.2 to 0.5.3, from 0.5.3 to 0.5.4, from 0.5.4 to 0.5.5, from 0.5.5 to 0.5.6, from 0.5.6 to 0.5.7, from 0.5.7 to 0.5.8, from 0.5.8 to 0.5.9, and from 0.5.9 to 0.5.10, is at the end of [docs/adopting.md](docs/adopting.md). A redesign from a design tool starts from the generated reference in [docs/reference](docs/reference): see [docs/juice.md](docs/juice.md).
 
 ## Working on it
 

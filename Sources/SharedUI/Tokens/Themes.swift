@@ -39,7 +39,7 @@ public extension SharedTheme {
             "brass": Extra(dark: RGB(0xC9A85C), on: "plateInk"),
         ],
         cardStyle: .glass,
-        glass: Glass(tint: RGB(0xFFF8F0), fill: 0.045, tileFill: 0.07, border: 0.10, buttonGlow: 0.35),
+        glass: Glass(tint: RGB(0xFFF8F0), fill: 0.045, tileFill: 0.07, border: 0.10, buttonGlow: 0.35, compactGlowScale: 0.4),
         ambient: Ambient(top: RGB(0x100D0C), bottom: RGB(0x070606), glow: 0.13, glowX: 0.82, glowY: 0.08, reach: 0.46))
 
     /// Coinbox's ember: indigo ink with a fire accent, gold for warnings and records, rounded money figures. Dark only.

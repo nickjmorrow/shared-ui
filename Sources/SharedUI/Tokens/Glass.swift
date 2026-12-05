@@ -14,7 +14,8 @@ public extension SharedTheme {
         public var tint: RGB
         /// The card's fill: the tint at this opacity.
         public var fill: Double
-        /// A `StatTile`'s fill inside a card: the tint at this opacity, so the tile sits above the card as field does.
+        /// The field role's fill (inputs, secondary buttons, inset surfaces, the pill's track) and a `StatTile`'s:
+        /// the tint at this opacity, so it sits above the card as an opaque field does.
         public var tileFill: Double
         /// The hairline around a card and a tile: the tint at this opacity.
         public var border: Double
@@ -27,10 +28,13 @@ public extension SharedTheme {
         public var buttonGlow: Double
         public var buttonGlowRadius: CGFloat
         public var buttonGlowY: CGFloat
+        /// The glow under a compact primary button (a row's Start), as a fraction of `buttonGlow`: 1 is the same glow,
+        /// lower is softer where several sit stacked in a list.
+        public var compactGlowScale: Double
 
         public init(tint: RGB, fill: Double, tileFill: Double, border: Double, radius: CGFloat = Radius.widget,
                     compactRadius: CGFloat = Radius.widgetInset, buttonGlow: Double = 0, buttonGlowRadius: CGFloat = 9,
-                    buttonGlowY: CGFloat = 6) {
+                    buttonGlowY: CGFloat = 6, compactGlowScale: Double = 1) {
             self.tint = tint
             self.fill = fill
             self.tileFill = tileFill
@@ -40,6 +44,7 @@ public extension SharedTheme {
             self.buttonGlow = buttonGlow
             self.buttonGlowRadius = buttonGlowRadius
             self.buttonGlowY = buttonGlowY
+            self.compactGlowScale = compactGlowScale
         }
 
         /// The corners of a card at a density.
@@ -47,7 +52,7 @@ public extension SharedTheme {
 
         /// What a glass card's fill comes to over a ground.
         public func card(over ground: RGB) -> RGB { tint.blended(over: ground, opacity: fill) }
-        /// What a `StatTile`'s fill comes to inside a glass card over a ground.
+        /// What a field or a `StatTile`'s fill comes to inside a glass card over a ground.
         public func tile(over ground: RGB) -> RGB { tint.blended(over: card(over: ground), opacity: tileFill) }
     }
 
@@ -86,6 +91,26 @@ public extension SharedTheme {
             let far = [CGPoint(x: 0, y: 0), CGPoint(x: size.width, y: 0), CGPoint(x: 0, y: size.height), CGPoint(x: size.width, y: size.height)]
                 .map { hypot($0.x - x, $0.y - y) }.max() ?? 0
             return far * reach
+        }
+    }
+
+    /// Every ground a glass card can sit on in an appearance: the flat background, and where there is an ambient
+    /// ground, both ends of its gradient and the glow's center.
+    func grounds(for scheme: ColorScheme) -> [RGB] {
+        let swatch = swatch(for: scheme)
+        guard let ambient = ambient(for: scheme) else { return [swatch.background] }
+        return [swatch.background, ambient.top, ambient.bottom, ambient.peak(accent: swatch.accent)]
+    }
+
+    /// A role's color as text on the field: the role itself, or in a glass theme the role nudged toward the text
+    /// color (in twentieths) until it reads at 4.5:1 on a see-through field inside a card over every ground. What a
+    /// secondary button's label is drawn in; `ThemeColor.accent.onField` for other text on a field.
+    func fieldInk(_ role: ColorRole, for scheme: ColorScheme) -> RGB {
+        let swatch = swatch(for: scheme)
+        // Text already reads; faint is for what is disabled, which must not start to read; onAccent sits on the accent.
+        guard let glass = glass(for: scheme), ![.text, .faint, .onAccent].contains(role) else { return swatch[role] }
+        return grounds(for: scheme).reduce(swatch[role]) { ink, ground in
+            ink.readable(on: glass.tile(over: ground), toward: swatch.text)
         }
     }
 
@@ -132,13 +157,35 @@ struct ButtonGlow: ViewModifier {
     @Environment(\.sharedTheme) private var theme
     @Environment(\.colorScheme) private var scheme
     let isOn: Bool
+    var compact = false
 
     func body(content: Content) -> some View {
         if isOn, let glass = theme.glass(for: scheme), glass.buttonGlow > 0 {
-            content.shadow(color: theme.swatch(for: scheme).accent.color.opacity(glass.buttonGlow),
-                           radius: glass.buttonGlowRadius, y: glass.buttonGlowY)
+            let scale = compact ? glass.compactGlowScale : 1
+            content.shadow(color: theme.swatch(for: scheme).accent.color.opacity(glass.buttonGlow * scale),
+                           radius: glass.buttonGlowRadius * (compact ? max(0.5, scale) : 1), y: glass.buttonGlowY * scale)
         } else {
             content
+        }
+    }
+}
+
+/// The ground under a bottom bar: see `View.bottomBarSurface()`.
+struct BottomBarGround: ViewModifier {
+    @Environment(\.sharedTheme) private var theme
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        if let ambient = theme.ambient(for: scheme) {
+            content.background {
+                LinearGradient(stops: [.init(color: ambient.bottom.color.opacity(0), location: 0),
+                                       .init(color: ambient.bottom.color, location: 0.45)],
+                               startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea(edges: .bottom)
+                    .accessibilityHidden(true)
+            }
+        } else {
+            content.background(ThemeColor.bar, ignoresSafeAreaEdges: .bottom)
         }
     }
 }

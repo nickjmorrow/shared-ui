@@ -67,7 +67,7 @@
 * { box-sizing: border-box; }
 .button-primary, .button-secondary { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 0 var(--space-m); border: 0; border-radius: var(--radius-card); font: 600 17px var(--font-text); }
 .button-primary { background: linear-gradient(var(--color-accent-bright), var(--color-accent)); color: var(--color-on-accent); box-shadow: var(--button-glow, none); }
-.button-secondary { background: var(--color-field); color: var(--color-accent); font-size: 15px; }
+.button-secondary { background: var(--field-fill, var(--color-field)); color: var(--color-accent); font-size: 15px; }
 .button-secondary.destructive { color: var(--color-danger); box-shadow: inset 0 0 0 1px var(--color-danger); }
 .button-primary.compact, .button-secondary.compact { width: auto; display: inline-flex; }
 .button-primary.capsule { min-height: 32px; border-radius: 999px; font-size: 15px; }
@@ -76,7 +76,7 @@
 .stat-tile .role-caption { color: var(--color-dim); }
 .icon-tile { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: var(--radius-control); --tone: var(--color-accent); color: var(--tone); background: color-mix(in srgb, var(--tone) var(--soft-chip), transparent); font-size: 16px; }
 .icon-tile.record { --tone: var(--color-record); } .icon-tile.info { --tone: var(--color-info); } .icon-tile.done { --tone: var(--color-done); }
-.segmented-pill { display: flex; padding: 2px; border-radius: 999px; background: var(--color-field); }
+.segmented-pill { display: flex; padding: 2px; border-radius: 999px; background: var(--field-fill, var(--color-field)); }
 .segmented-pill button { flex: 1; min-height: 40px; border: 0; border-radius: 999px; background: transparent; color: var(--color-dim); font: 400 15px var(--font-text); }
 .segmented-pill button.on { font-weight: 600; color: var(--color-text); background: color-mix(in srgb, var(--color-accent) var(--soft-mark), var(--color-field)); box-shadow: inset 0 0 0 1px var(--color-accent); transition: background var(--motion-standard); }
 .scrubber { position: relative; height: var(--target-minimum); }
@@ -91,7 +91,7 @@
 .undo-toast .action { padding: 0 var(--space-s) 0 var(--space-l); }
 .undo-toast .divider { width: 1px; height: 20px; background: var(--color-line); }
 .undo-toast .dismiss { display: inline-flex; align-items: center; justify-content: center; width: var(--target-minimum); font-size: 12px; }
-.button-primary:disabled, .button-secondary:disabled { background: var(--color-field); color: var(--color-faint); }
+.button-primary:disabled, .button-secondary:disabled { background: var(--field-fill, var(--color-field)); color: var(--color-faint); }
 .button-primary:active { background: var(--color-accent); transform: scale(var(--press-scale)); transition: transform var(--motion-press); }
 .chip { display: inline-flex; align-items: center; gap: var(--space-xs); padding: 2px 8px; border-radius: 999px; font: 600 12px var(--font-text); font-variant-numeric: tabular-nums; white-space: nowrap; --tone: var(--color-dim); color: var(--tone); background: color-mix(in srgb, var(--tone) var(--soft-chip), transparent); }
 .chip.accent { --tone: var(--color-accent); } .chip.done { --tone: var(--color-done); } .chip.danger { --tone: var(--color-danger); }
@@ -100,8 +100,8 @@
 .chip.large { padding: 4px 12px; font-size: 17px; }
 .chip.large.figure { font-family: var(--font-figure); }
 .chip.outlined { background: var(--color-card); color: var(--color-text); font-weight: 400; box-shadow: inset 0 0 0 1px var(--color-line); }
-.chip.quiet { background: var(--color-field); color: var(--color-dim); }
-.filter-chip { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 32px; padding: var(--space-xs) var(--space-m); border: 0; border-radius: 999px; font: 400 15px var(--font-text); background: var(--color-field); color: var(--color-text); white-space: nowrap; }
+.chip.quiet { background: var(--field-fill, var(--color-field)); color: var(--color-dim); }
+.filter-chip { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 32px; padding: var(--space-xs) var(--space-m); border: 0; border-radius: 999px; font: 400 15px var(--font-text); background: var(--field-fill, var(--color-field)); color: var(--color-text); white-space: nowrap; }
 .filter-chip.rounded { border-radius: var(--radius-control); }
 .filter-chip.on { font-weight: 600; background: var(--color-accent); color: var(--color-on-accent); }
 .filter-chip.soft.on { background: color-mix(in srgb, var(--color-accent) var(--soft-mark), transparent); color: var(--color-accent); }
@@ -115,7 +115,7 @@
 .card.rows > .row + .row { border-top: 1px solid var(--color-line); }
 .card.hugs { display: inline-block; }
 .card.edged { padding-left: calc(12px + var(--card-edge)); box-shadow: inset var(--card-edge) 0 0 0 var(--edge, var(--color-info)), var(--card-border), var(--card-shadow); }
-.inset { display: inline-block; padding: var(--space-m); border-radius: var(--radius-control); background: var(--color-field); color: var(--color-text); }
+.inset { display: inline-block; padding: var(--space-m); border-radius: var(--radius-control); background: var(--field-fill, var(--color-field)); color: var(--color-text); }
 .inset.compact { padding: var(--space-s); border-radius: var(--radius-small); }
 .row { display: flex; align-items: center; gap: var(--space-m); min-height: var(--target-minimum); padding: var(--space-m) var(--space-l); color: var(--color-text); }
 .row .value { margin-left: auto; color: var(--color-dim); }
@@ -221,7 +221,7 @@ body { margin: 0; display: flex; flex-wrap: wrap; align-items: flex-start; backg
 .type-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-m); }
 .measure { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); }
 .measure i { display: block; background: var(--color-accent); }
-.measure i.corner { width: 44px; height: 44px; background: var(--color-field); box-shadow: inset 0 0 0 1px var(--color-line); }
+.measure i.corner { width: 44px; height: 44px; background: var(--field-fill, var(--color-field)); box-shadow: inset 0 0 0 1px var(--color-line); }
 </style>
 </head>
 <body>

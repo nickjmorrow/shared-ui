@@ -599,3 +599,32 @@ What Forge still draws itself:
 |---|---|
 | Forge | bump; check the screens in the simulator, then on the phone with Reduce Transparency on and off |
 | others | nothing needed; bump with the next release |
+
+## Moving from 0.5.9 to 0.5.10
+
+Additive in the API. Only Forge draws differently. Bump `from:` to `0.5.10`, update `Package.resolved`, run
+`lint/sync` (the rules are unchanged). These are fixes from Forge's first real use of Studio Glass.
+
+- **Fields are glass too.** In a glass theme, `ThemeColor.field` is the cream tint at 7% (as a stat tile is), so
+  inputs, secondary buttons, inset surfaces and the pill's track no longer show as dark holes in a glass card.
+  Under Reduce Transparency they are the opaque field again.
+- **Accent text on a field: `ThemeColor.accent.onField`.** A see-through field inside a card under the glow is
+  brighter than the opaque one, and the accent reads only 3.7:1 there. `onField` nudges the role toward the text
+  color just enough (Forge's accent `FF4B0C` becomes `FC7442` on a field). Secondary buttons use it already; use it
+  for any accent or status text you put on `ThemeColor.field`. In every other theme it is the role unchanged.
+- **`.bottomBarSurface()`** for a button on the bottom edge (`.safeAreaInset(edge: .bottom)`): the bar color through
+  the home indicator, or in Forge a fade from clear into the gradient's bottom color. Replaces `.background(.bar)`,
+  which drew a flat strip across the glow.
+- **Row buttons glow softer.** A compact primary (a row's Start) glows at 40% of the big button's glow
+  (`Glass.compactGlowScale`); a dashboard question asks him whether to keep that.
+- **Don't paint the screen yourself.** `.background(ThemeColor.background)` on a screen hides a glass theme's
+  glow; use `.screenSurface()` (or `.listSurface()` on a List). It draws the same in every other theme, so it is
+  safe to switch now. Sites today: practice 13, grimoire 8, haunt 5, sprig 5, stacks 4, and one each in almanac,
+  cauldron, ledger and tend (some may be a sheet or a cell rather than a screen: check each).
+- **Not changed:** the Mac sidebar and the list column keep their system or flat grounds; only the detail pane
+  glows. Reduce Transparency has been checked in tests only, not on a device.
+
+| App | 0.5.10 |
+|---|---|
+| Forge | bump; Done on the summary to `.bottomBarSurface()`; any accent text on a field to `.onField` |
+| others | nothing needed; move screen grounds to `.screenSurface()` when next on the code |

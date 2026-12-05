@@ -79,6 +79,11 @@ struct ButtonBody: View {
         return destructive ? .danger : .accent
     }
 
+    /// The label's style: a secondary button's sits on the field, so in a glass theme it reads there.
+    static func label(_ role: ColorRole) -> AnyShapeStyle {
+        role == .accent || role == .danger ? AnyShapeStyle(FieldInk(role: role)) : AnyShapeStyle(ThemeColor(role))
+    }
+
     /// The role of the 1 pt outline, if the button has one. A destructive secondary button is outlined in the
     /// danger color, so it differs from the button beside it in form as well as hue: in a theme whose accent is
     /// red, the two colors alone are too close to tell apart.
@@ -93,12 +98,12 @@ struct ButtonBody: View {
         PressBody(configuration: configuration) {
             configuration.label
                 .modifier(RoleFont(style: kind == .primary && !small && !capsule ? .headline : .subheadline, weight: .semibold))
-                .foregroundStyle(ThemeColor(Self.ink(primary: kind == .primary, destructive: configuration.role == .destructive, isEnabled: isEnabled)))
+                .foregroundStyle(Self.label(Self.ink(primary: kind == .primary, destructive: configuration.role == .destructive, isEnabled: isEnabled)))
                 .frame(maxWidth: fills ? .infinity : nil, minHeight: ButtonMetrics.drawnHeight(controlSize, capsule: capsule, fills: fills))
                 .padding(.horizontal, small ? Space.s : Space.m)
                 .background {
                     if kind == .primary, isEnabled {
-                        PrimaryFill(pressed: configuration.isPressed, shape: fill).modifier(ButtonGlow(isOn: true))
+                        PrimaryFill(pressed: configuration.isPressed, shape: fill).modifier(ButtonGlow(isOn: true, compact: !fills))
                     } else {
                         fill.fill(configuration.isPressed && isEnabled ? ThemeColor.raised : ThemeColor.field)
                     }

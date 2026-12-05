@@ -55,6 +55,32 @@ struct GlassTests {
         }
     }
 
+    /// What a field carries (an input's text, a secondary button's accent label, a placeholder) reads on the
+    /// see-through field inside a glass card, over every ground.
+    @Test func aGlassFieldReadsOverEveryGround() {
+        let onField = SharedTheme.contrastPairs.filter { $0.bg == .field }
+        #expect(!onField.isEmpty)
+        for (name, ground) in grounds {
+            let field = glass.tile(over: ground)
+            for pair in onField {
+                let ratio = theme.fieldInk(pair.fg, for: .dark).contrast(with: field)
+                #expect(ratio >= pair.minimum, "\(pair) over \(name): \(ratio)")
+            }
+            #expect(swatch.text.contrast(with: field) >= 7, "text in a field over \(name)")
+        }
+    }
+
+    /// Field ink moves only as far as it must: unchanged without glass, and the accent stays an orange.
+    @Test func fieldInkMovesOnlyWhereGlassNeedsIt() {
+        for role in ColorRole.allCases {
+            #expect(SharedTheme.midnightSun.fieldInk(role, for: .dark) == SharedTheme.midnightSun.dark[role])
+        }
+        #expect(theme.fieldInk(.text, for: .dark) == swatch.text)
+        #expect(theme.fieldInk(.dim, for: .dark) == swatch.dim)
+        let ink = theme.fieldInk(.accent, for: .dark)
+        #expect(ink != swatch.accent && ink.red > ink.green && ink.green > ink.blue)
+    }
+
     /// What sits on the screen's own ground (section labels, the title, warnings) reads on all of it.
     @Test func theAmbientGroundReads() {
         let onGround = SharedTheme.contrastPairs.filter { $0.bg == .background }

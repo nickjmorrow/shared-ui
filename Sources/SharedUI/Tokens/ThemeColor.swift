@@ -11,8 +11,17 @@ public struct ThemeColor: ShapeStyle, Sendable, Hashable {
     public func resolve(in environment: EnvironmentValues) -> Color {
         let theme = environment.sharedTheme
         if theme.systemRoles.contains(role), let system = role.systemColor { return system }
+        // In a glass theme the field is see-through like the card it sits in (opaque under Reduce Transparency).
+        if role == .field, !environment.accessibilityReduceTransparency, let glass = theme.glass(for: environment.colorScheme) {
+            return glass.tint.color.opacity(glass.tileFill)
+        }
         return theme.swatch(for: environment.colorScheme)[role].color
     }
+
+    /// The role as text on the field color: the role itself, except in a glass theme, where the see-through field
+    /// over a glowing ground can pull it under 4.5:1 and it is nudged toward the text color (`SharedTheme.fieldInk`).
+    /// For accent or status text inside an input or on a field-colored block; secondary buttons already use it.
+    public var onField: FieldInk { FieldInk(role: role) }
 
     /// The color as a view filling its space, for APIs that take a view. `ThemeColor.card.view` as a list row's
     /// background is the glass fill in a theme whose cards are glass (opaque under Reduce Transparency).
@@ -183,6 +192,12 @@ public extension View {
     /// For a scrolling screen that is not a `List`: the theme's screen ground behind it (its ambient gradient and
     /// glow where it has one).
     func screenSurface() -> some View { modifier(ScreenGround()) }
+
+    /// For what sits on the bottom edge over a scrolling screen (a Done button in `.safeAreaInset(edge: .bottom)`):
+    /// the bar color down through the home indicator, or, over an ambient ground, the gradient's bottom color fading
+    /// in from clear, so the bar melts into the screen instead of standing out as a flat strip. Use it in place of
+    /// `.background(.bar)` or `.background(ThemeColor.bar)`.
+    func bottomBarSurface() -> some View { modifier(BottomBarGround()) }
 }
 
 public extension SharedTheme {
@@ -242,5 +257,18 @@ struct RoleFill: View {
         } else {
             Rectangle().fill(ThemeColor(role))
         }
+    }
+}
+
+/// A role as text on the field color: see `ThemeColor.onField`.
+public struct FieldInk: ShapeStyle, Sendable, Hashable {
+    public let role: ColorRole
+
+    public func resolve(in environment: EnvironmentValues) -> Color {
+        let theme = environment.sharedTheme
+        if environment.accessibilityReduceTransparency || theme.glass(for: environment.colorScheme) == nil {
+            return ThemeColor(role).resolve(in: environment)
+        }
+        return theme.fieldInk(role, for: environment.colorScheme).color
     }
 }
