@@ -9,6 +9,9 @@ public struct FilterChip: View {
         case solid
         /// On is an accent tint with an accent label: one of several things that are on, or a search term.
         case soft
+        /// On is the soft look with an accent outline; off is a thin outline with no fill: a row of things shown
+        /// and hidden, where an off chip should recede.
+        case outlined
     }
 
     public enum Outline: Sendable, CaseIterable {
@@ -29,6 +32,7 @@ public struct FilterChip: View {
     let outline: Outline
     let strikesWhenOff: Bool
     let action: @MainActor () -> Void
+    private var longPress: (label: String, action: @MainActor () -> Void)?
 
     /// `detail` is a count or amount after the title. `trailingSystemImage` is a symbol at the end: "xmark" on a
     /// search term a tap removes, "chevron.down" on a chip that opens a menu. `strikesWhenOff` strikes the title
@@ -47,6 +51,14 @@ public struct FilterChip: View {
         self.action = action
     }
 
+    /// Adds a second action on a long press (iPhone and iPad), offered to VoiceOver and other platforms as an action
+    /// named `label` ("Show only these"). The tap still runs the chip's own action, and never after a long press.
+    public func onLongPress(_ label: String, perform action: @escaping @MainActor () -> Void) -> FilterChip {
+        var chip = self
+        chip.longPress = (label, action)
+        return chip
+    }
+
     /// How tall the chip draws: 32 pt, or 28 and 22 on the Mac at the regular and small control sizes.
     public static func height(_ controlSize: ControlSize) -> CGFloat {
         #if os(macOS)
@@ -56,7 +68,9 @@ public struct FilterChip: View {
         #endif
     }
 
-    /// How tall the tap area is: Apple's 44 pt where fingers tap, the drawn height on the Mac.
+    /// How tall the tap area is: Apple's 44 pt where fingers tap, the drawn height on the Mac. The chip takes this
+    /// much room in a layout, so on iPhone a bar of chips is 44 pt tall with 6 pt of clear space above and below
+    /// the drawn 32: take that off the bar's own vertical padding.
     public static func hitHeight(_ controlSize: ControlSize) -> CGFloat {
         #if os(macOS)
         height(controlSize)
@@ -76,33 +90,64 @@ public struct FilterChip: View {
         return look == .solid ? AnyShapeStyle(ThemeColor.accent) : AnyShapeStyle(ThemeColor.accent.soft(.mark))
     }
 
+    private var isClear: Bool { look == .outlined && !(isOn && isEnabled) }
+    private var border: ThemeColor { isOn && isEnabled ? .accent : .line }
+
     private var shape: AnyShape {
         // A wrapped title in a capsule loses its corners, so big text gets a rounded rectangle.
         outline == .rounded || typeSize.isAccessibilitySize
             ? AnyShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous)) : AnyShape(Capsule())
     }
 
-    public var body: some View {
-        Button(action: action) {
-            HStack(spacing: Space.xs) {
-                if let systemImage { Image(systemName: systemImage).imageScale(.small) }
-                Text(title)
-                    .strikethrough(strikesWhenOff && !isOn)
-                    .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
-                    .multilineTextAlignment(.leading)
-                if let detail { Text(detail).monospacedDigit().opacity(0.75) }
-                if let trailingSystemImage { Image(systemName: trailingSystemImage).imageScale(.small).fontWeight(.semibold) }
-            }
-            .modifier(RoleFont(style: .subheadline, weight: isOn ? .semibold : .regular))
-            .foregroundStyle(isEnabled ? ThemeColor(Self.ink(isOn: isOn, look: look, strikesWhenOff: strikesWhenOff)) : ThemeColor.faint)
-            .padding(.horizontal, Space.m)
-            .padding(.vertical, Space.xs)
-            .frame(minHeight: Self.height(controlSize))
-            .background(fill, in: shape)
-            .frame(minHeight: Self.hitHeight(controlSize))
+    private var label: some View {
+        HStack(spacing: Space.xs) {
+            if let systemImage { Image(systemName: systemImage).imageScale(.small) }
+            Text(title)
+                .strikethrough(strikesWhenOff && !isOn)
+                .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                .multilineTextAlignment(.leading)
+            if let detail { Text(detail).monospacedDigit().opacity(0.75) }
+            if let trailingSystemImage { Image(systemName: trailingSystemImage).imageScale(.small).fontWeight(.semibold) }
         }
-        .buttonStyle(.pressable)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .modifier(RoleFont(style: .subheadline, weight: isOn ? .semibold : .regular))
+        .foregroundStyle(isEnabled ? ThemeColor(Self.ink(isOn: isOn, look: look, strikesWhenOff: strikesWhenOff)) : ThemeColor.faint)
+        .padding(.horizontal, Space.m)
+        .padding(.vertical, Space.xs)
+        .frame(minHeight: Self.height(controlSize))
+        .background(isClear ? AnyShapeStyle(.clear) : fill, in: shape)
+        .overlay { if look == .outlined { shape.stroke(border, lineWidth: 1) } }
+        .frame(minHeight: Self.hitHeight(controlSize))
+    }
+
+    public var body: some View {
+        #if os(iOS)
+        if let longPress {
+            // A button would also run its tap when a long press ends, so the two gestures are taken by hand and
+            // the chip tells VoiceOver it is a button itself.
+            label
+                .contentShape(Rectangle())
+                .onTapGesture { if isEnabled { action() } }
+                .onLongPressGesture { if isEnabled { longPress.action() } }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+                .accessibilityAction { action() }
+                .accessibilityAction(named: longPress.label) { longPress.action() }
+        } else {
+            button
+        }
+        #else
+        if let longPress {
+            button.accessibilityAction(named: longPress.label) { longPress.action() }
+        } else {
+            button
+        }
+        #endif
+    }
+
+    private var button: some View {
+        Button(action: action) { label }
+            .buttonStyle(.pressable)
+            .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 
@@ -124,6 +169,11 @@ public struct FilterChip: View {
             FilterChip("Rounded", isOn: true, outline: .rounded) {}
             FilterChip("Off", isOn: false, outline: .rounded) {}
             FilterChip("Disabled", isOn: true) {}.disabled(true)
+        }
+        HStack {
+            FilterChip("Shown", detail: "3", isOn: true, look: .outlined) {}
+            FilterChip("Hidden", detail: "1", isOn: false, look: .outlined, strikesWhenOff: true) {}
+                .onLongPress("Show only these") {}
         }
     }
     .padding(Space.l)

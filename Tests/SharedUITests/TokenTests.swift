@@ -153,6 +153,8 @@ struct FilterChipTests {
         #expect(FilterChip.ink(isOn: true, look: .soft) == .accent)
         #expect(FilterChip.ink(isOn: false, look: .solid) == .text)
         #expect(FilterChip.ink(isOn: false, look: .soft, strikesWhenOff: true) == .dim)
+        #expect(FilterChip.ink(isOn: true, look: .outlined) == .accent)
+        #expect(FilterChip.ink(isOn: false, look: .outlined) == .text)
     }
 
     /// A soft chip's accent label sits on the accent's mark tint over a field: it must still read.
@@ -188,5 +190,12 @@ struct OverlayStepTests {
         #expect(ThemeOverlay.lift.opacity == 0.12)
         #expect(ThemeOverlay.lift.opacity < ThemeOverlay.shadow.opacity)
         #expect(ThemeOverlay.allCases.count == 4)
+    }
+}
+
+struct ChipFigureTests {
+    @Test func aNumberIsAFigureAndWordsAreNot() {
+        for text in ["$147.40", "-12", "3:05", "1,234", "42%"] { #expect(Chip.isFigure(text), "\(text)") }
+        for text in ["Today", "3 left", "PR", "", "—", "$1.2k"] { #expect(!Chip.isFigure(text), "\(text)") }
     }
 }

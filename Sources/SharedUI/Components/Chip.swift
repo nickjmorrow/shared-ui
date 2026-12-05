@@ -32,6 +32,7 @@ public struct Chip: View {
     }
 
     private enum Paint { case tone(Tone), custom(Color) }
+    private enum Look { case standard, outlined, quiet }
 
     @Environment(\.self) private var environment
     let text: String
@@ -41,6 +42,7 @@ public struct Chip: View {
     let filled: Bool
     let size: Size
     private var iconOnly = false
+    private var look = Look.standard
 
     /// `filled: false` (the default) is a soft tint behind colored text; `filled: true` is a solid fill, for the one
     /// chip on a row that must stand out. `trailingSystemImage` is a symbol after the text: "chevron.down" on a chip
@@ -75,6 +77,28 @@ public struct Chip: View {
         iconOnly = true
     }
 
+    /// The chip as a thin outline on the card color with regular-weight text: a `Menu`'s label in a filter bar, or a
+    /// tag that should sit quietly. A neutral chip's text is the text color; other tones keep their color.
+    public func outlined() -> Chip {
+        var chip = self
+        chip.look = .outlined
+        return chip
+    }
+
+    /// The chip as dim text on the field color: an amount or state that is empty ("$0.00", "None"), beside filled
+    /// chips for the ones that aren't.
+    public func quiet() -> Chip {
+        var chip = self
+        chip.look = .quiet
+        return chip
+    }
+
+    /// Whether a chip's text is a number ("$147.40", "-12", "3:05"): it has a digit and no letters. A large chip
+    /// sets such text in the theme's figure design.
+    public static func isFigure(_ text: String) -> Bool {
+        text.contains(where: \.isNumber) && !text.contains(where: \.isLetter)
+    }
+
     /// Black or white, whichever has more contrast on a fill of this WCAG luminance (0 to 1).
     public static func ink(onLuminance luminance: Double) -> RGB {
         luminance > 0.179 ? RGB(0x000000) : RGB(0xFFFFFF)
@@ -88,6 +112,11 @@ public struct Chip: View {
     }
 
     private var ink: AnyShapeStyle {
+        if look == .quiet { return AnyShapeStyle(ThemeColor.dim) }
+        if look == .outlined {
+            if case .tone(.neutral) = paint { return AnyShapeStyle(ThemeColor.text) }
+            return color
+        }
         guard filled else { return color }
         switch paint {
         case .tone: return AnyShapeStyle(ThemeColor.onAccent)
@@ -98,18 +127,29 @@ public struct Chip: View {
         }
     }
 
+    private var fill: AnyShapeStyle {
+        switch look {
+        case .outlined: AnyShapeStyle(ThemeColor.card)
+        case .quiet: AnyShapeStyle(ThemeColor.field)
+        case .standard: filled ? color : AnyShapeStyle(color.opacity(SoftTint.chip.opacity))
+        }
+    }
+
     public var body: some View {
         HStack(spacing: Space.xs) {
             if let systemImage { Image(systemName: systemImage).imageScale(.small) }
-            if !iconOnly { Text(text).lineLimit(1) }
+            // A large chip is a row's main fact, so it shrinks before it truncates.
+            if !iconOnly { Text(text).lineLimit(1).minimumScaleFactor(size == .large ? 0.5 : 1) }
             if let trailingSystemImage { Image(systemName: trailingSystemImage).imageScale(.small) }
         }
-        .modifier(RoleFont(style: size.style, weight: .semibold))
+        .modifier(RoleFont(style: size.style, weight: look == .outlined ? .regular : .semibold,
+                           family: size == .large && Self.isFigure(text) ? .figure : .plain))
         .monospacedDigit()
         .foregroundStyle(ink)
         .padding(.horizontal, size.horizontal)
         .padding(.vertical, size.vertical)
-        .background(filled ? color : AnyShapeStyle(color.opacity(SoftTint.chip.opacity)), in: Capsule())
+        .background(fill, in: Capsule())
+        .overlay { if look == .outlined { Capsule().strokeBorder(ThemeColor.line, lineWidth: 1) } }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(text)
     }
@@ -128,6 +168,8 @@ public struct Chip: View {
             Chip("Bug", color: RGB(0xD97BB0).color)
             Chip("Design", color: RGB(0x7FD6CF).color, filled: true)
             Chip("$42.10", tone: .done, filled: true, size: .large)
+            Chip("$0.00", size: .large).quiet()
+            Chip("Genre", trailingSystemImage: "chevron.down").outlined()
         }
     }
     .padding(Space.l)
