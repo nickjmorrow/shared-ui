@@ -1,4 +1,5 @@
 import SharedUI
+import SwiftUI
 import Testing
 
 /// Every theme, in every appearance it has, must meet these contrast minimums (WCAG 2). A new theme or a changed
@@ -111,6 +112,19 @@ struct SharedThemeTests {
         #expect(SharedTheme.stacks.dark.background == RGB(0x0F0A07))
         #expect(SharedTheme.stacks.light?.background == RGB(0xF6F1E7))
         #expect(SharedTheme.sprig.light?.accent == RGB(0x1F6F62))
+    }
+
+    /// Dark-only themes only: resolving an appearance-following color needs a running app, which a test isn't.
+    @Test func plainColorsCarryTheThemesValues() {
+        let environment = EnvironmentValues()
+        func hex(_ color: Color) -> RGB {
+            let c = color.resolve(in: environment)
+            func byte(_ v: Float) -> UInt32 { UInt32((max(0, min(1, v)) * 255).rounded()) }
+            return RGB(byte(c.red) << 16 | byte(c.green) << 8 | byte(c.blue))
+        }
+        #expect(hex(SharedTheme.forge.color(.accent)) == RGB(0xE8794A))
+        #expect(hex(SharedTheme.omen.color(extra: "aqua")) == RGB(0x7FD6CF))
+        #expect(hex(SharedTheme.omen.color(extra: "no such color")) == RGB(0xFF00FF))
     }
 
     @Test func everyRoleResolves() {

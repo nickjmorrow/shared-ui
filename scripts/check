@@ -1,7 +1,7 @@
 #!/bin/sh
 # Everything a change must pass before it's done: formatting, lint, the consumer lint rules, tests, and an iOS build.
 # Usage: scripts/check          (about a minute once built)
-#        scripts/check --fast   (format, lint and the consumer lint rules only)
+#        scripts/check --fast   (format, lint, the consumer lint rules and the suppression check only)
 set -e
 cd "$(dirname "$0")/.."
 
@@ -14,16 +14,33 @@ step "Lint (SwiftLint)"
 swiftlint lint --quiet --strict
 
 step "Consumer lint rules flag every marked line in lint/fixtures and nothing else"
-cd lint/fixtures
-expected=$(grep -c '// expect$' Violations.swift)
-found=$(swiftlint lint --no-cache --quiet --config ../consumer.swiftlint.yml Violations.swift 2>/dev/null | grep -c 'shared_ui_' || true)
-clean=$(swiftlint lint --no-cache --quiet --config ../consumer.swiftlint.yml Clean.swift 2>/dev/null | grep -c 'shared_ui_' || true)
-cd ../..
+expected=$(grep -c '// expect$' lint/fixtures/Violations.swift)
+found=$(lint/shared-ui-lint --root lint/fixtures --allow lint/fixtures/suppressions/none.allow Violations.swift | grep -c 'shared_ui_' || true)
+clean=$(lint/shared-ui-lint --root lint/fixtures --allow lint/fixtures/suppressions/none.allow Clean.swift | grep -c 'shared_ui_' || true)
 if [ "$found" -ne "$expected" ] || [ "$clean" -ne 0 ]; then
     printf 'Consumer rules: flagged %s of %s marked lines in Violations.swift and %s in Clean.swift (want %s and 0).\n' "$found" "$expected" "$clean" "$expected"
     exit 1
 fi
-echo "Flagged $found of $expected; Clean.swift is clean."
+rules=$(grep -c '^  shared_ui_' lint/consumer.swiftlint.yml)
+fired=$(lint/shared-ui-lint --root lint/fixtures --allow lint/fixtures/suppressions/none.allow Violations.swift | grep -o '(shared_ui_[a-z_]*)' | sort -u | wc -l | tr -d ' ')
+[ "$fired" -eq "$rules" ] || { printf 'Only %s of %s consumer rules fire on Violations.swift: add a line for each rule.\n' "$fired" "$rules"; exit 1; }
+echo "Flagged $found of $expected; all $rules rules fire; Clean.swift is clean."
+
+step "Suppression check passes a full allow-list and fails a missing, stale or unexplained entry"
+suppress() { lint/shared-ui-lint --root lint/fixtures/suppressions --allow "lint/fixtures/suppressions/$1.allow" >/dev/null 2>&1; }
+suppress both || { echo "both.allow should pass"; exit 1; }
+for bad in missing stale noreason; do
+    if suppress "$bad"; then echo "$bad.allow should fail"; exit 1; fi
+done
+echo "both passes; missing, stale and noreason fail."
+
+step "lint/sync copies the checker into an app, and an edited copy fails"
+app=$(mktemp -d)
+lint/sync "$app" >/dev/null
+(cd "$app" && lint/shared-ui/shared-ui-lint >/dev/null) || { echo "a fresh sync should pass"; exit 1; }
+echo "# weakened" >> "$app/lint/shared-ui/consumer.swiftlint.yml"
+if (cd "$app" && lint/shared-ui/shared-ui-lint >/dev/null 2>&1); then echo "an edited copy should fail"; exit 1; fi
+echo "Fresh copy passes; edited copy fails."
 
 [ "$1" = "--fast" ] && { printf '\nFormat and lint passed.\n'; exit 0; }
 

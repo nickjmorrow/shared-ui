@@ -1,0 +1,3 @@
+# Both suppressions listed: the check passes.
+Suppressed.swift | swiftlint:disable:next force_try | a constant pattern cannot fail
+Suppressed.swift | swiftformat:disable redundantSelf | fixture

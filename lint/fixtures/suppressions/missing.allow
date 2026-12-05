@@ -1,0 +1,2 @@
+# One suppression is not listed: the check fails.
+Suppressed.swift | swiftlint:disable:next force_try | a constant pattern cannot fail

@@ -1,0 +1,18 @@
+#!/bin/sh
+# Copies SharedUI's lint rules and checker into an app, so the app's check doesn't depend on where the package is.
+# Usage: lint/sync <app folder>      (run from a shared-ui checkout at the version the app depends on)
+# Writes <app>/lint/shared-ui/{consumer.swiftlint.yml, shared-ui-lint, VERSION}. Run it again after the app moves
+# to a newer SharedUI. VERSION records the shared-ui version and a hash the checker verifies, so an edit made
+# in the app (a weakened rule) fails the app's check.
+set -e
+[ -n "$1" ] && [ -d "$1" ] || { echo "Usage: lint/sync <app folder>"; exit 2; }
+here=$(cd "$(dirname "$0")" && pwd)
+dest="$1/lint/shared-ui"
+mkdir -p "$dest"
+cp "$here/consumer.swiftlint.yml" "$here/shared-ui-lint" "$dest/"
+chmod +x "$dest/shared-ui-lint"
+version=$(git -C "$here" describe --tags --always --dirty 2>/dev/null || echo unknown)
+hash=$(cat "$dest/consumer.swiftlint.yml" "$dest/shared-ui-lint" | shasum -a 256 | cut -d' ' -f1)
+printf 'shared-ui: %s\nsha256: %s\n' "$version" "$hash" > "$dest/VERSION"
+[ -f "$1/lint/suppressions.allow" ] || printf '# Lint and format suppressions this app permits, one per line:\n#   file | directive | reason\n# lint/shared-ui/shared-ui-lint fails on any swiftlint:disable or swiftformat:disable in app code that is not listed here,\n# and on any line here that is no longer in the code.\n' > "$1/lint/suppressions.allow"
+echo "Synced SharedUI lint $version into $dest"

@@ -6,12 +6,15 @@ Rules for any agent writing SwiftUI in an app that depends on SharedUI. Follow t
 
 - `import SharedUI`. The app's root view calls `.sharedTheme(.<app>)` once (and each sheet's root on macOS). Never set the theme anywhere else.
 - Run `scripts/check` in shared-ui after changing it, and the app's own `scripts/check` after changing the app.
+- Moving an app over, or wiring the lint rules into one: follow [docs/adopting.md](docs/adopting.md).
 
 ## Tokens, never literals
 
 - Color: `ThemeColor.<role>` only. Roles: `background` (screens), `bar` (bars, sheets), `card` (grouped content), `field` (inputs, secondary buttons), `raised` (pressed, selected), `line` (separators), `text`, `dim` (secondary text), `faint` (decoration and disabled only, never text to read), `accent` (what you can act on), `accentBright`, `onAccent` (text on an accent fill), `done`, `danger`, `warning` (needs attention but isn't an error: a plan that falls short, something running low; pair it with a symbol or word), `info`, `record` (rare highlights such as personal bests).
 - Where SwiftUI wants a view, not a style: `ThemeColor.card.view` (e.g. `.listRowBackground(ThemeColor.card.view)`).
-- Never write `Color(red:…)`, `Color(hex:…)`, `Color(white:…)`, `#colorLiteral`, `.system(size:)` or `cornerRadius: 12`. The consumer lint rules fail the check on them.
+- An app's own colors beyond the roles (a kind tint, a highlight, a chart stop) are the theme's `extras`: name each once in the app (`extension ThemeExtra { static let coral = ThemeExtra("coral") }`) and use it like a role. Their values still live in `Themes.swift`.
+- Never write `Color(red:…)`, `Color(hex:…)`, `Color(white:…)`, `#colorLiteral`, `.system(size:)` or `cornerRadius: 12`. The consumer lint rules fail the check on them, and each message names what to use instead.
+- Never turn a check off to get past it. A `swiftlint:disable` or `swiftformat:disable` in app code fails the check unless it is listed with a reason in the app's `lint/suppressions.allow`; fix the code first, and never edit `lint/shared-ui/`.
 - Each app keeps its own palette as its theme; what apps share is the roles, type, spacing, radius and motion. Never move one app onto another app's theme.
 - A color you need doesn't exist? Add a role or a theme value in `Sources/SharedUI/Tokens/Themes.swift`, then run the contrast tests. Don't add it in the app.
 - Text: `.textRole(.display | .title | .headline | .body | .secondary | .footnote | .caption | .columnHeader | .label | .figureSmall | .figure | .figureMedium | .figureLarge)`. `.figureSmall` for small counts and ids beside text, `.figure` for any number that changes, `.figureMedium` for summary totals (a header's In / Out / Net), `.figureLarge` for the one big number. Figures take the theme's `figureDesign` (Coinbox's are rounded), so never set a design on a number by hand. `.columnHeader` names a table's columns (semibold caption, not capitals; `.label` is the capitals). System text styles (`.font(.subheadline)`) are allowed; fixed sizes are not.
@@ -34,6 +37,21 @@ Rules for any agent writing SwiftUI in an app that depends on SharedUI. Follow t
 | Dates and durations | `DisplayFormat.day`, `.ago`, `.duration(seconds:)`, `.summary([...])` |
 
 Domain views (status glyphs, money, weights, calendar cells) stay in the app. Build them from tokens.
+
+## Current SwiftUI, not the old calls
+
+The lint rules also fail on calls that newer ones replaced:
+
+| Don't write | Write |
+| --- | --- |
+| `.foregroundColor(x)` | `.foregroundStyle(x)` |
+| `.cornerRadius(x)` | `.clipShape(.rect(cornerRadius: Radius.card, style: .continuous))` |
+| `NavigationView` | `NavigationStack`, or `NavigationSplitView` for a sidebar |
+| `.tabItem { … }` | `Tab("Title", systemImage: "…") { … }` |
+| `.onChange(of: x) { value in … }` | `.onChange(of: x) { old, new in … }` or `{ … }` |
+| `Task.sleep(nanoseconds:)` | `Task.sleep(for: .seconds(1))` |
+
+Also, without a lint rule: a real `Button` instead of `.onTapGesture` unless you need the tap's location or count, and `@Observable` instead of `ObservableObject`.
 
 ## Accessibility (required)
 

@@ -77,3 +77,25 @@ public extension View {
     /// For a scrolling screen that is not a `List`: the theme's screen ground behind it.
     func screenSurface() -> some View { background(ThemeColor.background, ignoresSafeAreaEdges: .all) }
 }
+
+public extension SharedTheme {
+    /// A role as a plain `Color` that follows light and dark on its own. This is what an app's old `Theme` enum
+    /// passes through while its screens still expect `Color` (see docs/adopting.md); new code uses `ThemeColor`,
+    /// which also follows the theme in the environment.
+    func color(_ role: ColorRole) -> Color { adaptive(dark: dark[role], light: light?[role]) }
+
+    /// One of the theme's own colors as a plain `Color`; magenta if the theme has none by that name.
+    func color(extra name: String) -> Color {
+        guard let extra = extras[name] else { return RGB(0xFF00FF).color }
+        return adaptive(dark: extra.dark, light: isDarkOnly ? nil : extra.light)
+    }
+
+    private func adaptive(dark: RGB, light: RGB?) -> Color {
+        guard let light, light != dark else { return dark.color }
+        #if canImport(UIKit)
+        return Color(uiColor: UIColor { $0.userInterfaceStyle == .light ? light.platformColor : dark.platformColor })
+        #else
+        return Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .aqua ? light.platformColor : dark.platformColor })
+        #endif
+    }
+}
