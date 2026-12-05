@@ -74,6 +74,25 @@ public struct SharedTheme: Sendable, Hashable {
     /// A font design for titles or figures.
     public enum TitleDesign: Sendable, Hashable { case standard, serif, rounded, monospaced }
 
+    /// A color only one app needs, beyond the shared roles: a kind tint, a highlight, a chart stop. It lives in the
+    /// theme so its values sit in Themes.swift with the rest and get a contrast check; read it with `ThemeExtra`.
+    public struct Extra: Sendable, Hashable {
+        public var dark: RGB
+        /// nil means the dark value is used in both appearances.
+        public var light: RGB?
+        /// true for a fill other things sit on (a highlight, a code block's ground); false for something drawn on a
+        /// card (an icon, a dot, a tag's text), which must reach 3:1 there.
+        public var isSurface: Bool
+
+        public init(dark: RGB, light: RGB? = nil, isSurface: Bool = false) {
+            self.dark = dark
+            self.light = light
+            self.isSurface = isSurface
+        }
+
+        public func rgb(for scheme: ColorScheme) -> RGB { scheme == .light ? light ?? dark : dark }
+    }
+
     public var name: String
     public var dark: Swatch
     /// nil means the app is dark only: `.sharedTheme(_:)` then forces dark mode.
@@ -82,18 +101,29 @@ public struct SharedTheme: Sendable, Hashable {
     public var titleDesign: TitleDesign
     /// The design of the figure roles (`.figureSmall`, `.figure`, `.figureMedium`, `.figureLarge`), e.g. rounded money figures.
     public var figureDesign: TitleDesign
+    /// The app's own colors by name, beyond the shared roles. Views read them with `ThemeExtra("name")`.
+    public var extras: [String: Extra]
 
-    public init(name: String, dark: Swatch, light: Swatch? = nil, titleDesign: TitleDesign = .standard, figureDesign: TitleDesign = .standard) {
+    public init(name: String, dark: Swatch, light: Swatch? = nil, titleDesign: TitleDesign = .standard,
+                figureDesign: TitleDesign = .standard, extras: [String: Extra] = [:]) {
         self.name = name
         self.dark = dark
         self.light = light
         self.titleDesign = titleDesign
         self.figureDesign = figureDesign
+        self.extras = extras
     }
 
     public var isDarkOnly: Bool { light == nil }
 
     public func swatch(for scheme: ColorScheme) -> Swatch { scheme == .light ? light ?? dark : dark }
+
+    /// The value of one of the theme's own colors, or nil if the theme has none by that name. For code that needs the
+    /// numbers (a color ramp, a text view's attributes); views use `ThemeExtra`.
+    public func extra(_ name: String, for scheme: ColorScheme) -> RGB? {
+        guard let extra = extras[name] else { return nil }
+        return isDarkOnly ? extra.dark : extra.rgb(for: scheme)
+    }
 }
 
 extension EnvironmentValues {

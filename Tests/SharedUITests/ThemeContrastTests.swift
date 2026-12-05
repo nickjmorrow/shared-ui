@@ -42,6 +42,20 @@ struct ThemeContrastTests {
         }
     }
 
+    /// A theme's own colors are drawn on cards (icons, dots, tags), so each must reach 3:1 there unless it is a surface.
+    @Test func extrasReadOnACard() {
+        for theme in SharedTheme.all {
+            for (name, extra) in theme.extras where !extra.isSurface {
+                let dark = extra.dark.contrast(with: theme.dark.card)
+                #expect(dark >= 3, "\(theme.name): extra \(name) on a dark card is \(dark)")
+                if let light = theme.light {
+                    let ratio = extra.rgb(for: .light).contrast(with: light.card)
+                    #expect(ratio >= 3, "\(theme.name): extra \(name) on a light card is \(ratio)")
+                }
+            }
+        }
+    }
+
     @Test func surfacesGetLighterInDarkMode() {
         // The screen ground and the bars may go either way (Ledger's sidebar sits darker than its content);
         // both sit below cards, and cards < fields < raised < lines.
@@ -77,6 +91,26 @@ struct SharedThemeTests {
         #expect(SharedTheme.forge.swatch(for: .light) == SharedTheme.forge.dark)
         #expect(!SharedTheme.midnightSun.isDarkOnly)
         #expect(SharedTheme.midnightSun.swatch(for: .light) == SharedTheme.midnightSun.light)
+    }
+
+    @Test func extrasResolveByNameAndAppearance() {
+        #expect(SharedTheme.practice.extra("coral", for: .dark) == RGB(0xE39A7C))
+        #expect(SharedTheme.practice.extra("coral", for: .light) == RGB(0x9C4A26))
+        #expect(SharedTheme.omen.extra("aqua", for: .light) == RGB(0x7FD6CF), "a dark-only theme answers dark")
+        #expect(SharedTheme.omen.extra("no such color", for: .dark) == nil)
+    }
+
+    /// The app themes carry the apps' own values, so adopting one changes nothing on screen.
+    @Test func appThemesKeepTheAppsValues() {
+        #expect(SharedTheme.grimoire.dark.line == RGB(0x22304F))
+        #expect(SharedTheme.grimoire.light?.bar == RGB(0xFFFFFF))
+        #expect(SharedTheme.grimoire.dark.accent == SharedTheme.midnightSun.dark.accent)
+        #expect(SharedTheme.practice.dark.accent == RGB(0xA592F2))
+        #expect(SharedTheme.almanac.dark.accent == RGB(0xC2A453))
+        #expect(SharedTheme.cauldron.dark.background == RGB(0x190909))
+        #expect(SharedTheme.stacks.dark.background == RGB(0x0F0A07))
+        #expect(SharedTheme.stacks.light?.background == RGB(0xF6F1E7))
+        #expect(SharedTheme.sprig.light?.accent == RGB(0x1F6F62))
     }
 
     @Test func everyRoleResolves() {

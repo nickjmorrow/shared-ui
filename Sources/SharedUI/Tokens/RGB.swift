@@ -26,3 +26,22 @@ public struct RGB: Sendable, Hashable, CustomStringConvertible {
 
     var color: Color { Color(.sRGB, red: red, green: green, blue: blue, opacity: 1) }
 }
+
+#if canImport(UIKit)
+import UIKit
+
+public extension RGB {
+    /// For UIKit code that can't take a SwiftUI style (attributed text, a text view). Get the value from the theme:
+    /// `SharedTheme.grimoire.swatch(for: scheme)[.text].platformColor`.
+    var platformColor: UIColor { UIColor(red: red, green: green, blue: blue, alpha: 1) }
+}
+
+#elseif canImport(AppKit)
+import AppKit
+
+public extension RGB {
+    /// For AppKit code that can't take a SwiftUI style (attributed text, a text view). Get the value from the theme:
+    /// `SharedTheme.grimoire.swatch(for: scheme)[.text].platformColor`.
+    var platformColor: NSColor { NSColor(srgbRed: red, green: green, blue: blue, alpha: 1) }
+}
+#endif
