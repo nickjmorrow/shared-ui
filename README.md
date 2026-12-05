@@ -8,20 +8,25 @@ It is written for coding agents as much as people: [AGENTS.md](AGENTS.md) is the
 
 | | |
 | --- | --- |
-| `SharedTheme` | An app's look: `dark` and optional `light` `Swatch`es, a title design and a figure design. Themes: `.midnightSun`, `.forge`, `.coinbox`, `.ledger`, `.grimoire`, `.practice`, `.almanac`, `.omen`, `.sprig`, `.cauldron`, `.stacks`; five have light and dark. All color values live in `Sources/SharedUI/Tokens/Themes.swift`. |
+| `SharedTheme` | An app's look: `dark` and optional `light` `Swatch`es, a title design or named title face, and a figure design. Themes: `.midnightSun`, `.forge`, `.coinbox`, `.ledger`, `.grimoire`, `.practice`, `.almanac`, `.omen`, `.sprig`, `.tend`, `.haunt`, `.cauldron`, `.stacks`; seven have light and dark. All color values live in `Sources/SharedUI/Tokens/Themes.swift`. |
+| `SharedTheme.system(name:dark:light:)` | A theme for an app that keeps the system look: grounds, separators and labels are the platform's semantic colors (they follow Increase Contrast), the app supplies its accent. `.sprig`, `.tend` and `.haunt` are built on it |
 | `ThemeColor` | A color role resolved against the theme and appearance: `ThemeColor.text`, `.dim`, `.card`, `.accent`, `.warning`… |
-| `ThemeExtra` | One of a theme's own colors beyond the roles (`extras`): a kind tint, a highlight, a chart stop |
-| `theme.color(_:)`, `RGB.platformColor` | A role as a plain `Color`, for an app's old `Theme` enum while it moves over; the value for AppKit and UIKit text |
-| `.textRole(_:)` | Fonts by job: display, title, headline, body, secondary, footnote, caption, columnHeader, label, figureSmall, figure, figureMedium, figureLarge |
-| `Space`, `Radius`, `Target` | Spacing scale, corner radii (with `Radius.nested(in:padding:)`), the 44 pt minimum |
+| `ThemeExtra` | One of a theme's own colors beyond the roles (`extras`): a kind tint, a highlight, a chart stop, a widget plate (`plateInk`, `brass`, `bone`…); an extra can be see-through |
+| `ThemeOverlay` | The see-through fills: `.selection`, `.scrim`, `.shadow` |
+| `theme.color(_:)`, `RGB.platformColor` | A role as a plain `Color`, for APIs that take one and for an app's old `Theme` enum while it moves over; the value for AppKit and UIKit text |
+| `RGB(hex:)`, `RGB.color` | A stored, user-picked color from its hex text |
+| `theme.contrastProblems()` | The contrast check the tests run, for a theme an app builds at run time |
+| `.textRole(_:)` | Fonts by job: display, title, titleSmall, headline, body, callout, secondary, footnote, caption, columnHeader, fine, label, and figures from figureSmall to figureHero |
+| `.titleFace(_:)`, `.sharedTextDensity(_:)`, `.sharedTextScale(_:)`, `Font.drawing(size:)` | The theme's title face at any text style; the Mac's sizes everywhere for dense chrome; an app's own text zoom; a fixed size for a drawing scaled as a whole |
+| `Space`, `Radius`, `Target` | Spacing scale, corner radii from 2 to the widget's 22 (with `Radius.nested(in:padding:)`), the 44 pt minimum |
 | `Motion`, `.animate(_:value:)`, `.enters(from:)` | Durations and Reduce Motion fallbacks |
-| `.buttonStyle(.primary / .secondary / .pressable)` | The main action, other actions, custom-drawn tappables |
+| `.buttonStyle(.primary / .secondary / .pressable)` | The main action, other actions, custom-drawn tappables; a disabled look, and a 28 pt size on the Mac with `.controlSize(.small)` |
 | `Card`, `.cardSurface()` | Grouped content outside a list |
-| `Chip` | Status and tags, soft or filled |
+| `Chip` | Status and tags, soft or filled, regular or large, in a tone or a stored color, or a symbol alone |
 | `SectionLabel` | Small-capitals group label with an optional count |
 | `EmptyState` | `ContentUnavailableView` in the theme |
-| `.sharedTheme(_:)`, `.listSurface()`, `.screenSurface()` | Root look, themed lists and screens |
-| `DisplayFormat` | "Today / Tomorrow / Yesterday / Nov 5", "3 min ago", "1h 5m", "a · b · c" |
+| `.sharedTheme(_:)`, `.themeOnly(_:)`, `.listSurface()`, `.screenSurface()` | Root look; the theme without a painted ground (widgets, toolbars); themed lists and screens |
+| `DisplayFormat` | "Today / Tomorrow / Yesterday / Nov 5" (or "Wed, Nov 5"), "3 min ago", "1h 5m", "a · b · c" |
 
 Every component has a `#Preview`. Tests check every theme's contrast for each text-on-fill pair (WCAG 2), the formatting, and the token math.
 
@@ -29,13 +34,13 @@ Every component has a `#Preview`. Tests check every theme's contrast for each te
 
 [docs/adopting.md](docs/adopting.md) is the full recipe. In short:
 
-1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.4.0")`, or `packages:` in an XcodeGen `project.yml`.
+1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.5.0")`, or `packages:` in an XcodeGen `project.yml`.
 2. Set `.sharedTheme(.<app>)` on the root view.
 3. Make the app's old `Theme` enum pass through to the shared values (`SharedTheme.<app>.color(.background)`), so every screen draws from SharedUI at once with nothing changing on screen.
-4. Copy the lint rules and checker into the app with `lint/sync <app folder>`, and run `lint/shared-ui/shared-ui-lint <UI folders>` from the app's `scripts/check`. It applies [the rules](lint/consumer.swiftlint.yml) and fails on suppressions not listed in the app's `lint/suppressions.allow`. The copy carries a hash, so a rule weakened inside an app fails that app's check.
+4. Copy the lint rules and checker into the app with `lint/sync <app folder>`, and run `lint/shared-ui/shared-ui-lint <UI folders>` from the app's `scripts/check`. It applies [the rules](lint/consumer.swiftlint.yml) and fails on suppressions not listed in the app's `lint/suppressions.allow`, which can also leave a file out of the rules (`file | exclude | reason`). The copy carries a hash, so a rule weakened inside an app fails that app's check.
 5. Replace what the rules flag, then swap in the shared components, one screen at a time.
 
-To release, tag `main` (`git tag -a 0.4.0 -m …`), push the tag, then in each app bump `from:`, update `Package.resolved` and run `lint/sync` again.
+To release, tag `main` (`git tag -a 0.5.0 -m …`), push the tag, then in each app bump `from:`, update `Package.resolved` and run `lint/sync` again. What each app can drop on the way from 0.4.0 to 0.5.0 is at the end of [docs/adopting.md](docs/adopting.md).
 
 ## Working on it
 

@@ -5,36 +5,41 @@ Rules for any agent writing SwiftUI in an app that depends on SharedUI. Follow t
 ## Setup
 
 - `import SharedUI`. The app's root view calls `.sharedTheme(.<app>)` once (and each sheet's root on macOS). Never set the theme anywhere else.
+- `ThemeColor` reads the theme from the view's environment. Where the root's environment doesn't reach (a widget, a toolbar item or popover on some platforms, a new Mac window) it draws the default theme, Midnight Sun: put `.themeOnly(.<app>)` on that view's root (sets the theme and tint, paints no ground), or pass `SharedTheme.<app>.color(.accent)` where an API takes a `Color`. A widget target links SharedUI and draws its plate from the theme's plate extras (`plateInk`, `brass`, `bone`…).
 - Run `scripts/check` in shared-ui after changing it, and the app's own `scripts/check` after changing the app.
 - Moving an app over, or wiring the lint rules into one: follow [docs/adopting.md](docs/adopting.md).
 
 ## Tokens, never literals
 
 - Color: `ThemeColor.<role>` only. Roles: `background` (screens), `bar` (bars, sheets), `card` (grouped content), `field` (inputs, secondary buttons), `raised` (pressed, selected), `line` (separators), `text`, `dim` (secondary text), `faint` (decoration and disabled only, never text to read), `accent` (what you can act on), `accentBright`, `onAccent` (text on an accent fill), `done`, `danger`, `warning` (needs attention but isn't an error: a plan that falls short, something running low; pair it with a symbol or word), `info`, `record` (rare highlights such as personal bests).
-- Where SwiftUI wants a view, not a style: `ThemeColor.card.view` (e.g. `.listRowBackground(ThemeColor.card.view)`).
+- Where SwiftUI wants a view, not a style: `ThemeColor.card.view` (e.g. `.listRowBackground(ThemeColor.card.view)`). Where it wants a `Color`: `SharedTheme.<app>.color(.accent)`.
+- See-through fills: `ThemeOverlay.selection` (a selected row; give its supporting line `ThemeColor.text`), `.scrim` (behind a drawer or palette the app draws), `.shadow` (`.shadow(color: ThemeOverlay.shadowColor, …)`). Never `Color.black.opacity(…)`.
+- A color that is data (a label's stored hex): `RGB(hex: text)?.color ?? SharedTheme.<app>.color(.dim)`; `Chip(name, color:)` draws it.
+- System-look apps (Sprig, Tend, Haunt) use a system theme: grounds, lines and text roles are the platform's own colors, the accent is the app's. There, leave `List`s alone (`.listSurface()` does nothing, rows need no background).
 - An app's own colors beyond the roles (a kind tint, a highlight, a chart stop) are the theme's `extras`: name each once in the app (`extension ThemeExtra { static let coral = ThemeExtra("coral") }`) and use it like a role. Their values still live in `Themes.swift`.
 - Never write `Color(red:…)`, `Color(hex:…)`, `Color(white:…)`, `#colorLiteral`, `.system(size:)` or `cornerRadius: 12`. The consumer lint rules fail the check on them, and each message names what to use instead.
-- Never turn a check off to get past it. A `swiftlint:disable` or `swiftformat:disable` in app code fails the check unless it is listed with a reason in the app's `lint/suppressions.allow`; fix the code first, and never edit `lint/shared-ui/`.
+- Never turn a check off to get past it. A `swiftlint:disable` or `swiftformat:disable` in app code fails the check unless it is listed with a reason in the app's `lint/suppressions.allow`; fix the code first, and never edit `lint/shared-ui/`. A file the rules can't apply to (it wraps the font API itself) gets no comment: list it as `file | exclude | reason`.
 - Each app keeps its own palette as its theme; what apps share is the roles, type, spacing, radius and motion. Never move one app onto another app's theme.
 - A color you need doesn't exist? Add a role or a theme value in `Sources/SharedUI/Tokens/Themes.swift`, then run the contrast tests. Don't add it in the app.
-- Text: `.textRole(.display | .title | .headline | .body | .secondary | .footnote | .caption | .columnHeader | .label | .figureSmall | .figure | .figureMedium | .figureLarge)`. `.figureSmall` for small counts and ids beside text, `.figure` for any number that changes, `.figureMedium` for summary totals (a header's In / Out / Net), `.figureLarge` for the one big number. Figures take the theme's `figureDesign` (Coinbox's are rounded), so never set a design on a number by hand. `.columnHeader` names a table's columns (semibold caption, not capitals; `.label` is the capitals). System text styles (`.font(.subheadline)`) are allowed; fixed sizes are not.
+- Text: `.textRole(.display | .title | .titleSmall | .headline | .body | .callout | .secondary | .footnote | .caption | .columnHeader | .fine | .label)` and the figures `.figureSmall | .figureFootnote | .figureSecondary | .figureCallout | .figure | .figureMedium | .figureLarge | .figureHero`. Pick by job, not size: `.titleSmall` names a group or column in the title face; `.callout` is a dense row's main text; `.fine` (11 pt) is the smallest text allowed, for a dense grid or an axis; `.columnHeader` names a table's columns (`.label` is the capitals). Any number that changes is a figure at the size of the text beside it; `.figureMedium` for summary totals, `.figureLarge` for the one big number, `.figureHero` for the amount on a keypad screen. Figures and titles take the theme's designs, so never set a design by hand; the title face at another size is `.titleFace(.footnote)`. System text styles (`.font(.subheadline)`) are allowed; fixed sizes are not, except `Font.drawing(size:)` inside a drawing scaled as a whole (a widget plate).
+- Text size: `.sharedTextDensity(.compact)` sets dense chrome (a sidebar, a pane bar) at the Mac's sizes on every platform; `.sharedTextScale(x)` at the root applies an app's own zoom. To stop a fixed grid growing past what fits, cap it: `.dynamicTypeSize(...DynamicTypeSize.xLarge)`.
 - Spacing: `Space.xxs 2, xs 4, s 8, m 12, l 16, xl 24, xxl 32`. Screen gutters and card padding are `Space.l`; between sections `Space.xl`.
-- Radius: `Radius.small 6, control 10, card 12, sheet 20`, always `style: .continuous`. A fill inside a rounded shape uses `Radius.nested(in: outer, padding: p)` so corners stay concentric.
+- Radius: `Radius.xxs 2, xs 4, small 6, control 10, card 12, sheet 20`, plus `widget 22` and `widgetInset 16` for a widget's own edge and a frame inside it; always `style: .continuous`. A fill inside a rounded shape uses `Radius.nested(in: outer, padding: p)` so corners stay concentric.
 
 ## Which component for which job
 
 | Job | Use |
 | --- | --- |
-| The one main action on a screen | `Button(…).buttonStyle(.primary)` (`.primary(compact: true)` inline) |
+| The one main action on a screen | `Button(…).buttonStyle(.primary)` (`.primary(compact: true)` inline). `.disabled(true)` draws the disabled look; `.controlSize(.small)` is the 28 pt Mac size |
 | Other actions | `.buttonStyle(.secondary)`, or a plain toolbar/menu button |
 | A custom-drawn tappable thing (chip, card, row) | `.buttonStyle(.pressable)` |
 | Grouped content outside a `List` | `Card { … }` or `.cardSurface()` |
 | Rows in a `List`/`Form` | the list gets `.listSurface()`, each section `.listRowBackground(ThemeColor.card.view)` |
 | A scroll view screen | `.screenSurface()` |
-| A short status or tag | `Chip("Today", tone: .accent)`; `filled: true` for the one that must stand out |
+| A short status or tag | `Chip("Today", tone: .accent)`; `filled: true` for the one that must stand out; `size: .large` for a row's main amount; `Chip(name, color:)` for a stored color; `Chip(systemImage:label:)` for a symbol alone |
 | A label over a group | `SectionLabel("New records", count: n)`; in a `List`, as the section `header:` |
 | Nothing to show yet | `EmptyState(title, systemImage:, message:) { optional action }` |
-| Dates and durations | `DisplayFormat.day`, `.ago`, `.duration(seconds:)`, `.summary([...])` |
+| Dates and durations | `DisplayFormat.day` (`weekday: true` for "Wed, Nov 5"), `.ago`, `.duration(seconds:)`, `.summary([...])` |
 
 Domain views (status glyphs, money, weights, calendar cells) stay in the app. Build them from tokens.
 

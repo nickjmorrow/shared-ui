@@ -8,25 +8,38 @@ Read [AGENTS.md](../AGENTS.md) first. Run the app's `scripts/check` after every 
 
 | App | Theme | Appearances | The app's own colors (`extras`) |
 | --- | --- | --- | --- |
-| Forge | `.forge` | dark | |
-| Coinbox | `.coinbox` | dark | |
-| Ledger | `.ledger` | dark | |
+| Forge | `.forge` | dark | plate: `plateInk`, `ember`, `bone`, `brass` |
+| Coinbox | `.coinbox` | dark | plate: `plateInk`, `brass`, `bone`, `ember`, `plateMuted` |
+| Ledger | `.ledger` | dark | plate: `plateInk`, `brass`, `bone`, `sage`, `plateMuted` |
 | Grimoire | `.grimoire` | dark, light | `tag`, `code`, `codeBackground` |
 | Practice | `.practice` | dark, light | `coral`, `moss`, `sand`, `dusk` |
-| Almanac | `.almanac` | dark | |
+| Almanac | `.almanac` | dark | plate: `plateInk`, `brass`, `bone`, `plateMuted` |
 | Omen | `.omen` | dark | `aqua`, `gold`, `orchid`, `plateInk`, `brass`, `bone`, `plateMuted`, `ember`, `moonsilver`, `verdigris` |
-| Sprig | `.sprig` | dark, light | |
+| Sprig | `.sprig` (system look) | dark, light | |
+| Tend | `.tend` (system look) | dark, light | |
+| Haunt | `.haunt` (system look) | dark, light | `sun`, `teal`, `sky` |
 | Cauldron | `.cauldron` | dark | |
 | Stacks | `.stacks` (Night in dark, Paper in light) | dark, light | `highlightYellow`, `highlightBlue`, `highlightGreen`, `highlightPink`, `highlightPurple`, `marigold` |
 
 `.midnightSun` is the default and Stacks' third reader theme. Each theme's doc comment in `Sources/SharedUI/Tokens/Themes.swift` says which role holds which of the app's old names and which values are new.
+
+## System-look apps (Sprig, Tend, Haunt)
+
+`SharedTheme.system(name:dark:light:)` makes a theme for an app that keeps the platform's look. The app gives its accent for each appearance (`Accent(RGB(0x1F6F62), on: RGB(0xFFFFFF))`); `.sprig`, `.tend` and `.haunt` are built this way in `Themes.swift`.
+
+- The grounds (`background`, `bar`, `card`, `field`, `raised`), `line` and the text roles (`text`, `dim`, `faint`) draw the platform's semantic colors: on iOS `systemBackground`, `secondarySystemBackground`, the system fills, `separator`, and the primary, secondary and tertiary labels; on the Mac `textBackgroundColor`, `windowBackgroundColor`, `controlBackgroundColor`, `separatorColor` and the label colors. They follow light and dark, Increase Contrast and each platform's own grays, exactly as `Color.primary` and `Color(.secondarySystemBackground)` did in the app.
+- The accent, `onAccent` and the status roles (`done`, `danger`, `warning`, `info`, `record`) are fixed values, because system green or yellow is not readable as text on a light ground. They do not change under Increase Contrast, so the contrast tests hold them to 4.5:1 against the system's standard grounds.
+- The theme's swatch holds a close fixed value for each platform role. Tests use it, and so does code that needs a number (`swatch(for:)[.card].platformColor`); what is drawn is the system's color.
+- The system's secondary label is about 3.4:1 on white at standard contrast. That is the system look these apps chose; a reader who needs more turns on Increase Contrast and gets it.
+- Leave `List` and `Form` alone: `.listSurface()` changes nothing under a system theme, and rows need no `.listRowBackground`. On the Mac a card and the window's content ground are the same color, as they are in AppKit.
+- `.sharedTheme(.sprig)` still sets the tint, so remove the app's own `.tint(…)`.
 
 ## 1. Add the dependency
 
 In the app's UI package:
 
 ```swift
-dependencies: [.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.4.0")],
+dependencies: [.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.5.0")],
 targets: [
     .target(name: "AppUI", dependencies: [.product(name: "SharedUI", package: "shared-ui")]),
 ]
@@ -36,7 +49,7 @@ An XcodeGen app with no UI package adds it in `project.yml`:
 
 ```yaml
 packages:
-  SharedUI: { url: https://github.com/nickjmorrow/shared-ui, from: 0.4.0 }
+  SharedUI: { url: https://github.com/nickjmorrow/shared-ui, from: 0.5.0 }
 targets:
   App:
     dependencies:
@@ -92,6 +105,18 @@ AppKit and UIKit code that can't take a SwiftUI color (attributed text, a text v
 
 Check: build, open each main screen, and compare with a screenshot from before. Nothing should have moved. The few values that differ from an app's originals are listed at the end of this page; those are the only differences to expect.
 
+A widget target links SharedUI too. `.sharedTheme` would paint the screen ground over the plate, so a widget's root sets the theme alone, and draws from the theme's plate extras:
+
+```swift
+PlateView()
+    .themeOnly(.forge)
+    .containerBackground(SharedTheme.forge.color(extra: "plateInk"), for: .widget)
+```
+
+Inside, `ThemeExtra("brass")`, `ThemeExtra("bone")` and the rest are used like roles (the names are in the table above). A plate laid out on a fixed design grid and scaled as a whole sets its type with `Font.drawing(size:weight:design:)`, and its edges with `Radius.widget` and `Radius.widgetInset`. The same `.themeOnly` goes on any view the root's environment doesn't reach (a toolbar item, a popover, a Live Activity); without it `ThemeColor` draws the default theme.
+
+An app whose theme is data (a file the user edits) builds a `SharedTheme` from it at run time: `RGB(hex:)` for each value, `Swatch(…)`, `SharedTheme(name:dark:light:extras:)`, then `.sharedTheme(theme)` at the root, set again when the file changes. Run `theme.contrastProblems()` first; if it isn't empty, show the lines or fall back to the built-in theme.
+
 ## 4. Turn on the lint rules for the whole app
 
 From a shared-ui checkout at the version the app depends on:
@@ -125,6 +150,14 @@ apple/UI/Sources/PracticeUI/NoteText.swift | swiftlint:disable:next force_try | 
 
 The format is `file | directive | reason`, with the file relative to the app's root. A reason is required. One line covers every identical directive in that file.
 
+A file the SharedUI rules can't apply to at all (Practice's `TextZoom.swift`, which wraps the font API) is left out of them from the same list, with no comment in the code:
+
+```
+apple/UI/Sources/PracticeUI/TextZoom.swift | exclude | wraps Font so the Mac's text zoom applies; the sizes are the system's
+```
+
+Prefer this to an inline `swiftlint:disable shared_ui_…`: the app's own SwiftLint run doesn't know those rule names and reports the comment as `superfluous_disable_command` (and a file-wide one as `blanket_disable_command`). `lint/sync` lists the files that still have such comments. If one must stay for a single line, add both of those rule names to `disabled_rules` in the app's `.swiftlint.yml`.
+
 ## 6. Replace what the rules flag
 
 Each lint message names the replacement. In short:
@@ -132,8 +165,10 @@ Each lint message names the replacement. In short:
 | Flagged | Use |
 | --- | --- |
 | `Color(red:…)`, `Color(hex:…)`, `#colorLiteral` | `ThemeColor.<role>`, or `ThemeExtra("name")` for one of the app's own colors |
-| `.font(.system(size: 13))` | `.textRole(.secondary)` or a text style; `.custom(name, size:, relativeTo:)` for a custom font |
-| `cornerRadius: 12` | `Radius.card`, with `style: .continuous` |
+| `.font(.system(size: 13))` | `.textRole(.secondary)` or a text style; `.titleFace(.title3)` for the theme's title face; `.custom(name, size:, relativeTo:)` for another font |
+| `Color.black.opacity(0.35)` behind a drawer, a black shadow | `ThemeOverlay.scrim`, `ThemeOverlay.shadowColor` |
+| A stored hex color | `RGB(hex: text)?.color` |
+| `cornerRadius: 12` | `Radius.card` (or `.xxs` 2, `.xs` 4, `.small` 6, `.control` 10), with `style: .continuous` |
 | `.foregroundColor(x)` | `.foregroundStyle(x)` |
 | `.cornerRadius(x)` | `.clipShape(.rect(cornerRadius: Radius.card, style: .continuous))` |
 | `NavigationView` | `NavigationStack` or `NavigationSplitView` |
@@ -162,12 +197,12 @@ Changed so the theme passes the contrast tests (body text 7:1, secondary text an
 
 | Theme | Role | App's value | Theme's value | Why |
 | --- | --- | --- | --- | --- |
-| Sprig dark | dim | system secondary label (about `#8D8D93` on black) | `#939399` | 4.5:1 on a field |
-| Sprig dark | faint | 50% gray at 75% (about `#606060`) | `#696969` | 3:1 on a card |
-| Sprig light | dim | system secondary label (about `#8A8A8E` on white) | `#6B6B6E` | 4.5:1; the system's value is 3.4:1 on white |
-| Sprig light | faint | 50% gray at 75% (about `#9F9F9F`) | `#8A8A8A` | 3:1 on a card |
 | Sprig light | record (star) | `#B07A00` | `#916600` | 4.5:1 on a card; the app only needed 3:1 for an outline |
 | Sprig light | done | system green `#248A3D` | `#207E39` | 4.5:1 on a card |
+| Tend dark | accent | moss `#2E6B4A` in both appearances | `#7CC29B` | the app's moss is 2.7:1 on a dark card |
+| Haunt dark | accent | indigo `#5C5EDB` in both appearances | `#8E90F5` | the app's indigo is 3.3:1 on a dark card |
+| Haunt light | accent | `#5C5EDB` | `#5759D6` | 4.5:1 on a field (the app's is 4.4:1) |
+| Haunt light | sun, teal, sky | `#EDBD38`, `#33A89E`, `#4F94DB` | `#8A6400`, `#1F7A72`, `#2F6FB0` | 3:1 on a light card; dark keeps the app's values |
 | Stacks Night | dim | `#8C7655` | `#927F5E` | 4.5:1 on a field |
 | Stacks Night | faint | `#5E4E38` | `#6D5E4C` | 3:1 on a card |
 | Stacks Paper | dim | `#6F6A60` | `#656056` | 4.5:1 on a field |
@@ -175,7 +210,7 @@ Changed so the theme passes the contrast tests (body text 7:1, secondary text an
 | Stacks Paper | accent | `#B8860B` | `#7C5C0B` | 4.5:1 as text on a card and under white text; this one is visible |
 | Almanac | dim | text at 62% opacity | `#9A9790` | the same blend on the ink ground, as a solid |
 
-Changed by turning a system color into a fixed value: every Sprig ground, line and label. They match the system's standard values, but no longer follow Increase Contrast.
+Sprig's grounds, lines and labels are the system's own colors again (0.4.0 had them as fixed values); only its accent, star and status colors are fixed.
 
 New, because the app had no value for the role (so nothing on screen changes until a screen uses it):
 
@@ -184,5 +219,49 @@ New, because the app had no value for the role (so nothing on screen changes unt
 - Cauldron: bar, field, faint, accentBright, done, warning, info.
 - Stacks: bar and field in Night, accentBright, done, warning, info in both.
 - Practice: accentBright; raised is the field value.
-- Sprig: raised, accentBright, and the status colors (the system's green, red, orange and blue).
+- Sprig, Tend, Haunt: accentBright, onAccent and the status colors (the system's green, red, orange and blue, darkened in light to read as text).
 - Grimoire: none; it is Midnight Sun with Grimoire's panel, border and warning values.
+
+## Moving from 0.4.0 to 0.5.0
+
+0.5.0 only adds; nothing an app wrote against 0.4.0 changes meaning. Two things look different without a code change: a disabled `.primary` or `.secondary` button now draws disabled (remove any hand-made dimming), and `.sprig` draws the system's own grounds and labels instead of fixed copies of them. Bump `from:` to `0.5.0`, update `Package.resolved`, run `lint/sync` again (the checker changed, so the old copy's hash no longer matches a new one), then drop the app's workarounds:
+
+| App | Workaround in the app | Replace with |
+| --- | --- | --- |
+| Forge | the Live Activity's own `Color(red:…)` plate values (accent, ink, bone, brass) | `.themeOnly(.forge)` on the widget root and `ThemeExtra("plateInk" / "ember" / "bone" / "brass")` |
+| Forge | the remaining `.font(…)` calls | `.callout`, `.titleSmall`, `.fine` and the figure roles at footnote, subheadline and callout size |
+| Ledger | `LabelChip` | `Chip(label.name, color: RGB(hex: label.color)?.color ?? …)` |
+| Ledger | `headingFont(_:)` | `.textRole(.titleSmall)`, or `.titleFace(.body)` / `.titleFace(.subheadline)` at the other sizes |
+| Ledger | `Color.ledger(_:)`, `Color.stored(_:)` | `SharedTheme.ledger.color(_:)` (it was already this), `RGB(hex:)?.color` |
+| Ledger | the widget's plate colors, fixed sizes and radii, and its allow-list line | the `.ledger` plate extras, `Font.drawing(size:)`, `Radius.widget` / `.widgetInset` |
+| Ledger, Grimoire | `Color.black.opacity(…)` scrims and shadows | `ThemeOverlay.scrim`, `ThemeOverlay.shadowColor` |
+| Coinbox | `AmountPill` | `Chip(text, tone:, filled: true, size: .large)`; a fill that isn't a tone stays in the app |
+| Coinbox | the keypad's own amount size | `.textRole(.figureHero)` |
+| Coinbox | the widget's `Color(red:…)` values and its allow-list line | the `.coinbox` plate extras (the widget's ember, mint, rose and dim are `brass`, `bone`, `ember`, `plateMuted`); link SharedUI in the widget target |
+| Almanac | `Color.stored(_:)` | `RGB(hex:)?.color ?? SharedTheme.almanac.color(.dim)` |
+| Almanac | `GridRadius` | `Radius.xs` (4), `Radius.xxs` (2); 3 and 1.5 round to these |
+| Almanac | `Font.baskerville(_:bold:relativeTo:)` | the title roles draw Baskerville on their own; elsewhere `.titleFace(.footnote, bold: false)`. Sizes become the text style's (title2 is 22, not 24) |
+| Almanac | `gridLimit`, `barLimit` | keep `.dynamicTypeSize(...DynamicTypeSize.xLarge)`; no shared helper (see below) |
+| Almanac | `Plate.swift`'s colors, fonts and radii, and its allow-list line | the `.almanac` plate extras, `Font.drawing(size:design:)`, `Radius.widgetInset` |
+| Practice | `SharedLook.swift` (`Tag`, `ZoomedTextRole`, `mainAction()`) | `.sharedTextScale(TextZoom.shared.scale)` at the root: `Chip`, `.textRole` and the button styles follow it; `.controlSize(.small)` for the Mac-sized button |
+| Practice | `Corner` | `Radius.xs`, `Radius.xxs` |
+| Practice | passing a file list to leave out `TextZoom.swift` | `… TextZoom.swift \| exclude \| reason` in `lint/suppressions.allow`, and give the whole folder |
+| Practice | its own weekday date formats | `DisplayFormat.day(date, weekday: true)` where the short form fits; the long form ("Friday, November 5") stays in the app |
+| Omen | `GlyphTint` | `RGB.color` is public: pass the color |
+| Omen | `.environment(\.sharedTheme, .omen)` on the widget | `.themeOnly(.omen)` (also sets the tint) |
+| Omen | `widgetCorner`, `frameCorner` | `Radius.widget`, `Radius.widgetInset` |
+| Omen | `Font.omen(_:)`, `eyebrow` and their two allow-list lines | `Font.drawing(size:weight:design:)` |
+| Grimoire | `AppText` | `.sharedTextDensity(.compact)` on the chrome, then text roles by job: meta is `.secondary` (11 pt), note `.callout` (12), row `.body` (13), heading `.title` (17 semibold); the flashcard's 22 pt question is `.titleFace(.title)` |
+| Grimoire | accent with alpha for selection | `ThemeOverlay.selection` |
+| Grimoire | extras that needed alpha at the call site | `Extra(dark:, opacity:)` |
+| Grimoire | the JSON theme bridge at `RootView` | the same bridge, now the documented path: `RGB(hex:)`, `SharedTheme(…)`, `contrastProblems()` |
+| Sprig | `ios/App/Theme.swift` | `.sharedTheme(.sprig)`, then `ThemeColor` roles; they are the same system colors |
+| Tend | `.tint(.moss)`, `Color.moss` | `.sharedTheme(.tend)`, `ThemeColor.accent` (lighter in dark) |
+| Haunt | `Theme.accent`, `sun`, `teal`, `sky` | `.sharedTheme(.haunt)`, `ThemeColor.accent`, `ThemeExtra("sun" / "teal" / "sky")` |
+
+Asked for and not built:
+
+- A text role under 11 pt. `.fine` is 11 pt, the smallest size Apple's own text styles use on iPhone; below it a grid cell's text is not readable, so show fewer words or a count.
+- A Dynamic Type cap helper. `.dynamicTypeSize(...DynamicTypeSize.xLarge)` is one line of SwiftUI and one app caps.
+- A new `Color` accessor. `SharedTheme.<app>.color(_:)` and `color(extra:)` already return `Color`.
+- A long weekday date ("Friday, November 5"). One app draws it.
