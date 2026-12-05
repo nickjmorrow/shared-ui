@@ -15,7 +15,7 @@ Open, propose freely:
 - New components the design needs that are not in the list: draw them from the same spacing, radii and roles, and name them.
 
 Current Haunt values, as the starting point:
-- Dark: background #000000, bar #000000, card #1C1C1E, field #2C2C2E, raised #363638, line #38383A, text #FFFFFF, dim #939399, faint #696969, accent #8E90F5, accentBright #8E90F5, onAccent #0F1030, done #30D158, danger #FF453A, warning #FF9F0A, info #0A84FF, record #FFD60A
+- Dark: background #000000, bar #000000, card #1C1C1E, field #2C2C2E, raised #363638, line #38383A, text #FFFFFF, dim #939399, faint #696969, accent #8E90F5, accentBright #B3B6F9, onAccent #0F1030, done #30D158, danger #FF453A, warning #FF9F0A, info #0A84FF, record #FFD60A
 - Light: background #FFFFFF, bar #FFFFFF, card #F2F2F7, field #EEEEF0, raised #E5E5EA, line #C6C6C8, text #000000, dim #6B6B6E, faint #8A8A8A, accent #5759D6, accentBright #5759D6, onAccent #FFFFFF, done #207E39, danger #D70015, warning #B45100, info #0040DD, record #916600
 - Extra colors: bone #E8DCC0, brass #C9A85C, cuisineAmerican #8F9CB5, cuisineBars #B86BE6, cuisineCoffee #BD8C61, cuisineEastAsian #E85C54, cuisineLatin #70BA4D, cuisineSouthAsian #E066A8, cuisineSoutheastAsian #F28F33, moon #8FB3D9, plateInk #161B2E, plateMuted #8D8A80, sky #4F94DB, sun #EDBD38, sunFill #EDBD38, teal #33A89E
 - Title face: system sans. Figure face: system sans.

@@ -7,9 +7,13 @@ public struct ProgressLine: View {
     let fraction: Double
     let thickness: CGFloat
     let label: String?
+    let tone: Chip.Tone
 
-    public init(_ fraction: Double, thickness: CGFloat = Space.xxs, label: String? = nil) {
+    /// `tone` colors the fill by status where the line says how something stands (Coinbox's categories: done when
+    /// funded, warning when short, danger when overspent); the accent otherwise. `.neutral` fills with dim.
+    public init(_ fraction: Double, tone: Chip.Tone = .accent, thickness: CGFloat = Space.xxs, label: String? = nil) {
         self.fraction = fraction
+        self.tone = tone
         self.thickness = min(max(thickness, Self.thicknessRange.lowerBound), Self.thicknessRange.upperBound)
         self.label = label
     }
@@ -18,7 +22,7 @@ public struct ProgressLine: View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(ThemeColor.line)
-                Capsule().fill(ThemeColor.accent).frame(width: Self.fillWidth(fraction: fraction, width: geo.size.width, thickness: thickness))
+                Capsule().fill(ThemeColor(tone.role)).frame(width: Self.fillWidth(fraction: fraction, width: geo.size.width, thickness: thickness))
             }
         }
         .frame(height: thickness)

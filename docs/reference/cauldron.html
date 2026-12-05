@@ -154,8 +154,14 @@
   --color-warning: #E8A15C;
   --color-info: #86B9D8;
   --color-record: #D9B165;
-  --card-border: none;
-  --card-shadow: none;
+  --extra-reason1: #D49A89;
+  --extra-reason2: #C9B37C;
+  --extra-reason3: #9BB89E;
+  --extra-reason4: #9AAFC9;
+  --extra-reason5: #C29ABB;
+  --extra-reason6: #8DBDB6;
+  --card-border: inset 0 0 0 1px var(--color-line);
+  --card-shadow: 0 1px 2px color-mix(in srgb, #EFE5D2 4%, transparent);
   --band: color-mix(in srgb, #462D29 45%, transparent);
 }
 
@@ -199,6 +205,12 @@ body { margin: 0; display: flex; flex-wrap: wrap; align-items: flex-start; backg
 <div class="swatch"><i style="background: var(--color-warning)"></i><b>warning</b><span>#E8A15C</span></div>
 <div class="swatch"><i style="background: var(--color-info)"></i><b>info</b><span>#86B9D8</span></div>
 <div class="swatch"><i style="background: var(--color-record)"></i><b>record</b><span>#D9B165</span></div>
+<div class="swatch"><i style="background: var(--extra-reason1)"></i><b>extra: reason1</b><span>#D49A89</span></div>
+<div class="swatch"><i style="background: var(--extra-reason2)"></i><b>extra: reason2</b><span>#C9B37C</span></div>
+<div class="swatch"><i style="background: var(--extra-reason3)"></i><b>extra: reason3</b><span>#9BB89E</span></div>
+<div class="swatch"><i style="background: var(--extra-reason4)"></i><b>extra: reason4</b><span>#9AAFC9</span></div>
+<div class="swatch"><i style="background: var(--extra-reason5)"></i><b>extra: reason5</b><span>#C29ABB</span></div>
+<div class="swatch"><i style="background: var(--extra-reason6)"></i><b>extra: reason6</b><span>#8DBDB6</span></div>
 </div>
 <div class="role-label section-label">Type</div>
 <div class="type">

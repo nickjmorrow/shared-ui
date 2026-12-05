@@ -740,3 +740,26 @@ SemiBold file up to weight 650 and the Bold file above, so titles never take a s
 |---|---|
 | Grimoire | bump; nothing in the apps; the web view vendors `docs/reference/fonts/*.woff2` with the faces block from `grimoire.html` |
 | others | nothing |
+
+## Moving from 0.5.16 to 0.5.17
+
+Three Juice picks land, all additive:
+
+- **Cauldron** (direction B, one-line rows): cards are outlined (`cardStyle: .outlined`, a 1 pt line and a faint
+  shadow) on every aisle and prep group, and the theme gains `reason1` to `reason6`, the reason tags' colors: dinner
+  `#D49A89`, breakfast `#C9B37C`, snacks `#9BB89E` from the mockup, then slate `#9AAFC9`, mauve `#C29ABB` and teal
+  `#8DBDB6` in the same muted family. Draw a reason as `Chip(reason, color: ThemeExtra("reason\(n)").resolve(in: environment))`
+  (soft) with `n` from a stable hash of the reason (not `hashValue`, which changes between launches); "no reason" stays
+  a neutral chip. Each reads at 4.5:1 on its own tint on a card and on the screen, as drawn (`CauldronReasonTests`).
+- **Haunt** (direction A, Nocturne): `accentBright` in dark is the softer violet `#B3B6F9` (was the accent,
+  `#8E90F5`), so a primary button's gradient ends lighter. Nothing else changes. Not added: a month calendar grid.
+  Haunt keeps its own; if Almanac comes to need one too, it moves here with both apps' measures.
+- **Coinbox** (direction C, readable rows): `ProgressLine(fraction, tone: .done / .warning / .danger)` fills by
+  status; the default stays `.accent`.
+
+| App | 0.5.17 |
+|---|---|
+| Cauldron | bump; reason tags to the `reason…` extras; drop any hand-drawn card border |
+| Haunt | bump; nothing in code |
+| Coinbox | bump; category lines to `ProgressLine(…, tone:)` by funding status |
+| others | nothing |

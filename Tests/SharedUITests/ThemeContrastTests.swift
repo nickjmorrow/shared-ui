@@ -331,13 +331,14 @@ struct SharedThemeTests {
         #expect(theme.extra("accentFill", for: .dark) == theme.dark.accent)
     }
 
-    @Test func onlyAlmanacsLightCardsAndGrimoiresAndLedgersAreOutlinedAndOnlyForgesAreGlass() {
+    @Test func theOutlinedThemesAreTheseAndOnlyForgesAreGlass() {
         #expect(SharedTheme.almanac.cardStyle(for: .light) == .outlined)
         #expect(SharedTheme.almanac.cardStyle(for: .dark) == .flat)
         #expect(SharedTheme.grimoire.cardStyle(for: .light) == .outlined && SharedTheme.grimoire.cardStyle(for: .dark) == .outlined)
         #expect(SharedTheme.ledger.cardStyle(for: .dark) == .outlined)
+        #expect(SharedTheme.cauldron.cardStyle(for: .dark) == .outlined)
         #expect(SharedTheme.forge.cardStyle(for: .dark) == .glass && SharedTheme.forge.cardStyle(for: .light) == .glass)
-        for theme in SharedTheme.all where !["Almanac", "Forge", "Grimoire", "Ledger"].contains(theme.name) {
+        for theme in SharedTheme.all where !["Almanac", "Forge", "Grimoire", "Ledger", "Cauldron"].contains(theme.name) {
             #expect(theme.cardStyle(for: .light) == .flat && theme.cardStyle(for: .dark) == .flat, "\(theme.name)")
             #expect(theme.glass == nil && theme.ambient == nil, "\(theme.name)")
         }
@@ -405,5 +406,24 @@ struct TintedFilterChipTests {
             let colors = Self.topics.compactMap { SharedTheme.sprig.extra($0, for: scheme) }
             #expect(Set(colors).count == Self.topics.count)
         }
+    }
+}
+
+struct CauldronReasonTests {
+    /// Each reason tag reads as a soft chip on a card and on the screen, and the six are six colors.
+    @Test func theReasonTagsRead() throws {
+        let theme = SharedTheme.cauldron, swatch = theme.dark
+        var seen = Set<RGB>()
+        for n in 1...6 {
+            let color = try #require(theme.extra("reason\(n)", for: .dark))
+            seen.insert(color)
+            let ink = swatch.softInk(color)
+            for ground in [ColorRole.card, .background] {
+                let tint = color.blended(over: swatch[ground], opacity: SoftTint.chip.opacity)
+                #expect(ink.contrast(with: tint) >= 4.5, "reason\(n) on \(ground)")
+            }
+            #expect(ink == color, "reason\(n) reads as drawn, with no nudge")
+        }
+        #expect(seen.count == 6)
     }
 }

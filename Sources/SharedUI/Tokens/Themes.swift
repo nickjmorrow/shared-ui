@@ -236,7 +236,7 @@ public extension SharedTheme {
         dark: Accent(RGB(0x7CC29B), on: RGB(0x0F2318)),
         light: Accent(RGB(0x2E6B4A), on: RGB(0xFFFFFF)))
 
-    /// Haunt: the system look with a bluish indigo accent. Light is the app's indigo a shade darker (`#5C5EDB` is 4.4:1
+    /// Haunt: the system look with a bluish indigo accent (accentBright the softer violet of its Juice pick, Nocturne). Light is the app's indigo a shade darker (`#5C5EDB` is 4.4:1
     /// on a field); the dark value is new and lighter, because that indigo is 3.3:1 on a dark card. Extras: the list colors (sun for want, teal for
     /// been, sky for none), darker in light so they read on a card as text; sunFill, the yellow that stays yellow in
     /// light, for what is drawn and not read (a filled star, the want dot, a button's fill: 1.9:1 on a light card,
@@ -245,7 +245,7 @@ public extension SharedTheme {
     /// and the widget's plate.
     static let haunt = SharedTheme.system(
         name: "Haunt",
-        dark: Accent(RGB(0x8E90F5), on: RGB(0x0F1030)),
+        dark: Accent(RGB(0x8E90F5), bright: RGB(0xB3B6F9), on: RGB(0x0F1030)),
         light: Accent(RGB(0x5759D6), on: RGB(0xFFFFFF)),
         extras: [
             "sun": Extra(dark: RGB(0xEDBD38), light: RGB(0x8A6400)),
@@ -267,7 +267,10 @@ public extension SharedTheme {
         ])
 
     /// Cauldron's fire plate: oxblood ground, cream text, brass as the one accent. Dark only. The bar, field, faint,
-    /// done, warning and info values are new: the app had none.
+    /// done, warning and info values are new: the app had none. Cards are outlined with a 1 pt line, as its Juice pick
+    /// (direction B, one-line rows, 5 Dec 2026) draws them. Extras: reason1 to reason6, the muted tag colors for a
+    /// meal's free-text reason (dinner, breakfast and snacks from the mockup, then a slate, a mauve and a teal of the
+    /// same family), drawn as soft `Chip(reason, color:)`s; the app picks one per reason by a stable hash.
     static let cauldron = SharedTheme(
         name: "Cauldron",
         dark: Swatch(
@@ -275,7 +278,16 @@ public extension SharedTheme {
             field: RGB(0x2B1615), raised: RGB(0x321A19), line: RGB(0x462D29),
             text: RGB(0xEFE5D2), dim: RGB(0xBDAB96), faint: RGB(0x8F7A6E),
             accent: RGB(0xD9B165), accentBright: RGB(0xE3C07C), onAccent: RGB(0x250E0E),
-            done: RGB(0x86D3AA), danger: RGB(0xF6838E), warning: RGB(0xE8A15C), info: RGB(0x86B9D8), record: RGB(0xD9B165)))
+            done: RGB(0x86D3AA), danger: RGB(0xF6838E), warning: RGB(0xE8A15C), info: RGB(0x86B9D8), record: RGB(0xD9B165)),
+        extras: [
+            "reason1": Extra(dark: RGB(0xD49A89)),
+            "reason2": Extra(dark: RGB(0xC9B37C)),
+            "reason3": Extra(dark: RGB(0x9BB89E)),
+            "reason4": Extra(dark: RGB(0x9AAFC9)),
+            "reason5": Extra(dark: RGB(0xC29ABB)),
+            "reason6": Extra(dark: RGB(0x8DBDB6)),
+        ],
+        cardStyle: .outlined)
 
     /// Stacks: Night in dark (warm brown-blacks and parchment, no blue, for late reading) and Paper in light (daytime
     /// reading). The library pins dark; the reader pins whichever the reader chose, or uses `.midnightSun`.

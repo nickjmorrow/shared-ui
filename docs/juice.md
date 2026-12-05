@@ -148,7 +148,10 @@ of a pick is not allowed: the lint rules fail most of it, and the rest is review
 | Sprig | A, topic chips colored by group (`gen_FUvUg1erZsBIyz9F_i6iqPJR`; his pick, 5 Dec, over B and C) | Palette unchanged (`scripts/juice-palette` changed nothing). The group colors are the `topic…` extras and `FilterChip.tint(_:)` draws them, since 0.5.12. Built in Sprig (`ae182d1`) |
 | Grimoire | 3, Quiet Studio (`gen_4GR3x1jXMKbSvdFh0NkI763R`) | The theme in 0.5.13 (as drawn but for dark raised), outlined cards, `.cardSurface(.roomy)`, `.editHighlight`. Plus Jakarta Sans titles carried by SharedUI since 0.5.16 (his yes, 5 Dec), with web fonts in `docs/reference/fonts` |
 | Ledger | A, vault compact rows (`gen_e1r2pRE3Uue3-upWp8pyakzU`) | Palette unchanged; cards outlined from 0.5.14 |
-| Coinbox, Cauldron, Haunt, Practice, Tend | Starting 5 Dec | Each app chat runs the steps above |
+| Cauldron | B, one-line rows | Palette unchanged; outlined cards and `reason1`–`reason6` tag colors in 0.5.17 |
+| Haunt | A, Nocturne (`gen_PkrK5TlfvroO_HG3L4liAauH`) | Palette unchanged but `accentBright` `#B3B6F9` (0.5.17); its month grid stays in the app |
+| Coinbox | C, readable rows | Palette unchanged; `ProgressLine(tone:)` in 0.5.17 |
+| Practice, Tend | Starting 5 Dec | Each app chat runs the steps above |
 | Stacks | A, in its existing theme | Its components are 0.5.7 (SegmentedPill, Scrubber, ProgressLine, UndoToast); 0.5.8 makes the pill's thumb hold at large text sizes |
 
 ## First case: Almanac, direction A

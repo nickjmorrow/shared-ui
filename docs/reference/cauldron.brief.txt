@@ -16,6 +16,7 @@ Open, propose freely:
 
 Current Cauldron values, as the starting point:
 - Dark: background #190909, bar #1E0D0D, card #241111, field #2B1615, raised #321A19, line #462D29, text #EFE5D2, dim #BDAB96, faint #8F7A6E, accent #D9B165, accentBright #E3C07C, onAccent #250E0E, done #86D3AA, danger #F6838E, warning #E8A15C, info #86B9D8, record #D9B165
+- Extra colors: reason1 #D49A89, reason2 #C9B37C, reason3 #9BB89E, reason4 #9AAFC9, reason5 #C29ABB, reason6 #8DBDB6
 - Title face: system sans. Figure face: system sans.
 
 In the HTML you return, declare the palette as CSS custom properties named --color-<role> (for example --color-accent, --color-on-accent) on :root, so the values can be read back.

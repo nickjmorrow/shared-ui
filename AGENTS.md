@@ -48,7 +48,7 @@ Rules for any agent writing SwiftUI in an app that depends on SharedUI. Follow t
 | A row's symbol on a tinted square | `IconTile(systemImage:, tone:)`, or `color:` for a stored color |
 | Two to five choices in one control (a status, a range) | `SegmentedPill("Status", selection: $status, options: Status.allCases) { $0.label }` instead of `Picker(…).pickerStyle(.segmented)` |
 | A position you drag through (a book, a track) | `Scrubber(value:, accessibilityLabel:, step:, onCommit:) { f in ScrubberPreview(title:, detail:) }`; `dragging:` to follow the finger elsewhere |
-| A thin read-so-far line | `ProgressLine(fraction)` (2 pt; `thickness:` up to 4; `label:` when nothing beside it says the amount) |
+| A thin read-so-far line | `ProgressLine(fraction)` (2 pt; `tone: .done / .warning / .danger` when it shows status; `thickness:` up to 4; `label:` when nothing beside it says the amount) |
 | A floating one-action offer (undo, "Back to page 40", "Center page") | `UndoToast(title, systemImage:, action:, onDismiss:)`, shown with `.enters(from: .bottom)`; no `onDismiss`, no X |
 | A label over a group | `SectionLabel("New records", count: n)`; in a `List`, as the section `header:` |
 | Nothing to show yet | `EmptyState(title, systemImage:, message:) { optional action }` |
