@@ -50,6 +50,13 @@ git -C "$app" add Plate.swift
 lint/sync "$app" | grep -q 'Plate.swift' || { echo "lint/sync should name a file that turns a SharedUI rule off with a comment"; exit 1; }
 echo "lint/sync names files that disable SharedUI rules inline."
 
+step "Design reference images were rendered from the current HTML (scripts/design-reference --png)"
+for html in docs/reference/*.html; do
+    from="${html%.html}.png.from"
+    [ -f "$from" ] && [ "$(shasum -a 256 "$html" | cut -d' ' -f1)" = "$(cat "$from")" ] || { echo "${html%.html}.png is stale: run scripts/design-reference --png"; exit 1; }
+done
+echo "Every docs/reference PNG matches its HTML."
+
 [ "$1" = "--fast" ] && { printf '\nFormat and lint passed.\n'; exit 0; }
 
 step "Tests (macOS)"

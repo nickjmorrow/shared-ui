@@ -1,0 +1,28 @@
+#!/bin/sh
+# Rewrites docs/reference from the package's own values: tokens.css, and for each theme <theme>.html (the tokens and
+# components drawn in HTML and CSS), <theme>.brief.txt (the constraints to paste to a design tool) and <theme>.png
+# (the HTML as an image, for a tool that takes images). See docs/juice.md.
+# Usage: scripts/design-reference          (text files only; scripts/check fails when they are out of date)
+#        scripts/design-reference --png    (also re-render the PNGs; needs Google Chrome)
+set -e
+cd "$(dirname "$0")/.."
+
+SHARED_UI_WRITE_REFERENCE=1 swift test --quiet --filter DesignReferenceTests >/dev/null
+echo "Wrote docs/reference."
+
+[ "$1" = "--png" ] || exit 0
+chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+[ -x "$chrome" ] || { echo "Google Chrome not found at $chrome"; exit 1; }
+for html in docs/reference/*.html; do
+    png="${html%.html}.png"
+    # One 430 pt column per appearance; tall enough for the whole reference.
+    width=430
+    grep -q 'scheme-light' "$html" && width=860
+    "$chrome" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
+        --window-size="$width,3300" --screenshot="$PWD/${png%.png}.tmp.png" "file://$PWD/$html" >/dev/null 2>&1 || true
+    [ -s "${png%.png}.tmp.png" ] || { echo "Chrome did not render $html"; exit 1; }
+    mv "${png%.png}.tmp.png" "$png"
+    # Which HTML the image was made from, so scripts/check can tell when it is stale.
+    shasum -a 256 "$html" | cut -d' ' -f1 > "$png.from"
+    echo "Rendered $png"
+done

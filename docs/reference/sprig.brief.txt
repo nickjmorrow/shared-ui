@@ -1,0 +1,24 @@
+Design system constraints (SharedUI, Sprig theme). The app is built in SwiftUI from this system, so the design must be expressible in it.
+
+Fixed, use exactly these:
+- Spacing scale (pt): xxs 2, xs 4, s 8, m 12, l 16, xl 24, xxl 32. Screen gutters and card padding are 16; between sections 24. No other spacing values.
+- Corner radii (pt): xxs 2, xs 4, small 6, control 10, card 12, sheet 20, widget 22, widgetInset 16. Cards and primary buttons 12, fields and compact cards 10, chips are capsules.
+- Text roles (iPhone pt/weight): display 34/700, title 22/600, titleSmall 20/600, headline 17/600, body 17/400, callout 16/400, secondary 15/400, footnote 13/400, caption 12/400, columnHeader 12/600, fine 11/400, label 11/600, figureSmall 12/400, figureFootnote 13/400, figureSecondary 15/400, figureCallout 16/400, figure 17/400, figureMedium 20/600, figureLarge 28/600, figureHero 52/700. Titles use the title face, figures (any number that changes) use tabular digits. Nothing smaller than 11 pt.
+- Color is used by role, one value per role: background (screens), bar (bars, sheets), card (grouped content), field (inputs, secondary buttons), raised (pressed, selected), line (separators), text, dim (secondary text), faint (decoration only), accent (what you can act on, one accent only), accentBright, onAccent, done, danger, warning, info, record.
+- Contrast: text on card and background at least 7:1, dim and accent and status colors on a card at least 4.5:1, faint at least 3:1, onAccent on accent at least 4.5:1.
+- Tappable things are at least 44 pt tall. Motion is quick and never bouncy (press 150ms, standard 280ms, settle 400ms).
+- Components that exist, use them by these names where they fit: primary button (accent gradient fill, 44 tall, radius 12), secondary button (field fill, accent text; danger text when destructive), Chip (capsule tag; tones neutral, accent, done, danger, warning, info, record; soft, filled, large, outlined, quiet), FilterChip (on/off capsule, 32 tall; solid, soft, outlined), Card (card color, 16 padding, radius 12; compact 12/10; edged with a 3 pt colored leading edge; a theme may outline its cards with a 1 pt line and a faint shadow), inset surface (field color block inside a card), list rows on the card color with line separators, SectionLabel (small capitals over a group, optional count), EmptyState (title, message, optional action).
+
+Open, propose freely:
+- The palette: a value for each color role above (and for dark and light if both are shown), plus any extra named colors the design needs.
+- The title face and the figure face (system sans, serif, rounded, monospaced, or a named font).
+- New components the design needs that are not in the list: draw them from the same spacing, radii and roles, and name them.
+
+Current Sprig values, as the starting point:
+- Dark: background #000000, bar #000000, card #1C1C1E, field #2C2C2E, raised #363638, line #38383A, text #FFFFFF, dim #939399, faint #696969, accent #6AA89A, accentBright #7DB8AA, onAccent #0F2321, done #30D158, danger #FF453A, warning #FF9F0A, info #0A84FF, record #FFD60A
+- Light: background #FFFFFF, bar #FFFFFF, card #F2F2F7, field #EEEEF0, raised #E5E5EA, line #C6C6C8, text #000000, dim #6B6B6E, faint #8A8A8A, accent #1F6F62, accentBright #257D6F, onAccent #FFFFFF, done #207E39, danger #D70015, warning #B45100, info #0040DD, record #916600
+- Extra colors: bone #E8DCC0, brass #C9A85C, ember #CF6F45, indigo #7D7AFF, plateInk #0F2321, plateMuted #8D8A80, sage #6AA89A
+- Title face: system sans. Figure face: system sans.
+- This app keeps the platform's own grounds and text colors (the values above are close stand-ins); only its accent and status colors are its own.
+
+In the HTML you return, declare the palette as CSS custom properties named --color-<role> (for example --color-accent, --color-on-accent) on :root, so the values can be read back.
