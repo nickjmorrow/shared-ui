@@ -35,6 +35,7 @@ public struct FilterChip: View {
     let strikesWhenOff: Bool
     let action: @MainActor () -> Void
     private var longPress: (label: String, action: @MainActor () -> Void)?
+    private var tintName: String?
 
     /// `detail` is a count or amount after the title. `trailingSystemImage` is a symbol at the end: "xmark" on a
     /// search term a tap removes, "chevron.down" on a chip that opens a menu. `strikesWhenOff` strikes the title
@@ -59,6 +60,23 @@ public struct FilterChip: View {
         var chip = self
         chip.longPress = (label, action)
         return chip
+    }
+
+    /// Draws the chip in one of the theme's extras instead of the accent, so a row of filters can be colored by
+    /// group (Sprig's topics): off is the extra's soft tint with its label in the extra, on is the extra's solid fill
+    /// with a black or white label, whichever reads better (`filledInk`). The color shows while off, so the look
+    /// matters only for `.outlined`, whose off chip stays a clear outline. Labels are nudged toward the text color
+    /// where the extra would read under 4.5:1 on its tint, as the soft look's are.
+    public func tint(_ extra: String) -> FilterChip {
+        var chip = self
+        chip.tintName = extra
+        return chip
+    }
+
+    /// The label on a tinted chip that is on: the swatch's background or text color, whichever has more contrast on
+    /// the extra.
+    public static func filledInk(on fill: RGB, in swatch: Swatch) -> RGB {
+        fill.contrast(with: swatch.background) >= fill.contrast(with: swatch.text) ? swatch.background : swatch.text
     }
 
     /// The chip's drawn height on iPhone. Internal so the design reference can state it.
@@ -90,7 +108,16 @@ public struct FilterChip: View {
         return look == .solid ? .onAccent : .accent
     }
 
+    /// The tint extra's color in this appearance, when the chip has one the theme defines.
+    private var tintColor: RGB? {
+        guard let tintName else { return nil }
+        return theme.extra(tintName, for: scheme)
+    }
+
     private var fill: AnyShapeStyle {
+        if let tint = tintColor, isEnabled {
+            return AnyShapeStyle(isOn ? tint.color : tint.color.opacity(SoftTint.chip.opacity))
+        }
         guard isOn, isEnabled else { return AnyShapeStyle(ThemeColor.field) }
         return look == .solid ? AnyShapeStyle(ThemeColor.accent) : AnyShapeStyle(ThemeColor.accent.soft(.mark))
     }
@@ -99,6 +126,11 @@ public struct FilterChip: View {
     /// toward the text color where it would read under 4.5:1 there (`Swatch.softInk`).
     private var labelStyle: AnyShapeStyle {
         guard isEnabled else { return AnyShapeStyle(ThemeColor.faint) }
+        if let tint = tintColor, !(look == .outlined && !isOn) {
+            let swatch = theme.swatch(for: scheme)
+            return AnyShapeStyle((isOn ? Self.filledInk(on: tint, in: swatch)
+                                       : swatch.softInk(tint, tint: .chip, over: [.background, .bar, .card, .field])).color)
+        }
         let role = Self.ink(isOn: isOn, look: look, strikesWhenOff: strikesWhenOff)
         guard isOn, look != .solid else { return AnyShapeStyle(ThemeColor(role)) }
         let swatch = theme.swatch(for: scheme)
@@ -106,7 +138,10 @@ public struct FilterChip: View {
     }
 
     private var isClear: Bool { look == .outlined && !(isOn && isEnabled) }
-    private var border: ThemeColor { isOn && isEnabled ? .accent : .line }
+    private var border: AnyShapeStyle {
+        guard isOn, isEnabled else { return AnyShapeStyle(ThemeColor.line) }
+        return tintColor.map { AnyShapeStyle($0.color) } ?? AnyShapeStyle(ThemeColor.accent)
+    }
 
     private var shape: AnyShape {
         // A wrapped title in a capsule loses its corners, so big text gets a rounded rectangle.
@@ -184,6 +219,12 @@ public struct FilterChip: View {
             FilterChip("Rounded", isOn: true, outline: .rounded) {}
             FilterChip("Off", isOn: false, outline: .rounded) {}
             FilterChip("Disabled", isOn: true) {}.disabled(true)
+        }
+        HStack {
+            ForEach([("AI", "topicTech"), ("Science", "topicIdeas"), ("Money", "topicLife"), ("Art and craft", "topicMaking"),
+                     ("Other", "topicOther")], id: \.0) { name, group in
+                FilterChip(name, isOn: on.contains(name)) { flip(name) }.tint(group)
+            }
         }
         HStack {
             FilterChip("Shown", detail: "3", isOn: true, look: .outlined) {}

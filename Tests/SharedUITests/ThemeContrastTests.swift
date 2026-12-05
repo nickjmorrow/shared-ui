@@ -364,3 +364,35 @@ struct SegmentedPillContrastTests {
         }
     }
 }
+
+struct TintedFilterChipTests {
+    static let topics = ["topicTech", "topicIdeas", "topicLife", "topicMaking", "topicOther"]
+
+    /// Sprig's topic chips (Juice direction A): on, the label is black or white on the group's solid color; off, the
+    /// group's color on its own tint over every ground a filter bar sits on. Both read at 4.5:1, and the groups tell
+    /// apart from the card at 3:1 as a chip's fill.
+    @Test func sprigsTopicChipsRead() throws {
+        for scheme in [ColorScheme.dark, .light] {
+            let theme = SharedTheme.sprig, swatch = theme.swatch(for: scheme)
+            for name in Self.topics {
+                let fill = try #require(theme.extra(name, for: scheme), "\(name) is missing")
+                let ink = FilterChip.filledInk(on: fill, in: swatch)
+                #expect(ink.contrast(with: fill) >= 4.5, "\(name) \(scheme): on label \(ink.contrast(with: fill))")
+                #expect(fill.contrast(with: swatch.card) >= 3, "\(name) \(scheme): the solid chip on a card")
+                let soft = swatch.softInk(fill, tint: .chip, over: [.background, .bar, .card, .field])
+                for ground in [ColorRole.background, .bar, .card, .field] {
+                    let tint = fill.blended(over: swatch[ground], opacity: SoftTint.chip.opacity)
+                    #expect(soft.contrast(with: tint) >= 4.5, "\(name) \(scheme): off label over \(ground)")
+                }
+            }
+        }
+    }
+
+    /// The four groups are four colors: no two are the same.
+    @Test func theGroupsDiffer() {
+        for scheme in [ColorScheme.dark, .light] {
+            let colors = Self.topics.compactMap { SharedTheme.sprig.extra($0, for: scheme) }
+            #expect(Set(colors).count == Self.topics.count)
+        }
+    }
+}

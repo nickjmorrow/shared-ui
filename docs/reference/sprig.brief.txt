@@ -17,7 +17,7 @@ Open, propose freely:
 Current Sprig values, as the starting point:
 - Dark: background #000000, bar #000000, card #1C1C1E, field #2C2C2E, raised #363638, line #38383A, text #FFFFFF, dim #939399, faint #696969, accent #6AA89A, accentBright #7DB8AA, onAccent #0F2321, done #30D158, danger #FF453A, warning #FF9F0A, info #0A84FF, record #FFD60A
 - Light: background #FFFFFF, bar #FFFFFF, card #F2F2F7, field #EEEEF0, raised #E5E5EA, line #C6C6C8, text #000000, dim #6B6B6E, faint #8A8A8A, accent #1F6F62, accentBright #257D6F, onAccent #FFFFFF, done #207E39, danger #D70015, warning #B45100, info #0040DD, record #916600
-- Extra colors: bone #E8DCC0, brass #C9A85C, ember #CF6F45, indigo #7D7AFF, plateInk #0F2321, plateMuted #8D8A80, sage #6AA89A
+- Extra colors: bone #E8DCC0, brass #C9A85C, ember #CF6F45, indigo #7D7AFF, plateInk #0F2321, plateMuted #8D8A80, sage #6AA89A, topicIdeas #9491FF, topicLife #E2855E, topicMaking #D9B96A, topicOther #98989F, topicTech #7DB8AA
 - Title face: system sans. Figure face: system sans.
 - This app keeps the platform's own grounds and text colors (the values above are close stand-ins); only its accent and status colors are its own.
 

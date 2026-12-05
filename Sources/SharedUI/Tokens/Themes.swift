@@ -199,7 +199,8 @@ public extension SharedTheme {
 
     /// Sprig: the system look with the icon's sage (dark) and teal (light) as the accent and its star gold as record.
     /// Grounds, separators and labels are the platform's own colors. Extras: the widget's plate (plateInk is its ground) and
-    /// indigo, the archive swipe action's tint.
+    /// indigo, the archive swipe action's tint; and the topic groups' colors from the Juice redesign (direction A), for
+    /// `FilterChip.tint(_:)` and a `Chip(color:)`: topicTech, topicIdeas, topicLife, topicMaking and topicOther.
     static let sprig = SharedTheme.system(
         name: "Sprig",
         dark: Accent(RGB(0x6AA89A), bright: RGB(0x7DB8AA), on: RGB(0x0F2321)),
@@ -212,6 +213,11 @@ public extension SharedTheme {
             "bone": Extra(dark: RGB(0xE8DCC0), on: "plateInk"),
             "plateMuted": Extra(dark: RGB(0x8D8A80), on: "plateInk"),
             "indigo": Extra(dark: RGB(0x7D7AFF), light: RGB(0x5856D6)),
+            "topicTech": Extra(dark: RGB(0x7DB8AA), light: RGB(0x1F6F62)),
+            "topicIdeas": Extra(dark: RGB(0x9491FF), light: RGB(0x4B49C8)),
+            "topicLife": Extra(dark: RGB(0xE2855E), light: RGB(0xB34922)),
+            "topicMaking": Extra(dark: RGB(0xD9B96A), light: RGB(0x8A6814)),
+            "topicOther": Extra(dark: RGB(0x98989F), light: RGB(0x6B6B6E)),
         ])
 
     /// Tend: the system look with a moss accent. Light is the app's moss; the dark value is new and lighter, because

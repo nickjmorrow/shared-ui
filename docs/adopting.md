@@ -645,3 +645,21 @@ first view draws; nothing else needs it.
 |---|---|
 | Almanac | bump; look at a title on the phone, the widget and the Mac; drop any font file and `UIAppFonts` entry added for it |
 | others | nothing; the font file (100 KB) ships in every app that links SharedUI |
+
+## Moving from 0.5.11 to 0.5.12
+
+Additive. `FilterChip(…).tint("extraName")` draws a chip in one of the theme's extras instead of the accent, for a
+row of filters colored by group: off is the extra's soft tint (16%) with its label in the extra, on is the extra's
+solid fill with a black or white label, whichever reads better (`FilterChip.filledInk(on:in:)`). Labels move toward
+the text color where the extra would read under 4.5:1 on its tint. An `.outlined` tinted chip stays a clear outline
+when off and takes the extra's outline when on.
+
+`.sprig` gains the topic group colors from his Juice pick (direction A): `topicTech` (sage), `topicIdeas` (indigo),
+`topicLife` (ember), `topicMaking` (brass) and `topicOther` (gray), each with a dark and a light value. The tags on
+Inbox rows use the same names: `Chip(topic, color: ThemeExtra("topicIdeas").resolve(in: environment))`, or the
+extra by name through `theme.extra(_:for:)`. `TintedFilterChipTests` checks every label at 4.5:1 in both appearances.
+
+| App | 0.5.12 |
+|---|---|
+| Sprig | bump; the topic filter becomes a wrapping grid of `FilterChip(topic, isOn:…).tint(group)` in the order of the four groups, Other last; Format and length stay `look: .outlined` |
+| others | nothing |
