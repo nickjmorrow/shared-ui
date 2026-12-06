@@ -24,6 +24,9 @@ public struct ListRow<Leading: View, Trailing: View>: View {
     let isSelected: Bool
     let leading: Leading
     let trailing: Trailing
+    var overline: String?
+    var isDone = false
+    var titleLines = 2
 
     public init(_ title: String, subtitle: String? = nil, value: String? = nil, chevron: Bool = false, isSelected: Bool = false,
                 @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing) {
@@ -39,7 +42,7 @@ public struct ListRow<Leading: View, Trailing: View>: View {
     public var body: some View {
         RowFrame(isSelected: isSelected) {
             leading
-            RowText(title: title, subtitle: subtitle)
+            RowText(title: title, subtitle: subtitle, isDone: isDone, overline: overline, titleLines: titleLines)
             Spacer(minLength: Space.s)
             if let value {
                 Text(value).textRole(.figureSecondary).foregroundStyle(ThemeColor.dim).lineLimit(1).fixedSize()
@@ -49,6 +52,28 @@ public struct ListRow<Leading: View, Trailing: View>: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityValue(isDone ? "Done" : "")
+    }
+
+    /// A short dim line above the title in tabular digits: an id ("MOR-412"), a date.
+    public func overline(_ text: String?) -> Self {
+        var row = self
+        row.overline = text
+        return row
+    }
+
+    /// Draws the title as done (dim, struck through), as `CheckRow` does: a closed issue, a finished task.
+    public func done(_ isDone: Bool = true) -> Self {
+        var row = self
+        row.isDone = isDone
+        return row
+    }
+
+    /// How many lines the title may take before it truncates (2 by default); 1 for a dense one-line list.
+    public func titleLineLimit(_ lines: Int) -> Self {
+        var row = self
+        row.titleLines = max(1, lines)
+        return row
     }
 }
 
@@ -255,13 +280,18 @@ struct RowText: View {
     let title: String
     let subtitle: String?
     var isDone = false
+    var overline: String?
+    var titleLines = 2
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xxs) {
+            if let overline {
+                Text(overline).textRole(.figureSmall).foregroundStyle(ThemeColor.dim).lineLimit(1)
+            }
             Text(title)
                 .textRole(.callout)
                 .foregroundStyle(isDone ? ThemeColor.dim : ThemeColor.text)
                 .strikethrough(isDone)
-                .lineLimit(2)
+                .lineLimit(titleLines)
             if let subtitle {
                 Text(subtitle).textRole(.footnote).foregroundStyle(ThemeColor.dim).lineLimit(2)
             }

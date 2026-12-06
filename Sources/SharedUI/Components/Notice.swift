@@ -256,24 +256,29 @@ public struct SheetHeader: View {
             Text(title).textRole(.headline).foregroundStyle(ThemeColor.text).lineLimit(1).padding(.horizontal, Target.minimum * 2)
                 .accessibilityAddTraits(.isHeader)
             HStack {
-                Button(action: onCancel) {
-                    Text("Cancel").textRole(.callout).foregroundStyle(ThemeColor.dim)
-                        .frame(minWidth: Target.minimum, minHeight: Target.minimum, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
+                Button(action: onCancel) { SheetHeaderLabel(text: "Cancel", isDone: false, isEnabled: true) }
                 Spacer()
-                Button(action: onDone) {
-                    Text(doneTitle).textRole(.callout, weight: .semibold)
-                        .foregroundStyle(doneDisabled ? ThemeColor.faint : ThemeColor.accent)
-                        .frame(minWidth: Target.minimum, minHeight: Target.minimum, alignment: .trailing)
-                        .contentShape(Rectangle())
-                }
-                .disabled(doneDisabled)
+                Button(action: onDone) { SheetHeaderLabel(text: doneTitle, isDone: true, isEnabled: !doneDisabled) }
+                    .disabled(doneDisabled)
             }
             .buttonStyle(.plain)
         }
         .frame(minHeight: Target.minimum)
         .padding(.horizontal, Space.l)
+    }
+}
+
+/// Cancel or Done in a `SheetHeader`: at least a 44 pt target.
+struct SheetHeaderLabel: View {
+    let text: String
+    let isDone: Bool
+    let isEnabled: Bool
+    var body: some View {
+        Text(text)
+            .textRole(.callout, weight: isDone ? .semibold : .regular)
+            .foregroundStyle(!isEnabled ? ThemeColor.faint : isDone ? ThemeColor.accent : ThemeColor.dim)
+            .frame(minWidth: Target.minimum, minHeight: Target.minimum, alignment: isDone ? .trailing : .leading)
+            .contentShape(Rectangle())
     }
 }
 

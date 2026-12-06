@@ -77,6 +77,33 @@ struct OverhaulTests {
         #expect(group == 3 * one + 2)
     }
 
+    /// An overline adds a line above the title; a one-line title doesn't wrap.
+    @Test func listRowOptions() {
+        let plain = size(ListRow("Fix the sync")).height
+        #expect(size(ListRow("Fix the sync").overline("MOR-412")).height > plain)
+        let long = String(repeating: "A long issue title that wraps ", count: 4)
+        #expect(size(ListRow(long).titleLineLimit(1)).height < size(ListRow(long)).height)
+        #expect(size(ListRow("Fix the sync").done()).height == plain)
+    }
+
+    /// Every button in the stepper and the sheet header is a whole 44 pt target.
+    @Test func smallButtonsAreWholeTargets() {
+        let stepper = size(StepperControl(value: .constant(4)).fixedSize())
+        #expect(stepper.width >= 2 * Target.minimum + StepperControl.segment)
+        for label in [SheetHeaderLabel(text: "Done", isDone: true, isEnabled: true), SheetHeaderLabel(text: "OK", isDone: false, isEnabled: true)] {
+            let s = size(label.fixedSize())
+            #expect(s.width >= Target.minimum && s.height >= Target.minimum)
+        }
+    }
+
+    /// On iPhone, a regular chip is about 24 pt tall at the default text size (the Mac's caption is smaller), as docs/adopting.md says for 0.6.1.
+    @Test func aRegularChipIsAbout24Tall() {
+        #if os(iOS)
+        let h = size(Chip("Today").fixedSize()).height
+        #expect(h >= 22 && h <= 26, "\(h)")
+        #endif
+    }
+
     @Test func aRingIsItsSize() {
         #expect(size(ProgressRing(0.5)) == CGSize(width: ProgressRingMetrics.size, height: ProgressRingMetrics.size))
     }

@@ -242,6 +242,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.5.20 | Grimoire | all others |
 | 0.6.0 | every app (the component overhaul: swap hand-built rows, fields, banners and sheet chrome) | none |
 | 0.6.1 | Hecate (its theme); every app on 0.6.0 (roomier chips, 44 pt sheet and stepper buttons) | none |
+| 0.6.2 | Ledger (ListRow options); every app taking the overhaul | none |
 
 ## Values that differ from the apps' originals
 
@@ -913,9 +914,9 @@ Each app, from the survey (`design/juice/gaps.md`; grep counts, so check each sc
 
 - `.hecate`: the system look with a deep violet accent (`#6B4FBF` light, `#A893F0` dark), for Hecate.
 - Chips are roomier, as both overhaul sheets drew them: `Space.m` at the sides and `Space.xs` above and below (was
-  `Space.s` and `Space.xxs`), so a regular chip is about 24 pt tall instead of 20. A row that fitted its chips with
+  `Space.s` and `Space.xxs`), so on iPhone a regular chip is about 24 pt tall instead of 20. A row that fitted its chips with
   nothing to spare may now wrap or truncate one: look at each screen with chips.
-- `SheetHeader`'s Cancel and Done and `StepperControl`'s − and + now take 44 pt taps.
+- `SheetHeader`'s Cancel and Done and `StepperControl`'s − and + now take 44 pt taps (the − and + are drawn 44 wide).
 - Where the existing pieces and the sheets differ, after a written comparison: the sheets drew the chips roomier
   (taken, above) and the Scrubber's thumb 14 pt (kept at 12, the brief's value, so a thumb doesn't cover the text
   beside it). Buttons, filter chips (32 tall), cards (16/12 and compact 12/10, the 3 pt edge), StatTile, IconTile
@@ -925,3 +926,17 @@ Each app, from the survey (`design/juice/gaps.md`; grep counts, so check each sc
 |---|---|
 | Hecate | swap the app-local `SharedTheme.system(…)` for `.hecate` |
 | every app with chips | look at the screens with chips |
+
+## Moving from 0.6.1 to 0.6.2
+
+Asked for by Ledger, whose picked issue row (direction A) `ListRow` couldn't draw:
+
+- `ListRow(…).overline("MOR-412")`: a dim line in tabular digits above the title.
+- `ListRow(…).done()`: the title dim and struck through, as `CheckRow` draws it (a closed issue).
+- `ListRow(…).titleLineLimit(1)`: a one-line title for a dense list (2 by default).
+- The stepper's − and + are now drawn 44 pt wide, so each is a whole target (tested).
+
+| App | 0.6.2 |
+|---|---|
+| Ledger | swap PhoneIssueRow for `ListRow(title).overline(id).done(isClosed).titleLineLimit(1)` |
+| others | take it with 0.6.1's overhaul; nothing more |

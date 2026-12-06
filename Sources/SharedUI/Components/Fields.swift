@@ -167,11 +167,8 @@ public struct StepperControl: View {
             Image(systemName: symbol)
                 .textRole(.callout, weight: .semibold)
                 .foregroundStyle(enabled ? AnyShapeStyle(ThemeColor.accent.onField) : AnyShapeStyle(ThemeColor.faint))
-                .frame(width: StepperControl.segment, height: Target.minimum)
-                // A 44 pt wide tap area: the extra reaches over the divider and the control's edge.
-                .padding(.horizontal, (Target.minimum - StepperControl.segment) / 2)
+                .frame(width: Target.minimum, height: Target.minimum)
                 .contentShape(Rectangle())
-                .padding(.horizontal, -(Target.minimum - StepperControl.segment) / 2)
         }
         .buttonStyle(.pressable)
         .disabled(!enabled)
@@ -179,7 +176,8 @@ public struct StepperControl: View {
         .accessibilityLabel(label)
     }
 
-    /// The drawn height and each segment's width; the buttons' tap areas are 44 pt tall.
+    /// The drawn height (the buttons' tap areas are 44 pt tall), and the value's least width. The − and + are each
+    /// 44 pt wide, wider than the sheet's 36, so each is a whole target.
     public static let height: CGFloat = 32
     public static let segment: CGFloat = 36
 }
