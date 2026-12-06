@@ -1111,6 +1111,12 @@ Two from Stacks, for a `SegmentedPill` at `.controlSize(.small)` in an iOS 26 to
 | At `.controlSize(.small)` the pill's segments are as wide as their labels, not the toolbar's width | `.fixedSize()` on the pill |
 | `ControlToolbarItem(placement: .primaryAction) { pill }` in `.toolbar { }`: hides the toolbar's glass platter behind a control that draws its own track (iOS and macOS 26), a plain `ToolbarItem` before | `ToolbarItem { … }.sharedBackgroundVisibility(.hidden)` behind an `#available` check |
 
+One from Coinbox:
+
+| New in 0.7.2 | Replaces |
+| --- | --- |
+| `CheckBox("Lock", isOn: $locked, accessibilityLabel: "Lock Rent's default")`: the word drawn beside the box, and tapping or clicking it toggles the box; one control to VoiceOver, which reads `accessibilityLabel` when given, else the word | a `Button` of the app's own around the word next to `CheckBox(isOn:label:)` (Coinbox's payees) |
+
 Not on watchOS: `MultiPickerRow`, `PopoverRow` and `ControlToolbarItem`. On the Mac a menu closes after each tick
 (the system's menus do); the long list and iPhone menus stay open.
 

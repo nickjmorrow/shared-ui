@@ -170,35 +170,59 @@ public struct TableFooter: View {
 
 /// A square check box: a row's selection in a table, or an item ticked off where a circle would read as a to-do.
 /// The accent with an `onAccent` check when on; a line-colored outline when off. A 44 pt target on iPhone.
+/// `CheckBox("Lock", isOn:)` puts a word beside it that toggles it too, as a checkbox's label does, and the two are
+/// one control to VoiceOver.
 public struct CheckBox: View {
     @Binding var isOn: Bool
+    let title: String?
     let label: String
 
-    /// `label` is what VoiceOver reads: "Select The Glass Orchard".
+    /// No word drawn; `label` is what VoiceOver reads: "Select The Glass Orchard".
     public init(isOn: Binding<Bool>, label: String) {
         _isOn = isOn
+        title = nil
         self.label = label
+    }
+
+    /// `title` drawn beside the box, and tapping or clicking it toggles the box. VoiceOver reads `accessibilityLabel`
+    /// when given ("Lock Rent's default"), else `title`.
+    public init(_ title: String, isOn: Binding<Bool>, accessibilityLabel: String? = nil) {
+        _isOn = isOn
+        self.title = title
+        label = accessibilityLabel ?? title
     }
 
     public static let size: CGFloat = 18
 
-    public var body: some View {
+    private var box: some View {
         let shape = RoundedRectangle(cornerRadius: Radius.xs, style: .continuous)
+        return ZStack {
+            shape.fill(isOn ? AnyShapeStyle(ThemeColor.accent) : AnyShapeStyle(ThemeColor.field))
+            if isOn {
+                Image(systemName: "checkmark").textRole(.fine, weight: .bold).foregroundStyle(ThemeColor.onAccent)
+            } else {
+                shape.strokeBorder(ThemeColor.line, lineWidth: 1)
+            }
+        }
+        .frame(width: CheckBox.size, height: CheckBox.size)
+    }
+
+    public var body: some View {
         Button { isOn.toggle() } label: {
-            ZStack {
-                shape.fill(isOn ? AnyShapeStyle(ThemeColor.accent) : AnyShapeStyle(ThemeColor.field))
-                if isOn {
-                    Image(systemName: "checkmark").textRole(.fine, weight: .bold).foregroundStyle(ThemeColor.onAccent)
-                } else {
-                    shape.strokeBorder(ThemeColor.line, lineWidth: 1)
+            HStack(spacing: Space.s) {
+                box
+                if let title {
+                    Text(title).textRole(.callout).foregroundStyle(ThemeColor.text)
                 }
             }
-            .frame(width: CheckBox.size, height: CheckBox.size)
-            .frame(minWidth: SelectionBar<EmptyView>.hit, minHeight: SelectionBar<EmptyView>.hit)
+            .frame(minWidth: SelectionBar<EmptyView>.hit, minHeight: SelectionBar<EmptyView>.hit,
+                   alignment: title == nil ? .center : .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.pressable)
         .sensoryFeedback(.selection, trigger: isOn)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
         .accessibilityLabel(label)
         .accessibilityValue(isOn ? "Selected" : "Not selected")
         .accessibilityAddTraits(isOn ? .isSelected : [])

@@ -349,4 +349,21 @@ struct ControlsTests {
         let row = size(pill, width: 1000)
         #expect(row.width == 1000, "outside a toolbar it still fills its row: \(row)")
     }
+
+    /// A tick box with its word drawn beside it (Coinbox's "Lock"): the word is part of the one control, so clicking
+    /// it toggles the box, and VoiceOver reads the caller's longer label when given.
+    @Test func aCheckBoxCarriesItsWord() {
+        let bare = CheckBox(isOn: .constant(false), label: "Select Rent")
+        #expect(bare.title == nil && bare.label == "Select Rent")
+        let worded = CheckBox("Lock", isOn: .constant(true), accessibilityLabel: "Lock Rent's default")
+        #expect(worded.title == "Lock" && worded.label == "Lock Rent's default")
+        #expect(CheckBox("Lock", isOn: .constant(true)).label == "Lock")
+        let wide = size(worded)
+        let small = size(bare)
+        #expect(wide.width > small.width, "the word is inside the button's frame: \(wide) vs \(small)")
+        var on = false
+        let box = CheckBox("Lock", isOn: Binding { on } set: { on = $0 })
+        box.isOn.toggle()
+        #expect(on)
+    }
 }
