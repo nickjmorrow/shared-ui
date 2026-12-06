@@ -24,7 +24,7 @@ public struct ListRow<Leading: View, Trailing: View>: View {
     let isSelected: Bool
     let leading: Leading
     let trailing: Trailing
-    var overline: String?
+    var overline: Text?
     var isDone = false
     var titleLines = 2
 
@@ -47,16 +47,24 @@ public struct ListRow<Leading: View, Trailing: View>: View {
             if let value {
                 Text(value).textRole(.figureSecondary).foregroundStyle(ThemeColor.dim).lineLimit(1).fixedSize()
             }
-            trailing
+            trailing.fixedSize()
             if chevron { RowChevron() }
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityValue(isDone ? "Done" : "")
+        .modifier(DoneValue(isDone: isDone))
     }
 
     /// A short dim line above the title in tabular digits: an id ("MOR-412"), a date.
     public func overline(_ text: String?) -> Self {
+        var row = self
+        row.overline = text.map { Text(verbatim: $0) }
+        return row
+    }
+
+    /// The overline as styled `Text`, to color one part of it: a due date in the danger color.
+    /// `.overline(Text("MOR-412  ") + Text("Today").foregroundStyle(ThemeColor.danger))`
+    public func overline(_ text: Text) -> Self {
         var row = self
         row.overline = text
         return row
@@ -261,14 +269,52 @@ public struct CardHeader: View {
     }
 }
 
+/// The frame every row shares: 44 pt tall at least, `Space.m` × `Space.l` padding, raised when selected. Use it
+/// for a row whose content `ListRow` can't take (a styled title, a highlighted search passage, a spinner), so it
+/// still lines up with the rows around it: `ListRowFrame { MyTitle(); Spacer(); Chip(…) }`.
+public struct ListRowFrame<Content: View>: View {
+    let isSelected: Bool
+    let content: Content
+    public init(isSelected: Bool = false, @ViewBuilder content: () -> Content) {
+        self.isSelected = isSelected
+        self.content = content()
+    }
+
+    public var body: some View { RowFrame(isSelected: isSelected) { content } }
+}
+
+/// Whether rows pad themselves (in a `RowGroup`) or leave it to the `List` or `Form` they sit in.
+struct RowsInListKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    var rowsInList: Bool {
+        get { self[RowsInListKey.self] }
+        set { self[RowsInListKey.self] = newValue }
+    }
+}
+
+public extension View {
+    /// Rows inside a system `List` or `Form`: they drop their own padding and take the list's insets, so a
+    /// `ToggleRow` or `StepperRow` lines up with the form's own rows. Put it on the `Form`.
+    func rowsInList() -> some View { environment(\.rowsInList, true) }
+}
+
+private struct DoneValue: ViewModifier {
+    let isDone: Bool
+    func body(content: Content) -> some View {
+        if isDone { content.accessibilityValue("Done") } else { content }
+    }
+}
+
 /// The frame every row shares.
 struct RowFrame<Content: View>: View {
+    @Environment(\.rowsInList) private var inList
     let isSelected: Bool
     @ViewBuilder let content: Content
     var body: some View {
         HStack(spacing: Space.m) { content }
-            .padding(.vertical, Space.m)
-            .padding(.horizontal, Space.l)
+            .padding(.vertical, inList ? 0 : Space.m)
+            .padding(.horizontal, inList ? 0 : Space.l)
             .frame(maxWidth: .infinity, minHeight: Target.minimum, alignment: .leading)
             .background(isSelected ? AnyShapeStyle(ThemeColor.raised) : AnyShapeStyle(Color.clear))
             .contentShape(Rectangle())
@@ -280,12 +326,12 @@ struct RowText: View {
     let title: String
     let subtitle: String?
     var isDone = false
-    var overline: String?
+    var overline: Text?
     var titleLines = 2
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xxs) {
             if let overline {
-                Text(overline).textRole(.figureSmall).foregroundStyle(ThemeColor.dim).lineLimit(1)
+                overline.textRole(.figureSmall).foregroundStyle(ThemeColor.dim).lineLimit(1)
             }
             Text(title)
                 .textRole(.callout)

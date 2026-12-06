@@ -8,11 +8,13 @@ public extension View {
     /// ```swift
     /// TextField("Amount", text: $amount).fieldSurface(error: amount.isEmpty ? nil : "Amount must be greater than zero.")
     /// ```
-    func fieldSurface(error: String? = nil) -> some View { modifier(FieldSurface(error: error)) }
+    /// `isFocused` (the app's own focus state) draws the outline in the accent while the field is being edited.
+    func fieldSurface(error: String? = nil, isFocused: Bool = false) -> some View { modifier(FieldSurface(error: error, isFocused: isFocused)) }
 }
 
 private struct FieldSurface: ViewModifier {
     let error: String?
+    var isFocused = false
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
@@ -26,7 +28,7 @@ private struct FieldSurface: ViewModifier {
                 .padding(.vertical, Space.s)
                 .frame(maxWidth: .infinity, minHeight: Target.minimum, alignment: .leading)
                 .background(ThemeColor.field, in: shape)
-                .overlay { shape.strokeBorder(error == nil ? ThemeColor.line : ThemeColor.danger, lineWidth: 1).allowsHitTesting(false) }
+                .overlay { shape.strokeBorder(error != nil ? ThemeColor.danger : isFocused ? ThemeColor.accent : ThemeColor.line, lineWidth: 1).allowsHitTesting(false) }
                 .accessibilityHint(error ?? "")
             if let error {
                 Label(error, systemImage: "exclamationmark.circle")
@@ -100,11 +102,15 @@ public struct StepperRow: View {
     let subtitle: String?
     let range: ClosedRange<Int>
     let step: Int
+    let format: ((Int) -> String)?
     @Binding var value: Int
 
-    public init(_ title: String, subtitle: String? = nil, value: Binding<Int>, in range: ClosedRange<Int> = 0...999, step: Int = 1) {
+    /// `format` shows the value as something other than a bare number: `{ DisplayFormat.duration(seconds: $0) }`.
+    public init(_ title: String, subtitle: String? = nil, value: Binding<Int>, in range: ClosedRange<Int> = 0...999, step: Int = 1,
+                format: ((Int) -> String)? = nil) {
         self.title = title
         self.subtitle = subtitle
+        self.format = format
         _value = value
         self.range = range
         self.step = step
@@ -114,11 +120,11 @@ public struct StepperRow: View {
         RowFrame(isSelected: false) {
             RowText(title: title, subtitle: subtitle)
             Spacer(minLength: Space.s)
-            StepperControl(value: $value, in: range, step: step)
+            StepperControl(value: $value, in: range, step: step, format: format)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
-        .accessibilityValue(Text(value, format: .number))
+        .accessibilityValue(format.map { Text($0(value)) } ?? Text(value, format: .number))
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: value = min(range.upperBound, value + step)
@@ -133,9 +139,11 @@ public struct StepperRow: View {
 public struct StepperControl: View {
     let range: ClosedRange<Int>
     let step: Int
+    let format: ((Int) -> String)?
     @Binding var value: Int
 
-    public init(value: Binding<Int>, in range: ClosedRange<Int> = 0...999, step: Int = 1) {
+    public init(value: Binding<Int>, in range: ClosedRange<Int> = 0...999, step: Int = 1, format: ((Int) -> String)? = nil) {
+        self.format = format
         _value = value
         self.range = range
         self.step = step
@@ -146,7 +154,7 @@ public struct StepperControl: View {
         HStack(spacing: 0) {
             button("minus", label: "Decrease", enabled: value > range.lowerBound) { value = max(range.lowerBound, value - step) }
             Rectangle().fill(ThemeColor.line).frame(width: 1, height: StepperControl.height)
-            Text(value, format: .number)
+            (format.map { Text($0(value)) } ?? Text(value, format: .number))
                 .textRole(.figureSecondary, weight: .semibold)
                 .foregroundStyle(ThemeColor.text)
                 .frame(minWidth: StepperControl.segment)
@@ -188,19 +196,28 @@ public struct StepperControl: View {
 public struct DateRow: View {
     let title: String
     let components: DatePickerComponents
+    let range: ClosedRange<Date>?
     @Binding var date: Date
 
-    public init(_ title: String, date: Binding<Date>, components: DatePickerComponents = .date) {
+    /// `in:` limits the dates you can pick: `in: start...Date.now`.
+    public init(_ title: String, date: Binding<Date>, in range: ClosedRange<Date>? = nil, components: DatePickerComponents = .date) {
         self.title = title
         _date = date
+        self.range = range
         self.components = components
     }
 
     public var body: some View {
         RowFrame(isSelected: false) {
-            DatePicker(selection: $date, displayedComponents: components) { RowText(title: title, subtitle: nil) }
-                .datePickerStyle(.compact)
-                .tint(ThemeColor.accent)
+            Group {
+                if let range {
+                    DatePicker(selection: $date, in: range, displayedComponents: components) { RowText(title: title, subtitle: nil) }
+                } else {
+                    DatePicker(selection: $date, displayedComponents: components) { RowText(title: title, subtitle: nil) }
+                }
+            }
+            .datePickerStyle(.compact)
+            .tint(ThemeColor.accent)
         }
     }
 }

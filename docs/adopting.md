@@ -243,6 +243,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.6.0 | every app (the component overhaul: swap hand-built rows, fields, banners and sheet chrome) | none |
 | 0.6.1 | Hecate (its theme); every app on 0.6.0 (roomier chips, 44 pt sheet and stepper buttons) | none |
 | 0.6.2 | Ledger (ListRow options); every app taking the overhaul | none |
+| 0.6.3 | Forge, Sprig, Tend (the gaps they found); every app taking the overhaul | none |
 
 ## Values that differ from the apps' originals
 
@@ -934,9 +935,37 @@ Asked for by Ledger, whose picked issue row (direction A) `ListRow` couldn't dra
 - `ListRow(…).overline("MOR-412")`: a dim line in tabular digits above the title.
 - `ListRow(…).done()`: the title dim and struck through, as `CheckRow` draws it (a closed issue).
 - `ListRow(…).titleLineLimit(1)`: a one-line title for a dense list (2 by default).
-- The stepper's − and + are now drawn 44 pt wide, so each is a whole target (tested).
+- The stepper's − and + are now drawn 44 pt wide, so each is a whole target (tested). The control grows from about
+  108 to 124 pt wide: check a row that fitted it exactly.
 
 | App | 0.6.2 |
 |---|---|
 | Ledger | swap PhoneIssueRow for `ListRow(title).overline(id).done(isClosed).titleLineLimit(1)` |
 | others | take it with 0.6.1's overhaul; nothing more |
+
+## Moving from 0.6.2 to 0.6.3
+
+The gaps the first apps found while taking the overhaul:
+
+- `ListRow`'s trailing control keeps its own width (Tend: a trailing "Undecided" wrapped a letter a line, a chip
+  truncated to "L…"). Drop any `.fixedSize()` you added on it.
+- `ListRowFrame { … }`: the row frame on its own (44 pt, the row padding, raised when selected), for a row whose
+  content `ListRow` can't take (Sprig's ItemRow: a starred headline, a highlighted search passage, a spinner, a
+  topic chip). Use it instead of a row of your own so the padding matches.
+- `.rowsInList()` on a `Form` or `List`: rows drop their own padding and take the list's insets, so `ToggleRow`,
+  `StepperRow` and `ListRow` line up with the form's own rows (Forge).
+- `StepperRow(…, format:)` and `StepperControl(…, format:)`: show the value as text ("1:30") instead of a bare
+  number; VoiceOver reads the same text (Forge's rest timer).
+- `DateRow(…, in: range)`: a ranged date picker (Forge's Ended and Day).
+- `ListRow.overline(_: Text)`: an overline with a styled part, such as a due date that's today or overdue in the
+  danger color: `.overline(Text("MOR-412  ") + Text("Today").foregroundStyle(ThemeColor.danger))` (Ledger).
+- `.fieldSurface(error:, isFocused:)`: pass the field's focus state and the outline is the accent while editing
+  (Forge's ValueField drew its own).
+
+| App | 0.6.3 |
+|---|---|
+| Forge | `.rowsInList()` on the forms, then `ToggleRow`/`StepperRow` there; `format:` on the rest stepper; `DateRow(in:)` for Ended and Day; drop the hand-drawn focus outline for `isFocused:` |
+| Sprig | ItemRow's body in `ListRowFrame` |
+| Ledger | `.overline(Text)` to color a due or overdue date |
+| Tend | drop the `.fixedSize()` on the trailing mark; `.done()` (0.6.2) for decided and dropped titles |
+| others | nothing more |

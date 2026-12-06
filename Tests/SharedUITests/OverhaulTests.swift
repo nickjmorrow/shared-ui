@@ -81,6 +81,8 @@ struct OverhaulTests {
     @Test func listRowOptions() {
         let plain = size(ListRow("Fix the sync")).height
         #expect(size(ListRow("Fix the sync").overline("MOR-412")).height > plain)
+        let styled = Text(verbatim: "MOR-412  ") + Text(verbatim: "Today").foregroundStyle(ThemeColor.danger)
+        #expect(size(ListRow("Fix the sync").overline(styled)).height == size(ListRow("Fix the sync").overline("MOR-412  Today")).height)
         let long = String(repeating: "A long issue title that wraps ", count: 4)
         #expect(size(ListRow(long).titleLineLimit(1)).height < size(ListRow(long)).height)
         #expect(size(ListRow("Fix the sync").done()).height == plain)
@@ -90,6 +92,7 @@ struct OverhaulTests {
     @Test func smallButtonsAreWholeTargets() {
         let stepper = size(StepperControl(value: .constant(4)).fixedSize())
         #expect(stepper.width >= 2 * Target.minimum + StepperControl.segment)
+        #expect(stepper.height >= StepperControl.height)
         for label in [SheetHeaderLabel(text: "Done", isDone: true, isEnabled: true), SheetHeaderLabel(text: "OK", isDone: false, isEnabled: true)] {
             let s = size(label.fixedSize())
             #expect(s.width >= Target.minimum && s.height >= Target.minimum)
@@ -102,6 +105,27 @@ struct OverhaulTests {
         let h = size(Chip("Today").fixedSize()).height
         #expect(h >= 22 && h <= 26, "\(h)")
         #endif
+    }
+
+    /// A row's trailing control keeps its own width: a long title wraps instead of squeezing the chip to "L…".
+    @Test func aTrailingControlIsNotSqueezed() {
+        let long = String(repeating: "A long pending change title ", count: 4)
+        let chipWidth = size(Chip("Undecided").fixedSize()).width
+        let row = size(ListRow(long, trailing: { Chip("Undecided") }), width: 320)
+        #expect(row.width <= 320)
+        #expect(size(ListRow("x", trailing: { Chip("Undecided") }).fixedSize()).width >= chipWidth)
+    }
+
+    /// In a Form, rows leave the padding to the form: a row is only as tall as its content or 44 pt.
+    @Test func rowsInAListDropTheirPadding() {
+        #expect(size(ListRow("Title").rowsInList()).height == Target.minimum)
+        #expect(size(ListRow("Title")).height > size(ListRow("Title").rowsInList()).height - 1)
+    }
+
+    @Test func aStepperCanFormatItsValue() {
+        let plain = size(StepperControl(value: .constant(90)).fixedSize()).width
+        let formatted = size(StepperControl(value: .constant(90), format: { "\($0 / 60) min \($0 % 60) s" }).fixedSize()).width
+        #expect(formatted > plain)
     }
 
     @Test func aRingIsItsSize() {
