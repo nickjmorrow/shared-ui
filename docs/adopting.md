@@ -1239,7 +1239,7 @@ Moving over:
 
 - An unticked box is its ring alone, with nothing behind it (0.7.5 filled it with the field color).
 - Ticking it animates: the ring gives way to the done fill, and the tick fades in growing from three quarters, on
-  `Motion.press`. Under Reduce Motion it switches without moving.
+  `Motion.press`. Under Reduce Motion it is a short fade (`Motion.reduced`), as every Shared UI animation is.
 
 `ThemedCheckBoxStyle` gains `emptyWhenOff:` for a style of the app's own. The default 18 pt box (a table's selection
 column) is unchanged: on the field color, switched without animation.

@@ -301,8 +301,8 @@ public struct ThemedCheckBoxStyle: CheckBoxStyle {
 
     /// At the default size the box is drawn as before 0.7.5: a text-sized tick that follows Dynamic Type, switched
     /// without animation. At any other size, or with a tick color, the tick is half the box and the change animates:
-    /// the ring gives way to the fill and the tick fades in growing from three quarters (`Motion.press`; a plain
-    /// switch under Reduce Motion).
+    /// the ring gives way to the fill and the tick fades in growing from three quarters (`Motion.press`; a short
+    /// fade under Reduce Motion).
     var tickIsSizedToBox: Bool { size != CheckBox.size || tick != nil }
 
     public func makeBody(configuration: Configuration) -> some View {
