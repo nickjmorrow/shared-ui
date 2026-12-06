@@ -134,11 +134,10 @@ struct Probe: View {
             result["separators"] = Separators.lines(in: cg, scale: 3).map { ["y": $0.y, "x0": $0.x0, "x1": $0.x1] }
         }
         if let presented = window.rootViewController?.presentedViewController {
-            let sheet = presented.sheetPresentationController
+            // Only the frame: SwiftUI keeps a sheet's detents and grabber out of UIKit's properties, which read as
+            // empty and false even when both show. Look at the PNG for those.
             result["presented"] = [
                 "style": presented.modalPresentationStyle.rawValue,
-                "detents": sheet?.detents.map(\.identifier.rawValue) ?? [],
-                "grabber": sheet?.prefersGrabberVisible ?? false,
                 "frame": [presented.view.frame.minY, presented.view.frame.height],
             ]
         }

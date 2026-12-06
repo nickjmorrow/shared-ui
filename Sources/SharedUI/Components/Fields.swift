@@ -547,7 +547,8 @@ struct PopoverRowSheet<Content: View>: View {
     @ViewBuilder let content: Content
     @State private var height: CGFloat = 0
 
-    /// The detents the sheet offers: the caller's, else one fitted to the content once it is measured.
+    /// The detents the sheet offers: the caller's, else one fitted to the content once it is measured (medium for
+    /// the first layout, before it is).
     var resolvedDetents: Set<PresentationDetent> {
         if let detents { return detents }
         return height > 0 ? [.height(Self.detent(content: height))] : [.medium]
