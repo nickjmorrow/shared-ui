@@ -1088,4 +1088,4 @@ Two fixes Haunt found while adopting 0.7.0.
 | `.searchPrompt("Search places")` on `Dropdown` and `PickerRow`, and `OptionList(…, searchPrompt:)`: what the search field says in a long list; "Search" when not given | the field building its words from the title ("Search 12 place") |
 
 Moving over: give each long list a `.searchPrompt` that names its things, and move symbols for a filter's options
-onto `.optionImage`.
+onto `.optionImage`. Where Swift can't tell the option's type, name it: `.optionImage { (kind: Kind) in kind.symbol }`.
