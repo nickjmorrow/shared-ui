@@ -426,4 +426,99 @@ struct ControlsTests {
         let row = PopoverRow("Parent", value: nil) { Text("List") }.sheetDetents([.medium, .large])
         #expect(row.detents == [.medium, .large])
     }
+
+    // MARK: 0.7.5, from Tend, Sprig and Almanac
+
+    /// A filter bar on a screen that already has gutters sets `.filterBarGutter(0)` instead of a negative padding
+    /// (Tend), and the gutter reaches a style of the app's own.
+    @Test func aFilterBarsGutterCanBeTurnedOff() {
+        let bar = FilterBar { FilterChip("Open", isOn: false) {} }
+        #expect(bar.configuration.gutter == Space.l)
+        // At its own width, the bar is the chip plus a gutter at each end.
+        let padded = size(bar.filterBarStyle(.wrapping).fixedSize())
+        let flush = size(bar.filterBarStyle(.wrapping).filterBarGutter(0).fixedSize())
+        #expect(abs(padded.width - flush.width - 2 * Space.l) < 0.5, "\(padded) \(flush)")
+    }
+
+    /// The wrapping style shows every chip, on more lines when they don't fit (Sprig's topics), where the themed
+    /// style keeps one scrolling line.
+    @Test func aWrappingFilterBarShowsEveryChip() {
+        let bar = FilterBar {
+            ForEach(0..<12) { FilterChip("Topic \($0)", isOn: false) {} }
+        }
+        let wrapped = size(bar.filterBarStyle(.wrapping), width: 320)
+        let scrolling = size(bar, width: 320)
+        #expect(wrapped.height > scrolling.height * 2, "wrapped \(wrapped), scrolling \(scrolling)")
+        #expect(wrapped.width <= 320.5)
+    }
+
+    /// The swatch style draws the value's color alone, small, and takes no more width than the swatch (Almanac's
+    /// category color), while its tap target is the full 44 pt.
+    @Test func aSwatchDropdownIsItsColorAlone() {
+        let dropdown = Dropdown("Color", selection: .constant("Teal"), options: ["Teal", "Gold"]) { $0 }
+            .optionColor { $0 == "Teal" ? .teal : .yellow }
+        let swatch = size(dropdown.dropdownStyle(.swatch))
+        #expect(abs(swatch.width - 18) < 0.5, "as wide as the swatch: \(swatch)")
+        #expect(swatch.height <= Target.minimum + 0.5, "no taller than a tap target: \(swatch)")
+        #expect(abs(size(dropdown.dropdownStyle(.swatch).rowsInList()).height - 18) < 0.5, "in a form, the swatch alone")
+        let small = size(dropdown.dropdownStyle(.swatch(size: 12)))
+        #expect(abs(small.width - 12) < 0.5, "\(small)")
+        #expect(size(dropdown.dropdownStyle(.valueOnly)).width > swatch.width, "the others draw the name")
+    }
+
+    /// A toggle row can lead with a mark (Almanac's calendar color), and a picker row can be compact, in the
+    /// footnote size, for a setting that hangs under a main row.
+    @Test func rowsTakeALeadingMarkAndACompactSize() {
+        let plain = size(ToggleRow("Work", isOn: .constant(true)))
+        let marked = size(ToggleRow("Work", subtitle: "nick@example.com", isOn: .constant(true)) {
+            OptionMark(image: nil, color: .blue)
+        })
+        #expect(marked.height >= plain.height)
+        let row = PickerRow("Coloring", selection: .constant("Auto"), options: ["Auto", "Keep"]) { $0 }
+        #expect(!row.compact && row.compact().compact)
+        let regular = size(row.rowsInList())
+        let compact = size(row.compact().rowsInList())
+        #expect(compact.height < regular.height, "compact \(compact), regular \(regular)")
+    }
+
+    /// Cauldron's square done tick is a check box style, and a check box can take its whole row.
+    @Test func aCheckBoxTakesAStyleAndItsRow() {
+        let box = CheckBox("Milk", isOn: .constant(true))
+        #expect(abs(size(CheckBoxMark(isOn: true)).width - CheckBox.size) < 0.5)
+        #expect(abs(size(CheckBoxMark(isOn: true).checkBoxStyle(.done)).width - CheckCircle.size) < 0.5)
+        #expect(abs(size(CheckBoxMark(isOn: false).checkBoxStyle(ThemedCheckBoxStyle(size: 30))).width - 30) < 0.5)
+        #expect(size(box, width: 390).width < 200, "on its own it is as wide as its word")
+        #expect(abs(size(box.fillsRow(), width: 390).width - 390) < 0.5, "filling its row")
+    }
+
+    /// In a list, a folding section keeps its rows as rows of their own (Cauldron's supplements).
+    @Test func aDisclosureSectionFoldsItsRows() {
+        let open = size(List { DisclosureSection("Others", count: 2, isExpanded: .constant(true)) { Text("A"); Text("B") } }
+            .frame(height: 400))
+        #expect(open.height > 0)
+        let section = DisclosureSection("Others", isExpanded: .constant(false)) { Text("A") }
+        #expect(section.title == "Others" && !section.isExpanded)
+    }
+
+    /// A pill given one option, or more than twelve (a list known only at run time), draws a dropdown instead of
+    /// stopping the app (Practice).
+    @Test func aPillOutsideItsRangeIsADropdown() {
+        let pill = { (n: Int) in SegmentedPill("Column", selection: .constant(0), options: Array(0..<n)) { "C\($0)" } }
+        #expect(pill(1).fallsBackToDropdown && pill(13).fallsBackToDropdown)
+        #expect(!pill(2).fallsBackToDropdown && !pill(12).fallsBackToDropdown)
+        #expect(size(pill(20)).height > 0)
+    }
+
+    /// A column header can be sized, wrap, and keep a Markdown title's styling (Practice's tables).
+    @Test func aColumnHeaderTakesAWidthAndWraps() throws {
+        #expect(abs(size(ColumnHeader("Amount").width(80)).width - 80) < 0.5)
+        #expect(size(ColumnHeader("Amount").minWidth(120), width: 100).width >= 119.5)
+        let long = "Average minutes practised per session"
+        // Narrow enough that the wrapped name is taller than the header's 28 pt minimum (Mac caption text is 10 pt).
+        let oneLine = size(ColumnHeader(long), width: 60)
+        let wrapped = size(ColumnHeader(long).wraps(), width: 60)
+        #expect(wrapped.height > oneLine.height, "\(wrapped) \(oneLine)")
+        let styled = ColumnHeader(try AttributedString(markdown: "**Key** time"))
+        #expect(styled.title == "Key time")
+    }
 }

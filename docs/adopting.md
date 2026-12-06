@@ -213,7 +213,7 @@ commits not yet pushed or pulled. A chat mid-build shows up that way; one betwee
 apps whose chats are building (name the others). An app whose `scripts/apps.json` entry has `"hold": "<why>"` is always skipped; remove the field when
 the hold ends. Installing on devices stays with each app's chat.
 
-**The release routine:** tag and push; `scripts/update-apps --commit` for the apps the release is for and any idle
+**The release routine:** push the release commit and wait for its GitHub CI run to pass (`gh run watch <id> --exit-status`). Never tag before that run is green: a Mac's newer Xcode can build what GitHub's runner can't (0.7.0 to 0.7.3 shipped red that way). Then tag and push; `scripts/update-apps --commit` for the apps the release is for and any idle
 app that is behind; `scripts/app-versions --json`, written to the dashboard (the shared-ui chat writes it with the
 dashboard's database tool: a script can't reach it); then message every app chat still behind directly, one line
 each: the version and whether it is must-take or can-skip for that app. Spot-check results go straight to the app's
@@ -251,6 +251,8 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.6.8 | Any app taking the overhaul (no button today draws the fixed outline); others can skip | none |
 | 0.6.9 | Apps with `.rowsInList()` forms or a `Notice`; take it on your next bump | none |
 | 0.6.10 | Apps with a `Notice` that has an action; take it on your next bump | none |
+| 0.7.4 | Every app on 0.7.0 to 0.7.3: those don't build on GitHub's CI | none |
+| 0.7.5 | Tend, Sprig, Almanac, Cauldron, Practice (their gaps); any app with a themed `DisclosureGroup` or `CollapsibleSectionLabel` gets the new chevron | all others |
 
 ## Values that differ from the apps' originals
 
@@ -1162,3 +1164,68 @@ the Mac popover; the sheet centres them.
 A build fix, no API change. `FlowLayout` (in Shared UI since 0.7.0) summed its rows in one expression that GitHub's
 macOS runner can't type-check in time, so an app's CI failed to build Shared UI from 0.7.0 to 0.7.3 even though Xcode on
 a Mac built it. The sums are now typed steps. Moving over: bump `from:` to 0.7.4 and update `Package.resolved`.
+
+## Moving from 0.7.4 to 0.7.5
+
+The gaps Tend, Sprig, Almanac, Cauldron and Practice found, all additive except the disclosure chevron:
+
+- `.filterBarGutter(_:)`: the inset at each end of every `FilterBar` below, `Space.l` unless set. `0` for a bar on a
+  screen that already pads its content. A style of your own reads it as `configuration.gutter`.
+- `.filterBarStyle(.wrapping)`: every chip in view, wrapping onto more lines, instead of one row that scrolls. The
+  trailing control ends the last line; the count and Clear sit under the chips, as in the themed style.
+- `.dropdownStyle(.swatch)` (or `.swatch(size: 12)`, 18 pt by default): the value's color alone, as a swatch with
+  the line color round it, tappable at 44 pt without taking that room. A value with only a symbol draws the symbol.
+  VoiceOver still reads the dropdown's title and value.
+- `ToggleRow(_:subtitle:isOn:leading:)`: a mark before the title, such as `OptionMark(image: nil, color: calendarColor)`.
+- `PickerRow(…).compact()`: the title and value in the footnote size, for a setting that hangs under a main row. It
+  keeps its tap target.
+- The themed `DisclosureGroup` style and `CollapsibleSectionLabel` draw `chevron.down` while closed, turning up when
+  open. A right chevron in a list reads as "opens a screen". `RowChevron` (a row that navigates) is unchanged.
+- `.checkBoxStyle(_:)`: how every `CheckBox` and `CheckBoxMark` below draws its box. `.done` is a to-do's square
+  tick (`CheckCircle`'s size, done fill and tick, `Radius.small` corners); `ThemedCheckBoxStyle(fill:size:cornerRadius:)`
+  changes one part; a `CheckBoxStyle` of your own draws anything. `CheckBoxMark(isOn:)` is the box alone, for a row
+  whose own button toggles it. `CheckBox(…).fillsRow()` makes the whole row the tap target.
+- `DisclosureSection(title, count:, isExpanded:) { rows }`: a `List` or `Form` section folded by a
+  `CollapsibleSectionLabel` header, whose rows stay rows of their own (swipe actions, context menus, separators). A
+  `DisclosureGroup` in a list puts all its content in one row; the themed style can't change that.
+- `ColumnHeader`: `.width(_:)`, `.minWidth(_:)`, `.wraps()`, and an `AttributedString` title that keeps its styling.
+- `SegmentedPill` with fewer than two or more than twelve options draws a `Dropdown` of them instead of asserting
+  (still asserts on watchOS, which has no dropdown).
+- A search field already exists: `SearchField("Filter by title", text: $query)`, drawn as a field, for a search inside
+  a screen or card. For a whole screen's search in a `NavigationStack`, the system's `.searchable` is still right.
+
+Already there, so no change (Forge):
+
+- A quiet chip in a header is `.menuChipStyle(.plain)`; an app-wide chip look is a `MenuChipStyle` of its own set
+  at the root, or the theme's `controls`.
+- An item after the options with a divider before it is `.menuFooter { … }` on `MenuChip`, `Dropdown` and
+  `PickerRow`.
+
+Not in 0.7.5, and why:
+
+- A run-time-column data table (Practice): a `Grid` table needs its own design and tests, and only Practice asks for
+  it. Practice keeps its own until a second app needs one.
+- A menu mixing a choice with an action under any label (Forge): `MenuChip`'s custom-menu init already takes any
+  menu content; a shared shape for it waits for a second app.
+- A wheel or duration picker (Forge): the system `Picker` with `.pickerStyle(.wheel)` already draws one, and the
+  theme has nothing of its own to add.
+- Per-option detail text and depth in `OptionList` (Grimoire): one app, and its review picker works. Next round.
+- The Grimoire theme sets no `controls`: a theme choice, noted for when Grimoire adopts the new controls.
+
+Moving over:
+
+- Cauldron: delete `CheckMark` in `Shared/Theme.swift`; put `.checkBoxStyle(.done)` at the app's root and
+  `CheckBoxMark(isOn: item.done)` where `CheckMark(done:)` was (sizes other than 22 pt take
+  `ThemedCheckBoxStyle(fill: .done, size: 30, cornerRadius: Radius.small)`, with the watch's 22 pt the default).
+  Supplements' "Not taking every day" becomes `DisclosureSection("Not taking every day", count:, isExpanded:
+  $showOthers) { … }`. The filter bar takes `.filterBarGutter(0)` where the screen already pads it.
+- Practice: the Markdown table header takes `ColumnHeader(AttributedString(markdown:))` with `.wraps()` and a width;
+  a pill over run-time options needs no guard any more.
+- Tend: on `PendingListView`, drop `.padding(.horizontal, -Space.l)` and put `.filterBarGutter(0)` on the bar.
+- Sprig: delete the local `WrappingFilterBarStyle` in `ListFilters.swift` and use `.filterBarStyle(.wrapping)`.
+- Almanac: delete the local `SwatchDropdownStyle` in `SettingsView.swift` and use
+  `.dropdownStyle(.swatch(size: Self.swatchSize))`. The calendar switch becomes
+  `ToggleRow(calendar.name, subtitle: calendar.account, isOn:) { OptionMark(image: nil, color: …) }`, which replaces
+  the `Toggle` with a `Label` and the separate account caption. Coloring takes `.compact()`. Repeating Events'
+  `.searchable` stays: it is a whole screen's search. The disclosure chevrons change with no code change.
+

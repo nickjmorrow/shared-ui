@@ -30,9 +30,13 @@ public struct SegmentedPill<Value: Hashable>: View {
     private var image: ((Value) -> String)?
     private var iconOnly = false
 
-    /// `options` must hold two to twelve values (`SegmentedPill.optionCount`); `label` names each one.
+    /// `label` names each option. Two to twelve options (`SegmentedPill.optionCount`) draw the pill; with fewer or
+    /// more (a list known only at run time) it draws a `Dropdown` of the same options instead (on watchOS, which has
+    /// no dropdown, it still asserts).
     public init(_ title: String, selection: Binding<Value>, options: [Value], label: @escaping (Value) -> String) {
+        #if os(watchOS)
         assert(Self.optionCount.contains(options.count), "SegmentedPill takes \(Self.optionCount) options, not \(options.count)")
+        #endif
         self.title = title
         _selection = selection
         self.options = options
@@ -60,7 +64,30 @@ public struct SegmentedPill<Value: Hashable>: View {
 
     private var trackShape: ControlShape { ControlShape(look.shape) }
 
+    /// Fewer or more options than the pill draws: they go in a dropdown.
+    var fallsBackToDropdown: Bool { !Self.optionCount.contains(options.count) }
+
     public var body: some View {
+        #if !os(watchOS)
+        if fallsBackToDropdown {
+            fallback
+        } else {
+            pill
+        }
+        #else
+        pill
+        #endif
+    }
+
+    #if !os(watchOS)
+    var fallback: Dropdown<Value> {
+        let dropdown = Dropdown(title, selection: $selection, options: options, label: label)
+        guard let image else { return dropdown }
+        return dropdown.optionImage { image($0) }
+    }
+    #endif
+
+    private var pill: some View {
         Group {
             if options.count > Self.equalCount { scrolling } else { equal }
         }

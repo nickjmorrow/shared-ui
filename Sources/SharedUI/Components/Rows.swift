@@ -119,21 +119,36 @@ public extension ListRow where Leading == EmptyView {
 }
 
 /// A row with a switch at its end. The whole row is the switch's label, so VoiceOver reads it as one control.
+/// `leading:` puts a mark before the title (a calendar's color as an `OptionMark`, an `IconTile`).
 public struct ToggleRow: View {
     let title: String
     let subtitle: String?
+    let leading: AnyView?
     @Binding var isOn: Bool
 
     public init(_ title: String, subtitle: String? = nil, isOn: Binding<Bool>) {
         self.title = title
         self.subtitle = subtitle
+        leading = nil
+        _isOn = isOn
+    }
+
+    public init(_ title: String, subtitle: String? = nil, isOn: Binding<Bool>, @ViewBuilder leading: () -> some View) {
+        self.title = title
+        self.subtitle = subtitle
+        self.leading = AnyView(leading())
         _isOn = isOn
     }
 
     public var body: some View {
         RowFrame(isSelected: false) {
-            Toggle(isOn: $isOn) { RowText(title: title, subtitle: subtitle) }
-                .toggleStyle(.themed)
+            Toggle(isOn: $isOn) {
+                HStack(spacing: Space.m) {
+                    if let leading { leading.accessibilityHidden(true) }
+                    RowText(title: title, subtitle: subtitle)
+                }
+            }
+            .toggleStyle(.themed)
         }
     }
 }
@@ -354,13 +369,14 @@ struct RowText: View {
     var isDone = false
     var overline: Text?
     var titleLines = 2
+    var titleRole: TextRole = .callout
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xxs) {
             if let overline {
                 overline.textRole(.figureSmall).foregroundStyle(ThemeColor.dim).lineLimit(1)
             }
             Text(title)
-                .textRole(.callout)
+                .textRole(titleRole)
                 .foregroundStyle(isDone ? ThemeColor.dim : ThemeColor.text)
                 .strikethrough(isDone)
                 .lineLimit(titleLines)

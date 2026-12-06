@@ -14,6 +14,9 @@ public struct FilterBarStyleConfiguration {
     /// Clears every filter; nil while none is in use.
     public let clear: (() -> Void)?
     public let look: ControlLook
+    /// The inset at each end: the screen gutter (`Space.l`) by default, 0 under `.filterBarGutter(0)` for a screen
+    /// that already pads its content.
+    public let gutter: CGFloat
 }
 
 /// How a filter bar lays out its parts. Set one with `.filterBarStyle(_:)`.
@@ -33,16 +36,26 @@ public struct ThemedFilterBarStyle: FilterBarStyle {
             HStack(spacing: Space.s) {
                 ScrollView(.horizontal) {
                     HStack(spacing: Space.s) { configuration.chips }
-                        .padding(.horizontal, Space.l)
+                        .padding(.horizontal, configuration.gutter)
                 }
                 .scrollIndicators(.hidden)
                 .scrollClipDisabled()
                 .mask(FilterBarFade(fadesTrailing: configuration.trailing != nil))
                 if let trailing = configuration.trailing {
                     Rectangle().fill(ThemeColor.line).frame(width: 1, height: configuration.look.height - Space.s)
-                    trailing.padding(.trailing, Space.l)
+                    trailing.padding(.trailing, configuration.gutter)
                 }
             }
+            FilterBarFooter(configuration: configuration)
+        }
+        .animate(Motion.standard, value: configuration.clear == nil)
+    }
+}
+
+/// The line under the chips: the count at the start, Clear at the end, while either is there.
+struct FilterBarFooter: View {
+    let configuration: FilterBarStyleConfiguration
+    var body: some View {
             if configuration.count != nil || configuration.clear != nil {
                 HStack {
                     if let count = configuration.count {
@@ -60,14 +73,12 @@ public struct ThemedFilterBarStyle: FilterBarStyle {
                             .transition(.opacity)
                     }
                 }
-                .padding(.horizontal, Space.l)
+                .padding(.horizontal, configuration.gutter)
                 #if !os(macOS)
                 // The chips' 44 pt targets already leave 6 pt under the drawn chip.
                 .padding(.top, -Space.xs)
                 #endif
             }
-        }
-        .animate(Motion.standard, value: configuration.clear == nil)
     }
 }
 
@@ -89,7 +100,7 @@ public struct InlineFilterBarStyle: FilterBarStyle {
                             .contentShape(Rectangle())
                     }
                 }
-                .padding(.horizontal, Space.l)
+                .padding(.horizontal, configuration.gutter)
             }
             .scrollIndicators(.hidden)
             .mask(FilterBarFade(fadesTrailing: configuration.trailing != nil || configuration.count != nil))
@@ -102,7 +113,33 @@ public struct InlineFilterBarStyle: FilterBarStyle {
                 configuration.trailing
             }
         }
-        .padding(.trailing, configuration.trailing != nil || configuration.count != nil ? Space.l : 0)
+        .padding(.trailing, configuration.trailing != nil || configuration.count != nil ? configuration.gutter : 0)
+    }
+}
+
+/// Every chip in view, wrapping onto more lines instead of one row that scrolls: for a short, fixed set of filters
+/// (a handful of topics) that should all show at once. The trailing control ends the last line; the count and Clear
+/// sit on a line under the chips, as in the themed style.
+public struct WrappingFilterBarStyle: FilterBarStyle {
+    public init() {}
+
+    // An iPhone chip's 44 pt target around a smaller drawn chip already leaves a gap between lines.
+    #if os(iOS)
+    static let lineSpacing: CGFloat = 0
+    #else
+    static let lineSpacing: CGFloat = Space.s
+    #endif
+
+    public func makeBody(configuration: Configuration) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            FlowLayout(spacing: Self.lineSpacing) {
+                configuration.chips
+                configuration.trailing
+            }
+            .padding(.horizontal, configuration.gutter)
+            FilterBarFooter(configuration: configuration)
+        }
+        .animate(Motion.standard, value: configuration.clear == nil)
     }
 }
 
@@ -112,6 +149,10 @@ public extension FilterBarStyle where Self == ThemedFilterBarStyle {
 
 public extension FilterBarStyle where Self == InlineFilterBarStyle {
     static var inline: InlineFilterBarStyle { InlineFilterBarStyle() }
+}
+
+public extension FilterBarStyle where Self == WrappingFilterBarStyle {
+    static var wrapping: WrappingFilterBarStyle { WrappingFilterBarStyle() }
 }
 
 /// Fades the scrolling chips out at the edge they run under, so a chip cut off reads as "more this way".
@@ -140,10 +181,12 @@ struct FilterBarFade: View {
 ///     SortMenu(selection: $sort, options: BookSort.allCases, ascending: $ascending) { $0.name }
 /// }
 /// ```
-/// It pads itself to the screen gutters (`Space.l`): put it edge to edge.
+/// It pads itself to the screen gutters (`Space.l`): put it edge to edge, or set `.filterBarGutter(0)` on a screen that
+/// already pads its content. `.filterBarStyle(.wrapping)` shows every chip at once on as many lines as they need.
 public struct FilterBar<Chips: View, Trailing: View>: View {
     @Environment(\.filterBarStyle) private var style
     @Environment(\.controlLook) private var look
+    @Environment(\.filterBarGutter) private var gutter
     let count: String?
     let clear: (() -> Void)?
     let chips: Chips
@@ -159,7 +202,7 @@ public struct FilterBar<Chips: View, Trailing: View>: View {
 
     var configuration: FilterBarStyleConfiguration {
         FilterBarStyleConfiguration(chips: AnyView(chips), trailing: trailing.map { AnyView($0) }, count: count,
-                                    clear: clear, look: look)
+                                    clear: clear, look: look, gutter: gutter)
     }
 
     public var body: some View {
@@ -188,12 +231,19 @@ struct AnyFilterBarStyle: @unchecked Sendable {
 
 extension EnvironmentValues {
     @Entry var filterBarStyle: AnyFilterBarStyle?
+    @Entry var filterBarGutter: CGFloat = Space.l
 }
 
 public extension View {
     /// Lays out every `FilterBar` below with `style`.
     func filterBarStyle<Style: FilterBarStyle>(_ style: Style) -> some View {
         environment(\.filterBarStyle, AnyFilterBarStyle(style))
+    }
+
+    /// The inset at each end of every `FilterBar` below: `Space.l` (the screen gutter) unless set. `0` for a bar on a
+    /// screen or card that already pads its content.
+    func filterBarGutter(_ gutter: CGFloat) -> some View {
+        environment(\.filterBarGutter, gutter)
     }
 }
 

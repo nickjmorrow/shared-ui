@@ -49,6 +49,13 @@ struct ControlsRender {
                 }
                 .filterBarStyle(.inline)
                 .padding(.horizontal, -Space.l)
+                FilterBar {
+                    ForEach(["Tech", "Ideas", "Life", "Making", "Science", "History", "Other"], id: \.self) {
+                        FilterChip($0, isOn: $0 == "Ideas") {}
+                    }
+                }
+                .filterBarStyle(.wrapping)
+                .filterBarGutter(0)
 
                 SectionLabel("Dropdowns")
                 HStack(spacing: Space.s) {
@@ -58,6 +65,9 @@ struct ControlsRender {
                     Dropdown("Colour", selection: $color, options: ["Teal", "Amber", "Rose"]) { $0 }
                         .optionColor { ["Teal": Color.teal, "Amber": .orange, "Rose": .pink][$0] }
                         .dropdownStyle(.valueOnly)
+                    Dropdown("Colour", selection: $color, options: ["Teal", "Amber", "Rose"]) { $0 }
+                        .optionColor { ["Teal": Color.teal, "Amber": .orange, "Rose": .pink][$0] }
+                        .dropdownStyle(.swatch)
                 }
                 RowGroup {
                     PickerRow("Status", selection: $status, options: ["Want to read", "In progress", "Finished"]) { $0 }
@@ -69,6 +79,12 @@ struct ControlsRender {
                     PopoverRow("Due date", value: "Yesterday") { Text("Calendar") }.valueTint(ThemeColor.danger).keyHint("D")
                     PopoverRow("Parent", value: nil) { Text("Issues") }
                     ListRow("Notes", value: "3").keyHint("N")
+                    ToggleRow("Work", subtitle: "Work account", isOn: .constant(true)) {
+                        OptionMark(image: nil, color: .teal)
+                    }
+                    PickerRow("Coloring", selection: $status, options: ["Want to read", "In progress", "Finished"]) { $0 }
+                        .compact()
+                    DisclosureGroup("Repeating") { Text("Weekly") }.disclosureGroupStyle(.themed)
                 }
 
                 SectionLabel("Segments")

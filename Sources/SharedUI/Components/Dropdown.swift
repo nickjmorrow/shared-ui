@@ -81,6 +81,38 @@ public struct ValueOnlyDropdownStyle: DropdownStyle {
     }
 }
 
+/// The value's color alone, as a swatch: a color menu that leads a row (a category's color before its name). Drawn at
+/// `size` with the line color around it, and tappable at the full 44 pt target however small it is drawn. The value's
+/// name stays in VoiceOver. A value with no color draws a dim swatch; one with only a symbol draws the symbol.
+public struct SwatchDropdownStyle: DropdownStyle {
+    let size: CGFloat
+
+    public init(size: CGFloat = 18) { self.size = size }
+
+    public func makeBody(configuration: Configuration) -> some View {
+        let inset = max(0, (Target.minimum - size) / 2)
+        Group {
+            if configuration.valueColor == nil, let image = configuration.valueImage {
+                Image(systemName: image).foregroundStyle(ThemeColor.accent)
+            } else {
+                Circle()
+                    .fill(configuration.valueColor.map { AnyShapeStyle($0) } ?? AnyShapeStyle(ThemeColor.dim))
+                    .overlay { Circle().strokeBorder(ThemeColor.line, lineWidth: 0.5) }
+            }
+        }
+        .frame(width: size, height: size)
+        // Drawn small, tappable at the full target size, without taking that room in the layout.
+        .padding(inset)
+        .contentShape(.rect)
+        .padding(-inset)
+    }
+}
+
+public extension DropdownStyle where Self == SwatchDropdownStyle {
+    static var swatch: SwatchDropdownStyle { SwatchDropdownStyle() }
+    static func swatch(size: CGFloat) -> SwatchDropdownStyle { SwatchDropdownStyle(size: size) }
+}
+
 public extension DropdownStyle where Self == ThemedDropdownStyle {
     static var themed: ThemedDropdownStyle { ThemedDropdownStyle() }
 }

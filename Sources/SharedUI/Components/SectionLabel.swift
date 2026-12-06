@@ -22,9 +22,9 @@ public struct SectionLabel: View {
     }
 }
 
-/// A section label you tap to fold its group away: the label and count with a chevron at the end that turns down
-/// when the group is open. `CollapsibleSectionLabel("Done", count: 12, isExpanded: $showDone)`, then
-/// `if showDone { RowGroup { … } }`.
+/// A section label you tap to fold its group away: the label and count with a chevron at the end that points down
+/// while the group is closed and turns up when it is open. `CollapsibleSectionLabel("Done", count: 12,
+/// isExpanded: $showDone)`, then `if showDone { RowGroup { … } }`. In a `List`, use `DisclosureSection`.
 ///
 /// `.action("Add to Todo", systemImage: "plus") { … }` puts an icon button at the end, beside the chevron: a group
 /// header's "+".
@@ -69,10 +69,11 @@ public struct CollapsibleSectionLabel: View {
             HStack(spacing: Space.s) {
                 SectionLabel(title, count: count)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
+                // Down while closed, turning up when open: a right chevron in a list reads as "opens a screen".
+                Image(systemName: "chevron.down")
                     .textRole(.caption, weight: .semibold)
                     .foregroundStyle(ThemeColor.dim)
-                    .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                    .rotationEffect(.degrees(isExpanded ? -180 : 0))
             }
             .frame(minHeight: Target.minimum)
             .contentShape(Rectangle())
@@ -81,6 +82,37 @@ public struct CollapsibleSectionLabel: View {
         .accessibilityElement(children: .combine)
         .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
         .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// A section of a `List` or `Form` you fold away with its header: a `CollapsibleSectionLabel` over rows that stay
+/// rows of their own, so their swipe actions, context menus and separators work. A `DisclosureGroup` in a list puts
+/// all of its content in one row; use this there instead.
+///
+/// ```swift
+/// DisclosureSection("Not taking every day", count: others.count, isExpanded: $showOthers) {
+///     ForEach(others) { row($0) }
+/// }
+/// ```
+public struct DisclosureSection<Content: View>: View {
+    let title: String
+    let count: Int?
+    @Binding var isExpanded: Bool
+    let content: Content
+
+    public init(_ title: String, count: Int? = nil, isExpanded: Binding<Bool>, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.count = count
+        _isExpanded = isExpanded
+        self.content = content()
+    }
+
+    public var body: some View {
+        Section {
+            if isExpanded { content }
+        } header: {
+            CollapsibleSectionLabel(title, count: count, isExpanded: $isExpanded).textCase(nil)
+        }
     }
 }
 
@@ -95,8 +127,8 @@ public struct CollapsibleSectionLabel: View {
 
 #if !os(watchOS)
 /// Draws a `DisclosureGroup` as the theme's collapsible group: its label in the section-label look (or the label you
-/// give it) with a chevron at the end that turns down when open, a 44 pt target, and the content under it. Set it
-/// once for the app or a screen: `.disclosureGroupStyle(.themed)`. Not on watchOS, which has no disclosure styles.
+/// give it) with a chevron at the end that points down while closed and turns up when open, a 44 pt target, and the
+/// content under it. Set it once for the app or a screen: `.disclosureGroupStyle(.themed)`. Not on watchOS, which has no disclosure styles.
 public struct ThemedDisclosureGroupStyle: DisclosureGroupStyle {
     public init() {}
     public func makeBody(configuration: Configuration) -> some View {
@@ -109,10 +141,11 @@ public struct ThemedDisclosureGroupStyle: DisclosureGroupStyle {
                         .textRole(.callout, weight: .semibold)
                         .foregroundStyle(ThemeColor.text)
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.right")
+                    // Down while closed, turning up when open: a right chevron in a list reads as "opens a screen".
+                    Image(systemName: "chevron.down")
                         .textRole(.caption, weight: .semibold)
                         .foregroundStyle(ThemeColor.dim)
-                        .rotationEffect(.degrees(configuration.isExpanded ? 90 : 0))
+                        .rotationEffect(.degrees(configuration.isExpanded ? -180 : 0))
                 }
                 .frame(minHeight: Target.minimum)
                 .contentShape(Rectangle())

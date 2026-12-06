@@ -245,6 +245,7 @@ public struct PickerRow<Value: Hashable>: View {
     var source: OptionSource<Value>
     var searchable = false
     var keyHint: String?
+    var compact = false
     @Binding var selection: Value
     @State private var isPresented = false
 
@@ -303,8 +304,17 @@ public struct PickerRow<Value: Hashable>: View {
         return copy
     }
 
+    /// The title and value in the footnote size: a secondary setting that hangs under a main row (a calendar's
+    /// coloring under its switch). The row keeps its 44 pt target.
+    public func compact(_ compact: Bool = true) -> Self {
+        var copy = self
+        copy.compact = compact
+        return copy
+    }
+
     private var rowLabel: some View {
-        ValueRowLabel(title: title, keyHint: keyHint, value: source.label(selection), mark: source.mark(selection))
+        ValueRowLabel(title: title, keyHint: keyHint, value: source.label(selection), mark: source.mark(selection),
+                      compact: compact)
     }
 
     public var body: some View {
@@ -615,11 +625,12 @@ struct ValueRowLabel: View {
     var mark: OptionMark?
     var isEmpty = false
     var tint: ThemeColor?
+    var compact = false
 
     var body: some View {
         RowFrame(isSelected: false) {
             HStack(spacing: Space.s) {
-                RowText(title: title, subtitle: nil)
+                RowText(title: title, subtitle: nil, titleRole: compact ? .footnote : .callout)
                 #if os(macOS)
                 if let keyHint { KeyCap(keyHint) }
                 #endif
@@ -627,7 +638,7 @@ struct ValueRowLabel: View {
             Spacer(minLength: Space.s)
             HStack(spacing: Space.xs) {
                 if let mark, !mark.isEmpty, !isEmpty { mark }
-                Text(value).textRole(.callout, weight: isEmpty ? .regular : .semibold).lineLimit(1)
+                Text(value).textRole(compact ? .footnote : .callout, weight: isEmpty ? .regular : .semibold).lineLimit(1)
                 Image(systemName: "chevron.up.chevron.down").textRole(.caption, weight: .semibold)
             }
             .foregroundStyle(isEmpty ? ThemeColor.faint : (tint ?? ThemeColor.accent))

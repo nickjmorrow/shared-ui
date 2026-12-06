@@ -91,16 +91,23 @@ public struct SelectionBar<Actions: View>: View {
 }
 
 /// A column's name over rows a list draws itself (not a `Table`): dim when the rows aren't sorted by it; the text
-/// color with an arrow when they are. Tapping it sorts by it, then flips the direction.
+/// color with an arrow when they are. Tapping it sorts by it, then flips the direction. By default it takes an equal
+/// share of the row on one line; `.width(_:)` or `.minWidth(_:)` size it, and `.wraps()` lets a long name wrap. An
+/// `AttributedString` title keeps its styling (a Markdown table's `**bold**` or `code` header).
 public struct ColumnHeader: View {
+    let text: Text
     let title: String
     let isSorted: Bool
     let ascending: Bool
     let alignment: Alignment
     let action: (() -> Void)?
+    var width: CGFloat?
+    var minWidth: CGFloat?
+    var wraps = false
 
     public init(_ title: String, isSorted: Bool = false, ascending: Bool = true, alignment: Alignment = .leading,
                 action: (() -> Void)? = nil) {
+        text = Text(title)
         self.title = title
         self.isSorted = isSorted
         self.ascending = ascending
@@ -108,14 +115,46 @@ public struct ColumnHeader: View {
         self.action = action
     }
 
+    public init(_ title: AttributedString, isSorted: Bool = false, ascending: Bool = true, alignment: Alignment = .leading,
+                action: (() -> Void)? = nil) {
+        text = Text(title)
+        self.title = String(title.characters)
+        self.isSorted = isSorted
+        self.ascending = ascending
+        self.alignment = alignment
+        self.action = action
+    }
+
+    /// A fixed width: a column of short values (an amount, a date) beside one that takes the rest.
+    public func width(_ width: CGFloat?) -> Self {
+        var copy = self
+        copy.width = width
+        return copy
+    }
+
+    /// At least this wide, taking a share of what is left.
+    public func minWidth(_ width: CGFloat?) -> Self {
+        var copy = self
+        copy.minWidth = width
+        return copy
+    }
+
+    /// A long name wraps onto more lines instead of being cut off.
+    public func wraps(_ wraps: Bool = true) -> Self {
+        var copy = self
+        copy.wraps = wraps
+        return copy
+    }
+
     private var label: some View {
         HStack(spacing: Space.xs) {
-            Text(title).lineLimit(1)
+            text.lineLimit(wraps ? nil : 1).fixedSize(horizontal: false, vertical: wraps)
             if isSorted { Image(systemName: ascending ? "arrow.up" : "arrow.down").imageScale(.small) }
         }
         .textRole(.columnHeader)
         .foregroundStyle(isSorted ? ThemeColor.text : ThemeColor.dim)
-        .frame(maxWidth: .infinity, minHeight: 28, alignment: alignment)
+        .frame(width: width, alignment: alignment)
+        .frame(minWidth: minWidth, maxWidth: width == nil ? .infinity : nil, minHeight: 28, alignment: alignment)
         .contentShape(Rectangle())
     }
 
@@ -176,6 +215,7 @@ public struct CheckBox: View {
     @Binding var isOn: Bool
     let title: String?
     let label: String
+    var fillsRow = false
 
     /// No word drawn; `label` is what VoiceOver reads: "Select The Glass Orchard".
     public init(isOn: Binding<Bool>, label: String) {
@@ -194,29 +234,24 @@ public struct CheckBox: View {
 
     public static let size: CGFloat = 18
 
-    private var box: some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.xs, style: .continuous)
-        return ZStack {
-            shape.fill(isOn ? AnyShapeStyle(ThemeColor.accent) : AnyShapeStyle(ThemeColor.field))
-            if isOn {
-                Image(systemName: "checkmark").textRole(.fine, weight: .bold).foregroundStyle(ThemeColor.onAccent)
-            } else {
-                shape.strokeBorder(ThemeColor.line, lineWidth: 1)
-            }
-        }
-        .frame(width: CheckBox.size, height: CheckBox.size)
+    /// The whole row toggles the box: the button spans the width it is offered, so a tap anywhere along a row of a
+    /// checklist counts.
+    public func fillsRow(_ fills: Bool = true) -> Self {
+        var copy = self
+        copy.fillsRow = fills
+        return copy
     }
 
     public var body: some View {
         Button { isOn.toggle() } label: {
             HStack(spacing: Space.s) {
-                box
+                CheckBoxMark(isOn: isOn)
                 if let title {
                     Text(title).textRole(.callout).foregroundStyle(ThemeColor.text)
                 }
             }
-            .frame(minWidth: SelectionBar<EmptyView>.hit, minHeight: SelectionBar<EmptyView>.hit,
-                   alignment: title == nil ? .center : .leading)
+            .frame(minWidth: SelectionBar<EmptyView>.hit, maxWidth: fillsRow ? .infinity : nil,
+                   minHeight: SelectionBar<EmptyView>.hit, alignment: title == nil && !fillsRow ? .center : .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.pressable)
@@ -226,5 +261,104 @@ public struct CheckBox: View {
         .accessibilityLabel(label)
         .accessibilityValue(isOn ? "Selected" : "Not selected")
         .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// What a check box's style is given.
+public struct CheckBoxStyleConfiguration {
+    public let isOn: Bool
+}
+
+/// How a `CheckBox` draws its box. Set one for an app or a screen with `.checkBoxStyle(_:)`. Draw the box alone: the
+/// check box keeps its 44 pt target, its word and VoiceOver.
+@MainActor @preconcurrency
+public protocol CheckBoxStyle {
+    associatedtype Body: View
+    typealias Configuration = CheckBoxStyleConfiguration
+    @ViewBuilder func makeBody(configuration: Configuration) -> Body
+}
+
+/// The default: an 18 pt box with `Radius.xs` corners, filled with the accent and a tick when on. Each part can be
+/// changed: `ThemedCheckBoxStyle(fill: .done, size: 22, cornerRadius: Radius.small)` is a to-do's square tick.
+public struct ThemedCheckBoxStyle: CheckBoxStyle {
+    let fill: ThemeColor
+    let tick: OnStatus?
+    let size: CGFloat
+    let cornerRadius: CGFloat
+
+    public init(fill: ThemeColor = ThemeColor.accent, size: CGFloat = CheckBox.size, cornerRadius: CGFloat = Radius.xs) {
+        self.fill = fill
+        tick = nil
+        self.size = size
+        self.cornerRadius = cornerRadius
+    }
+
+    init(fill: ThemeColor, tick: OnStatus, size: CGFloat, cornerRadius: CGFloat) {
+        self.fill = fill
+        self.tick = tick
+        self.size = size
+        self.cornerRadius = cornerRadius
+    }
+
+    public func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        ZStack {
+            shape.fill(configuration.isOn ? AnyShapeStyle(fill) : AnyShapeStyle(ThemeColor.field))
+            if configuration.isOn {
+                // Sized to the box, not to a text style: the tick is half the box at every size.
+                Image(systemName: "checkmark").resizable().scaledToFit().fontWeight(.bold)
+                    .frame(width: size * 0.5, height: size * 0.5)
+                    .foregroundStyle(tick.map { AnyShapeStyle($0) } ?? AnyShapeStyle(ThemeColor.onAccent))
+            } else {
+                shape.strokeBorder(ThemeColor.line, lineWidth: size > CheckBox.size ? CheckCircle.ringWidth : 1)
+            }
+        }
+        .frame(width: size, height: size)
+        .animation(Motion.press, value: configuration.isOn)
+    }
+}
+
+public extension CheckBoxStyle where Self == ThemedCheckBoxStyle {
+    static var themed: ThemedCheckBoxStyle { ThemedCheckBoxStyle() }
+    /// A to-do's tick: `CheckCircle`'s size, fill and tick in a square box (`Radius.small` corners).
+    static var done: ThemedCheckBoxStyle {
+        ThemedCheckBoxStyle(fill: ThemeColor.done, tick: ThemeColor.onDone, size: CheckCircle.size, cornerRadius: Radius.small)
+    }
+}
+
+/// The box alone, in the check box style in force, for a row that is itself the button (a shopping list's tick).
+/// A picture, not a control: put it inside a button, as `CheckBox` does.
+public struct CheckBoxMark: View {
+    @Environment(\.checkBoxStyle) private var style
+    let isOn: Bool
+
+    public init(isOn: Bool) { self.isOn = isOn }
+
+    public var body: some View {
+        Group {
+            if let style { style.makeBody(CheckBoxStyleConfiguration(isOn: isOn)) } else {
+                ThemedCheckBoxStyle().makeBody(configuration: CheckBoxStyleConfiguration(isOn: isOn))
+            }
+        }
+        // The whole box takes the click, not only its drawn outline (on the Mac a click inside an empty box missed).
+        .contentShape(Rectangle())
+        .accessibilityHidden(true)
+    }
+}
+
+struct AnyCheckBoxStyle: @unchecked Sendable {
+    private let make: @MainActor (CheckBoxStyleConfiguration) -> AnyView
+    @MainActor init<Style: CheckBoxStyle>(_ style: Style) { make = { AnyView(style.makeBody(configuration: $0)) } }
+    @MainActor func makeBody(_ configuration: CheckBoxStyleConfiguration) -> AnyView { make(configuration) }
+}
+
+extension EnvironmentValues {
+    @Entry var checkBoxStyle: AnyCheckBoxStyle?
+}
+
+public extension View {
+    /// Draws every `CheckBox` and `CheckBoxMark` below with `style`.
+    func checkBoxStyle<Style: CheckBoxStyle>(_ style: Style) -> some View {
+        environment(\.checkBoxStyle, AnyCheckBoxStyle(style))
     }
 }
