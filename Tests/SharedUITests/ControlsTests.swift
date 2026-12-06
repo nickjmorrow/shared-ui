@@ -159,6 +159,36 @@ struct ControlsTests {
         #expect(long.isLong, "past the threshold a dropdown searches")
     }
 
+    /// The search field never builds its words from the title (Haunt saw "Search 12 place"): the caller's, else "Search".
+    @Test func aLongListsSearchSaysWhatTheCallerGives() {
+        let plain = OptionSource(sections: [OptionSection(options: ["Rent"])], label: { $0 })
+        #expect(plain.prompt == "Search")
+        let named = OptionSource(sections: [OptionSection(options: ["Rent"])], label: { $0 }, searchPrompt: "Search 12 places")
+        #expect(named.prompt == "Search 12 places")
+        let row = PickerRow("Place", selection: .constant("Rent"), options: ["Rent"]) { $0 }.searchPrompt("Search places")
+        #expect(row.source.prompt == "Search places")
+        let dropdown = Dropdown("Place", selection: .constant("Rent"), options: ["Rent"]) { $0 }.searchPrompt("Find a place")
+        #expect(dropdown.source.prompt == "Find a place")
+    }
+
+    /// A menu chip's options carry a symbol, as PickerRow's do (Haunt's kinds), and the chip shows the chosen one's.
+    @Test func menuChipOptionsCarrySymbols() {
+        let symbol = ["Bar": "wineglass", "Cafe": "cup.and.saucer"]
+        let one = MenuChip("Kind", selection: .constant(String?.some("Cafe")), options: ["Bar", "Cafe"]) { $0 }
+            .optionImage { (kind: String) in symbol[kind] }
+        #expect(one.content.items.map(\.image) == [nil, "wineglass", "cup.and.saucer"], "Any has none; each kind its own")
+        #expect(one.systemImage == "cup.and.saucer")
+        let none = MenuChip("Kind", selection: .constant(String?.none), options: ["Bar", "Cafe"]) { $0 }
+            .optionImage { (kind: String) in symbol[kind] }
+        #expect(none.systemImage == nil, "an off chip shows no option's symbol")
+        let several = MenuChip("Kind", selection: .constant(Set(["Bar", "Cafe"])), options: ["Bar", "Cafe"]) { $0 }
+            .optionImage { (kind: String) in symbol[kind] }
+        #expect(several.systemImage == nil && several.content.items.allSatisfy { $0.image != nil })
+        let own = MenuChip("Kind", systemImage: "mappin", selection: .constant(String?.some("Bar")), options: ["Bar"]) { $0 }
+            .optionImage { (kind: String) in symbol[kind] }
+        #expect(own.systemImage == "mappin", "the chip's own symbol stays")
+    }
+
     @Test func aDropdownUsesItsStyle() {
         final class Seen { var value: String? }
         struct Recording: DropdownStyle {

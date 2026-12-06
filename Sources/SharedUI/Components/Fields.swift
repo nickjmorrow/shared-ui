@@ -272,6 +272,13 @@ public struct PickerRow<Value: Hashable>: View {
         return copy
     }
 
+    /// The long list's search placeholder: "Search 40 categories". Without one it says "Search".
+    public func searchPrompt(_ prompt: String) -> Self {
+        var copy = self
+        copy.source.searchPrompt = prompt
+        return copy
+    }
+
     /// A key cap after the title on the Mac ("S" for Status), for a row the app opens with that key. Drawn only;
     /// the app binds the key.
     public func keyHint(_ key: String?) -> Self {

@@ -101,10 +101,10 @@ public struct MenuChip<Content: View>: View {
     let title: String
     let value: String?
     let extraCount: Int
-    let systemImage: String?
+    var systemImage: String?
     let isActive: Bool
     var trailingImage: String?
-    let content: Content
+    var content: Content
 
     /// A chip with a menu of your own. `value` is what it shows while `isActive`.
     public init(_ title: String, systemImage: String? = nil, value: String? = nil, extraCount: Int = 0, isActive: Bool,
@@ -166,7 +166,7 @@ public extension MenuChip where Content == MenuChipOptions {
         let (value, extra) = MenuChipSummary.of(selection.wrappedValue, in: options, label: label)
         self.init(title, systemImage: systemImage, value: value, extraCount: extra, isActive: !selection.wrappedValue.isEmpty) {
             MenuChipOptions(items: options.map { option in
-                MenuChipOptions.Item(id: AnyHashable(option), label: label(option),
+                MenuChipOptions.Item(id: AnyHashable(option), value: AnyHashable(option), label: label(option),
                                      isOn: selection.wrappedValue.contains(option)) {
                     selection.wrappedValue.formSymmetricDifference([option])
                 }
@@ -179,10 +179,10 @@ public extension MenuChip where Content == MenuChipOptions {
                           noneLabel: String = "Any", label: @escaping (Value) -> String) {
         let current = selection.wrappedValue
         self.init(title, systemImage: systemImage, value: current.map(label), isActive: current != nil) {
-            MenuChipOptions(items: [MenuChipOptions.Item(id: AnyHashable("none"), label: noneLabel, isOn: current == nil) {
+            MenuChipOptions(items: [MenuChipOptions.Item(id: AnyHashable("none"), value: nil, label: noneLabel, isOn: current == nil) {
                 selection.wrappedValue = nil
             }] + options.map { option in
-                MenuChipOptions.Item(id: AnyHashable(option), label: label(option), isOn: current == option) {
+                MenuChipOptions.Item(id: AnyHashable(option), value: AnyHashable(option), label: label(option), isOn: current == option) {
                     selection.wrappedValue = option
                 }
             }, keepsOpen: false, clear: nil)
@@ -197,7 +197,7 @@ public extension MenuChip where Content == MenuChipOptions {
         let active = resting.map { $0 != current } ?? false
         self.init(title, systemImage: systemImage, value: label(current), isActive: active) {
             MenuChipOptions(items: options.map { option in
-                MenuChipOptions.Item(id: AnyHashable(option), label: label(option), isOn: current == option) {
+                MenuChipOptions.Item(id: AnyHashable(option), value: AnyHashable(option), label: label(option), isOn: current == option) {
                     selection.wrappedValue = option
                 }
             }, keepsOpen: false, clear: nil)
@@ -205,33 +205,75 @@ public extension MenuChip where Content == MenuChipOptions {
     }
 }
 
+public extension MenuChip where Content == MenuChipOptions {
+    /// A symbol beside each option in the menu, as `PickerRow` and `Dropdown` options carry one (a kind's icon). The
+    /// chip shows the chosen option's symbol too, when one is chosen and the chip has no symbol of its own. `Value`
+    /// is the options' type: `.optionImage { (kind: Kind) in kind.symbol }` where Swift can't tell.
+    func optionImage<Value: Hashable>(_ image: @escaping (Value) -> String?) -> Self {
+        var copy = self
+        copy.content = content.withImages(image)
+        if copy.systemImage == nil, isActive { copy.systemImage = copy.content.chosenImage }
+        return copy
+    }
+}
+
 /// A menu's options with real checkmarks, as a menu chip draws them.
 public struct MenuChipOptions: View {
     struct Item: Identifiable {
         let id: AnyHashable
+        /// The option itself; nil for the item that clears the choice ("Any").
+        var value: AnyHashable?
         let label: String
+        var image: String?
         let isOn: Bool
         let action: () -> Void
     }
 
-    let items: [Item]
+    var items: [Item]
     let keepsOpen: Bool
     let clear: (() -> Void)?
 
     public var body: some View {
         ForEach(items) { item in
-            Button(action: item.action) {
-                if item.isOn { Label(item.label, systemImage: "checkmark") } else { Text(item.label) }
+            if let image = item.image {
+                // A toggle draws the menu's own checkmark beside the option's symbol; a button's label has room for one.
+                Toggle(isOn: Binding(get: { item.isOn }, set: { _ in item.action() })) {
+                    Label(item.label, systemImage: image)
+                }
+                #if os(iOS)
+                .menuActionDismissBehavior(keepsOpen ? .disabled : .automatic)
+                #endif
+            } else {
+                Button(action: item.action) {
+                    if item.isOn { Label(item.label, systemImage: "checkmark") } else { Text(item.label) }
+                }
+                #if os(iOS)
+                .menuActionDismissBehavior(keepsOpen ? .disabled : .automatic)
+                #endif
+                .accessibilityAddTraits(item.isOn ? .isSelected : [])
             }
-            #if os(iOS)
-            .menuActionDismissBehavior(keepsOpen ? .disabled : .automatic)
-            #endif
-            .accessibilityAddTraits(item.isOn ? .isSelected : [])
         }
         if let clear {
             Divider()
             Button("Clear", role: .destructive, action: clear)
         }
+    }
+
+    /// The items with `image`'s symbol on each option (not on "Any").
+    func withImages<Value: Hashable>(_ image: (Value) -> String?) -> MenuChipOptions {
+        var copy = self
+        copy.items = items.map { item in
+            var item = item
+            if let value = item.value?.base as? Value { item.image = image(value) }
+            return item
+        }
+        return copy
+    }
+
+    /// The symbol of the one chosen option, when exactly one is chosen and it has a symbol.
+    var chosenImage: String? {
+        let chosen = items.filter { $0.isOn && $0.value != nil }
+        return chosen.count == 1 ? chosen[0].image : nil
     }
 }
 

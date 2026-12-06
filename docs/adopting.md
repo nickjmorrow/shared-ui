@@ -1077,3 +1077,15 @@ and the themed disclosure style need menus, popovers or tables the Watch doesn't
 
 Moving over: replace the app's own chip-with-menu, filter row, sort menu and selection bar with these, delete the
 app's copies, and look at the screen in both appearances.
+
+## Moving from 0.7.0 to 0.7.1
+
+Two fixes Haunt found while adopting 0.7.0.
+
+| New in 0.7.1 | Replaces |
+| --- | --- |
+| `MenuChip(…).optionImage { kind in kind.symbol }`: each option in the menu shows its symbol, as `PickerRow` and `Dropdown` do, and an on chip with one value shows that value's symbol (unless the chip has its own `systemImage:`) | a hand-built `Menu` of `Label`s to get symbols on a filter's options |
+| `.searchPrompt("Search places")` on `Dropdown` and `PickerRow`, and `OptionList(…, searchPrompt:)`: what the search field says in a long list; "Search" when not given | the field building its words from the title ("Search 12 place") |
+
+Moving over: give each long list a `.searchPrompt` that names its things, and move symbols for a filter's options
+onto `.optionImage`.

@@ -85,6 +85,20 @@ public struct OptionSource<Value: Hashable> {
     public var sections: [OptionSection<Value>]
     public var label: (Value) -> String
     public var image: ((Value) -> String?)?
+    /// The search field's placeholder in the long list; nil is "Search".
+    public var searchPrompt: String?
+
+    public init(sections: [OptionSection<Value>], label: @escaping (Value) -> String, image: ((Value) -> String?)? = nil,
+                searchPrompt: String? = nil) {
+        self.sections = sections
+        self.label = label
+        self.image = image
+        self.searchPrompt = searchPrompt
+    }
+
+    /// What the search field says: the caller's words, else "Search". Never built from the title, which can't be
+    /// counted or made plural ("Search 12 place").
+    public var prompt: String { searchPrompt ?? "Search" }
 
     /// Past this many options a dropdown opens a searchable `OptionList` instead of a menu.
     public static var searchThreshold: Int { 15 }
@@ -145,6 +159,13 @@ public struct Dropdown<Value: Hashable>: View {
     public func searchable(_ searchable: Bool = true) -> Self {
         var copy = self
         copy.searchable = searchable
+        return copy
+    }
+
+    /// The long list's search placeholder: "Search 40 categories". Without one it says "Search".
+    public func searchPrompt(_ prompt: String) -> Self {
+        var copy = self
+        copy.source.searchPrompt = prompt
         return copy
     }
 
@@ -221,9 +242,11 @@ public struct OptionList<Value: Hashable>: View {
     let source: OptionSource<Value>
     @State private var query = ""
 
-    public init(_ title: String, selection: Binding<Value>, sections: [OptionSection<Value>], label: @escaping (Value) -> String,
-                image: ((Value) -> String?)? = nil) {
-        self.init(title, selection: selection, source: OptionSource(sections: sections, label: label, image: image))
+    /// `searchPrompt` is the search field's placeholder ("Search 40 categories"); nil is "Search".
+    public init(_ title: String, selection: Binding<Value>, sections: [OptionSection<Value>], searchPrompt: String? = nil,
+                label: @escaping (Value) -> String, image: ((Value) -> String?)? = nil) {
+        self.init(title, selection: selection,
+                  source: OptionSource(sections: sections, label: label, image: image, searchPrompt: searchPrompt))
     }
 
     init(_ title: String, selection: Binding<Value>, source: OptionSource<Value>) {
@@ -240,7 +263,7 @@ public struct OptionList<Value: Hashable>: View {
                 SheetHeader(title, onCancel: { dismiss() }, onDone: { dismiss() })
             }
             #endif
-            SearchField("Search \(source.all.count) \(title.lowercased())", text: $query)
+            SearchField(source.prompt, text: $query)
                 .padding(.horizontal, Space.m)
                 .padding(.vertical, Space.s)
             ScrollView {
