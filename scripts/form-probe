@@ -2,7 +2,10 @@
 # Draws form scenarios in a small iPhone app (tools/form-probe) on the shared-ui-tests simulator and prints where the
 # row separators land and how a popover row's sheet is presented, as JSON. A Swift package's tests have no window
 # scene, so a real Form only draws in an app. Headless: no Simulator window opens. Shuts the simulator down after.
-#   scripts/form-probe [scenario …]   (plainFirst, controlsFirst, controlsFirstGuide, popover; all by default)
+#   scripts/form-probe [scenario …]   (plainFirst, controlsFirst, controlsFirstGuide, ledger, popover, popoverList,
+#   popoverTall, ledgerSettings, bareTwoSections; the first four and popover by default)
+#   PROBE_SCHEME=dark draws in dark mode; PROBE_VARIANT=nosheet,noguide,… switches parts of ledgerSettings off
+#   (or tries a change: minh, rowbg, bleed, notop).
 set -e
 cd "$(dirname "$0")/.."
 name=shared-ui-tests
@@ -18,12 +21,14 @@ xcrun simctl bootstatus "$udid" >/dev/null
 xcrun simctl install "$udid" "$app"
 [ $# -eq 0 ] && set -- plainFirst controlsFirst controlsFirstGuide popover
 for scenario in "$@"; do
-    rm -f "$out/$scenario.json"
-    SIMCTL_CHILD_PROBE_SCENARIO="$scenario" SIMCTL_CHILD_PROBE_OUT="$out/$scenario" \
+    tag="$scenario${PROBE_SCHEME:+-$PROBE_SCHEME}${PROBE_VARIANT:+-$PROBE_VARIANT}"
+    rm -f "$out/$tag.json"
+    SIMCTL_CHILD_PROBE_SCENARIO="$scenario" SIMCTL_CHILD_PROBE_OUT="$out/$tag" \
+        SIMCTL_CHILD_PROBE_SCHEME="${PROBE_SCHEME:-}" SIMCTL_CHILD_PROBE_VARIANT="${PROBE_VARIANT:-}" \
         xcrun simctl launch --terminate-running-process "$udid" dev.sharedui.formprobe >/dev/null
     i=0
-    while [ ! -f "$out/$scenario.json" ] && [ $i -lt 30 ]; do sleep 1; i=$((i + 1)); done
-    cat "$out/$scenario.json" 2>/dev/null || echo "{\"scenario\": \"$scenario\", \"error\": \"no result\"}"
+    while [ ! -f "$out/$tag.json" ] && [ $i -lt 30 ]; do sleep 1; i=$((i + 1)); done
+    cat "$out/$tag.json" 2>/dev/null || echo "{\"scenario\": \"$scenario\", \"error\": \"no result\"}"
 done
 xcrun simctl shutdown "$udid"
 echo "PNGs in $out"

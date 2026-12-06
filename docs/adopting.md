@@ -1144,9 +1144,13 @@ app that reads where a form's separators land and how a sheet is presented.
 `DropdownStyleConfiguration` and `MenuChipStyleConfiguration` gained `isInList` and `minHeight`; a style of your
 own should use `.frame(minHeight: configuration.minHeight)` in place of `look.height`.
 
-Not reproduced: the separator under the first label row running edge to edge. On the iOS 27 simulator, with
-`.separatorAtRowStart()` or Ledger's guide, every separator starts at the row's start, the first included
-(`scripts/form-probe ledger`). If it still shows on a device after 0.7.3, send a screenshot and the iOS version.
+The extra faint line under the first label row is the system's, not Shared UI's. On iOS 27 a grouped `Form` can
+draw a one-pixel line in the page's color across the first row of its second section, beside the normal separator.
+`PROBE_SCHEME=dark PROBE_VARIANT=nosheet,nolist,nobg,notheme,nodropdown,notrash,noguide scripts/form-probe
+ledgerSettings` draws it with no Shared UI in the form. Which row gets it depends on where the sections fall: drop
+the Sync section and it moves to the first Status row. A row background, a background that bleeds past the row or a
+hidden top separator doesn't cover it. A 44 pt `defaultMinListRowHeight` hides it in Ledger's form as it is today,
+but it comes back when the sections move, so no app should rely on that.
 
 Moving over (Ledger): `.separatorAtRowStart()` in place of the alignment guide on `LabelRow`. The due picker and
 the Parent list need no change: on iPhone they now open in a fitted sheet with Done (the `close` closure still
