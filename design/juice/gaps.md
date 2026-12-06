@@ -22,3 +22,14 @@ FilterChip 6, ProgressLine 4, IconTile 4, SegmentedPill 4, StatTile 2, UndoToast
 | 13 | Tag picker, sidebar row | 2 apps each | same names, different code |
 
 Not found anywhere: progress rings, avatars, badge counters.
+
+## Still app-made after the 0.6.x rollout (candidates, not planned)
+
+| Piece | App | Why it stayed |
+|---|---|---|
+| Month grid (tiled days) | Haunt, Almanac | no shared month grid |
+| Pull-down chip (a chip that opens a menu) | Haunt | Chip has no menu form |
+| Due-date picker with quick options and a calendar popover | Ledger | DateRow is a compact picker only |
+| Property card with key hints and glyphs in values | Ledger (Mac) | PickerRow draws text only |
+| Top-aligned plan rows (tick or time column, chips, disclosure, links) | Practice | ListRowFrame centres its content |
+| Square checkbox | Cauldron | its house rule; draws like CheckCircle |
