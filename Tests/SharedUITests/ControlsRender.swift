@@ -85,6 +85,12 @@ struct ControlsRender {
                     PickerRow("Coloring", selection: $status, options: ["Want to read", "In progress", "Finished"]) { $0 }
                         .compact()
                     DisclosureGroup("Repeating") { Text("Weekly") }.disclosureGroupStyle(.themed)
+                    HStack(spacing: Space.m) {
+                        CheckBoxMark(isOn: false)
+                        CheckBoxMark(isOn: true)
+                        CheckBoxMark(isOn: false).checkBoxStyle(.done)
+                        CheckBoxMark(isOn: true).checkBoxStyle(.done)
+                    }
                 }
 
                 SectionLabel("Segments")

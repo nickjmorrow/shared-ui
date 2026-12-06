@@ -278,56 +278,78 @@ public protocol CheckBoxStyle {
     @ViewBuilder func makeBody(configuration: Configuration) -> Body
 }
 
-/// The default: an 18 pt box with `Radius.xs` corners, filled with the accent and a tick when on. Each part can be
-/// changed: `ThemedCheckBoxStyle(fill: .done, tick: ThemeColor.onDone, size: 20, cornerRadius: Radius.small)`, or
-/// `.done(size: 20)`, is a to-do's square tick at another size.
+/// The default: an 18 pt box with `Radius.xs` corners on the field color, filled with the accent and a tick when on.
+/// Each part can be changed: `ThemedCheckBoxStyle(fill: .done, tick: ThemeColor.onDone, size: 20, cornerRadius:
+/// Radius.small, emptyWhenOff: true)`, or `.done(size: 20)`, is a to-do's square tick at another size.
 public struct ThemedCheckBoxStyle: CheckBoxStyle {
     let fill: ThemeColor
     let tick: OnStatus?
     let size: CGFloat
     let cornerRadius: CGFloat
+    let emptyWhenOff: Bool
 
     /// `tick` is the tick's color on the fill: nil is `onAccent`, `ThemeColor.onDone` on the done color.
+    /// `emptyWhenOff` draws an unticked box as its ring alone, with nothing behind it, as a to-do's box is.
     public init(fill: ThemeColor = ThemeColor.accent, tick: OnStatus? = nil, size: CGFloat = CheckBox.size,
-                cornerRadius: CGFloat = Radius.xs) {
+                cornerRadius: CGFloat = Radius.xs, emptyWhenOff: Bool = false) {
         self.fill = fill
         self.tick = tick
         self.size = size
         self.cornerRadius = cornerRadius
+        self.emptyWhenOff = emptyWhenOff
     }
 
-    /// The tick is drawn as before 0.7.5 at the default size (a text-sized glyph that follows Dynamic Type); at any
-    /// other size it is half the box.
+    /// At the default size the box is drawn as before 0.7.5: a text-sized tick that follows Dynamic Type, switched
+    /// without animation. At any other size, or with a tick color, the tick is half the box and the change animates:
+    /// the ring gives way to the fill and the tick fades in growing from three quarters (`Motion.press`; a plain
+    /// switch under Reduce Motion).
     var tickIsSizedToBox: Bool { size != CheckBox.size || tick != nil }
 
     public func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        let tickColor = tick.map { AnyShapeStyle($0) } ?? AnyShapeStyle(ThemeColor.onAccent)
+        if tickIsSizedToBox { animated(configuration.isOn) } else { plain(configuration.isOn) }
+    }
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: cornerRadius, style: .continuous) }
+    private var tickColor: AnyShapeStyle { tick.map { AnyShapeStyle($0) } ?? AnyShapeStyle(ThemeColor.onAccent) }
+    private var ring: CGFloat { size > CheckBox.size ? CheckCircle.ringWidth : 1 }
+
+    private func plain(_ isOn: Bool) -> some View {
         ZStack {
-            shape.fill(configuration.isOn ? AnyShapeStyle(fill) : AnyShapeStyle(ThemeColor.field))
-            if configuration.isOn {
-                if tickIsSizedToBox {
-                    Image(systemName: "checkmark").resizable().scaledToFit().fontWeight(.bold)
-                        .frame(width: size * 0.5, height: size * 0.5)
-                        .foregroundStyle(tickColor)
-                } else {
-                    Image(systemName: "checkmark").textRole(.fine, weight: .bold).foregroundStyle(tickColor)
-                }
+            shape.fill(isOn ? AnyShapeStyle(fill) : (emptyWhenOff ? AnyShapeStyle(Color.clear) : AnyShapeStyle(ThemeColor.field)))
+            if isOn {
+                Image(systemName: "checkmark").textRole(.fine, weight: .bold).foregroundStyle(tickColor)
             } else {
-                shape.strokeBorder(ThemeColor.line, lineWidth: size > CheckBox.size ? CheckCircle.ringWidth : 1)
+                shape.strokeBorder(ThemeColor.line, lineWidth: ring)
             }
         }
         .frame(width: size, height: size)
+    }
+
+    private func animated(_ isOn: Bool) -> some View {
+        ZStack {
+            if !emptyWhenOff { shape.fill(ThemeColor.field) }
+            shape.strokeBorder(ThemeColor.line, lineWidth: ring).opacity(isOn ? 0 : 1)
+            shape.fill(fill).opacity(isOn ? 1 : 0)
+            Image(systemName: "checkmark").resizable().scaledToFit().fontWeight(.bold)
+                .frame(width: size * 0.5, height: size * 0.5)
+                .foregroundStyle(tickColor)
+                .opacity(isOn ? 1 : 0)
+                .scaleEffect(isOn ? 1 : 0.75)
+        }
+        .frame(width: size, height: size)
+        .animate(Motion.press, value: isOn)
     }
 }
 
 public extension CheckBoxStyle where Self == ThemedCheckBoxStyle {
     static var themed: ThemedCheckBoxStyle { ThemedCheckBoxStyle() }
-    /// A to-do's tick: `CheckCircle`'s size, fill and tick in a square box (`Radius.small` corners).
+    /// A to-do's tick: `CheckCircle`'s size and ring, an empty box until ticked, then the done fill and tick
+    /// fading in, in a square box (`Radius.small` corners).
     static var done: ThemedCheckBoxStyle { done(size: CheckCircle.size) }
     /// A to-do's tick at another size (a Mac list's 20 pt).
     static func done(size: CGFloat) -> ThemedCheckBoxStyle {
-        ThemedCheckBoxStyle(fill: ThemeColor.done, tick: ThemeColor.onDone, size: size, cornerRadius: Radius.small)
+        ThemedCheckBoxStyle(fill: ThemeColor.done, tick: ThemeColor.onDone, size: size, cornerRadius: Radius.small,
+                            emptyWhenOff: true)
     }
 }
 

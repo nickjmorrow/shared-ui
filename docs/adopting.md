@@ -253,6 +253,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.6.10 | Apps with a `Notice` that has an action; take it on your next bump | none |
 | 0.7.4 | Every app on 0.7.0 to 0.7.3: those don't build on GitHub's CI | none |
 | 0.7.5 | Tend, Sprig, Almanac, Cauldron, Practice (their gaps); any app with a themed `DisclosureGroup` or `CollapsibleSectionLabel` gets the new chevron | all others |
+| 0.7.6 | Cauldron (and any app on `.checkBoxStyle(.done)`) | all others |
 
 ## Values that differ from the apps' originals
 
@@ -1231,4 +1232,17 @@ Moving over:
   `ToggleRow(calendar.name, subtitle: calendar.account, isOn:) { OptionMark(image: nil, color: …) }`, which replaces
   the `Toggle` with a `Label` and the separate account caption. Coloring takes `.compact()`. Repeating Events'
   `.searchable` stays: it is a whole screen's search. The disclosure chevrons change with no code change.
+
+## Moving from 0.7.5 to 0.7.6
+
+`.checkBoxStyle(.done)` and `.done(size:)` now draw as Cauldron's design B and its old `CheckMark` did:
+
+- An unticked box is its ring alone, with nothing behind it (0.7.5 filled it with the field color).
+- Ticking it animates: the ring gives way to the done fill, and the tick fades in growing from three quarters, on
+  `Motion.press`. Under Reduce Motion it switches without moving.
+
+`ThemedCheckBoxStyle` gains `emptyWhenOff:` for a style of the app's own. The default 18 pt box (a table's selection
+column) is unchanged: on the field color, switched without animation.
+
+Moving over (Cauldron): bump `from:` to 0.7.6. No code change.
 

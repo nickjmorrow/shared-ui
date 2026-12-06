@@ -527,6 +527,9 @@ struct ControlsTests {
         #expect(!ThemedCheckBoxStyle().tickIsSizedToBox)
         #expect(ThemedCheckBoxStyle.done.tickIsSizedToBox && ThemedCheckBoxStyle.done(size: 20).size == 20)
         #expect(ThemedCheckBoxStyle.done(size: 20).tick == ThemeColor.onDone)
+        // A to-do's box is empty until ticked, as Cauldron's design B draws it; the default box keeps the field color.
+        #expect(ThemedCheckBoxStyle.done.emptyWhenOff && ThemedCheckBoxStyle.done(size: 20).emptyWhenOff)
+        #expect(!ThemedCheckBoxStyle().emptyWhenOff)
     }
 
     /// A toggle row's leading mark is drawn before its title, and a pill out of range draws a dropdown's button.
