@@ -1111,6 +1111,9 @@ Two from Stacks, for a `SegmentedPill` at `.controlSize(.small)` in an iOS 26 to
 | At `.controlSize(.small)` the pill's segments are as wide as their labels, not the toolbar's width | `.fixedSize()` on the pill |
 | `ControlToolbarItem(placement: .primaryAction) { pill }` in `.toolbar { }`: hides the toolbar's glass platter behind a control that draws its own track (iOS and macOS 26), a plain `ToolbarItem` before | `ToolbarItem { … }.sharedBackgroundVisibility(.hidden)` behind an `#available` check |
 
+Not on watchOS: `MultiPickerRow`, `PopoverRow` and `ControlToolbarItem`. On the Mac a menu closes after each tick
+(the system's menus do); the long list and iPhone menus stay open.
+
 `OptionList` also takes `selection: Binding<Set<Value>>` for several, and `color:`. `MenuChipStyleConfiguration`
 and `DropdownStyleConfiguration` gained `valueColor`; a style of your own that ignores it still builds.
 
