@@ -1253,13 +1253,17 @@ Two options on `.done(…)` and `ThemedCheckBoxStyle`, both defaulting to the lo
 unless it asks:
 
 - `ring:` the unticked outline's color. `ThemeColor.line` by default. `ThemeColor.dim` reads at 3:1 or more against a
-  card in every built-in theme (a test checks it); `line` reads at 1.2 to 1.6:1 in all of them, under the 3:1 a
+  card in every built-in theme (a test checks it); `line` reads at 1.21 to 1.63:1 in all of them, under the 3:1 a
   control's outline needs.
 - `tickScale:` the tick's share of the box, half by default. Cauldron's design B draws 14 of 22.
 
-Moving over (Cauldron): bump `from:` to 0.7.7, and at the app's root replace `.checkBoxStyle(.done)` with
-`.checkBoxStyle(.done(ring: ThemeColor.dim, tickScale: 14.0 / 22))`. The Mac list's
-`.checkBoxStyle(.done(size: 20))` becomes `.checkBoxStyle(.done(size: 20, ring: ThemeColor.dim, tickScale: 14.0 / 22))`.
+Moving over (Cauldron): bump `from:` to 0.7.7 and give each of its six `.checkBoxStyle(.done…)` the two options:
+
+- `iOS/CauldronApp.swift` and `Mac/CauldronMacApp.swift` (the roots), `Mac/MacShoppingView.swift`'s two popovers and
+  `Watch/CauldronWatchApp.swift`: `.checkBoxStyle(.done(ring: ThemeColor.dim, tickScale: 14.0 / 22))`.
+- The Mac list in `Mac/MacShoppingView.swift`:
+  `.checkBoxStyle(.done(size: checkSize, ring: ThemeColor.dim, tickScale: 14.0 / 22))`. At 20 pt the tick is
+  in proportion (12.7 pt), not design B's 14.
 
 The default 18 pt `CheckBox` (a table's selection column) and `CheckCircle` still draw their unticked outline in
 `line`, which is under 3:1 on a card in every theme. Changing that changes every app's look, so it
