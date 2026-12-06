@@ -248,6 +248,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.6.5 | Any app taking 0.6.3 or 0.6.4: take 0.6.5 instead | none |
 | 0.6.6 | Hecate (its cards' edge); others can skip | none |
 | 0.6.7 | Any app on the Mac with a themed toggle, outlined chip, segmented pill or capsule button; others can skip | none |
+| 0.6.8 | Apps with outlined capsule buttons (`.secondary(capsule: true)` and the like); others can skip | none |
 
 ## Values that differ from the apps' originals
 
@@ -1001,3 +1002,9 @@ No API change. On the Mac, a stroked capsule with continuous corners drew small 
 saw them on the themed toggle). The themed toggle, outlined `Chip`, outlined `FilterChip`, `SegmentedPill` and
 capsule buttons now draw circular capsules, which stroke cleanly; a test keeps every stroked capsule circular. In an
 app's own code, stroke `Capsule(style: .circular)`, not `Capsule()`.
+
+## Moving from 0.6.7 to 0.6.8
+
+No API change. A capsule button with an outline (a secondary or destructive capsule) drew a rounded-rectangle outline
+around its capsule fill; it now outlines the capsule. The capsule test is stricter: every capsule is circular unless
+the same line only fills it.

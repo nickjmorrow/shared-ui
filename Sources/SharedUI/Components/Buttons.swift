@@ -110,7 +110,11 @@ struct ButtonBody: View {
                 }
                 .overlay {
                     if let role = Self.outline(primary: kind == .primary, destructive: configuration.role == .destructive, isEnabled: isEnabled) {
-                        shape.strokeBorder(ThemeColor(role), lineWidth: 1)
+                        if capsule {
+                            Capsule(style: .circular).strokeBorder(ThemeColor(role), lineWidth: 1)
+                        } else {
+                            shape.strokeBorder(ThemeColor(role), lineWidth: 1)
+                        }
                     }
                 }
                 // A capsule is drawn shorter than the tap area it sits in.

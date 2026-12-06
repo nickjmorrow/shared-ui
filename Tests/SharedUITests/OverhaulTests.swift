@@ -184,15 +184,17 @@ struct OverhaulTests {
     #endif
 
     /// On the Mac, a stroked continuous capsule draws flat notches at both ends (seen in a hosted render, Practice's
-    /// report). Every stroked capsule in the package is circular.
+    /// report). Every capsule in the package is circular unless it is only filled on the same line (`.fill(`,
+    /// `.background(…, in:)`), so a capsule kept in a variable and stroked elsewhere can't slip past.
     @Test func noStrokedContinuousCapsules() throws {
         let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Sources/SharedUI")
         let files = try #require(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
         for case let file as URL in files where file.pathExtension == "swift" {
             for (n, line) in try String(contentsOf: file, encoding: .utf8).split(separator: "\n").enumerated()
-                where line.contains("Capsule") && (line.contains("strokeBorder") || line.contains(".stroke(")) {
-                #expect(line.contains("Capsule(style: .circular)"), "\(file.lastPathComponent):\(n + 1)")
+                where line.contains("Capsule(") && !line.contains("Capsule(style: .circular)") && !line.trimmingCharacters(in: .whitespaces).hasPrefix("//") {
+                let fillOnly = (line.contains(".fill(") || line.contains(".background(")) && !line.contains("stroke")
+                #expect(fillOnly, "\(file.lastPathComponent):\(n + 1): \(line)")
             }
         }
     }
