@@ -530,6 +530,16 @@ struct ControlsTests {
         // A to-do's box is empty until ticked, as Cauldron's design B draws it; the default box keeps the field color.
         #expect(ThemedCheckBoxStyle.done.emptyWhenOff && ThemedCheckBoxStyle.done(size: 20).emptyWhenOff)
         #expect(!ThemedCheckBoxStyle().emptyWhenOff)
+        // Cauldron's design B: a dim ring that reads at 3:1 and a 14-of-22 tick; the defaults stay as they were.
+        let designB = ThemedCheckBoxStyle.done(ring: ThemeColor.dim, tickScale: 14.0 / 22)
+        #expect(designB.ring == ThemeColor.dim && designB.tickScale == 14.0 / 22 && designB.size == CheckCircle.size)
+        #expect(ThemedCheckBoxStyle.done.ring == ThemeColor.line && ThemedCheckBoxStyle.done.tickScale == 0.5)
+        #expect(ThemedCheckBoxStyle().ring == ThemeColor.line && !ThemedCheckBoxStyle().tickIsSizedToBox)
+        for theme in SharedTheme.all {
+            for swatch in [theme.dark] + (theme.light.map { [$0] } ?? []) {
+                #expect(swatch[.dim].contrast(with: swatch[.card]) >= 3, "\(theme.name): a dim ring reads on a card")
+            }
+        }
     }
 
     /// A toggle row's leading mark is drawn before its title, and a pill out of range draws a dropdown's button.

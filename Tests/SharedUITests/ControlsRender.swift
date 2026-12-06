@@ -90,6 +90,8 @@ struct ControlsRender {
                         CheckBoxMark(isOn: true)
                         CheckBoxMark(isOn: false).checkBoxStyle(.done)
                         CheckBoxMark(isOn: true).checkBoxStyle(.done)
+                        CheckBoxMark(isOn: false).checkBoxStyle(.done(ring: ThemeColor.dim, tickScale: 14.0 / 22))
+                        CheckBoxMark(isOn: true).checkBoxStyle(.done(ring: ThemeColor.dim, tickScale: 14.0 / 22))
                     }
                 }
 

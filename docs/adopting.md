@@ -254,6 +254,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.7.4 | Every app on 0.7.0 to 0.7.3: those don't build on GitHub's CI | none |
 | 0.7.5 | Tend, Sprig, Almanac, Cauldron, Practice (their gaps); any app with a themed `DisclosureGroup` or `CollapsibleSectionLabel` gets the new chevron | all others |
 | 0.7.6 | Cauldron (and any app on `.checkBoxStyle(.done)`) | all others |
+| 0.7.7 | Cauldron (to draw design B's ring and tick) | all others |
 
 ## Values that differ from the apps' originals
 
@@ -1245,4 +1246,22 @@ Moving over:
 column) is unchanged: on the field color, switched without animation.
 
 Moving over (Cauldron): bump `from:` to 0.7.6. No code change.
+
+## Moving from 0.7.6 to 0.7.7
+
+Two options on `.done(…)` and `ThemedCheckBoxStyle`, both defaulting to the look before, so no app's box changes
+unless it asks:
+
+- `ring:` the unticked outline's color. `ThemeColor.line` by default. `ThemeColor.dim` reads at 3:1 or more against a
+  card in every built-in theme (a test checks it); `line` reads at 1.2 to 1.6:1 in all of them, under the 3:1 a
+  control's outline needs.
+- `tickScale:` the tick's share of the box, half by default. Cauldron's design B draws 14 of 22.
+
+Moving over (Cauldron): bump `from:` to 0.7.7, and at the app's root replace `.checkBoxStyle(.done)` with
+`.checkBoxStyle(.done(ring: ThemeColor.dim, tickScale: 14.0 / 22))`. The Mac list's
+`.checkBoxStyle(.done(size: 20))` becomes `.checkBoxStyle(.done(size: 20, ring: ThemeColor.dim, tickScale: 14.0 / 22))`.
+
+The default 18 pt `CheckBox` (a table's selection column) and `CheckCircle` still draw their unticked outline in
+`line`, which is under 3:1 on a card in every theme. Changing that changes every app's look, so it
+waits for a decision.
 
