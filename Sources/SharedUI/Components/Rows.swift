@@ -1,0 +1,355 @@
+import SwiftUI
+
+/// One row of a group: a title, an optional line under it, and an optional value, chevron or control at the end,
+/// at least 44 pt tall with `Space.m` × `Space.l` padding. Put rows in a `RowGroup`, which draws the card and the
+/// hairlines between them. Inside a `List`, give the row `.listRowInsets(EdgeInsets())` and the list's card
+/// background instead.
+///
+/// ```swift
+/// RowGroup {
+///     ListRow("Groceries budget", value: "$420.00")
+///     ListRow("Reading goals", value: "24 books", chevron: true)
+///     ListRow("Row with a tile", subtitle: "30 pt tinted square") { IconTile(systemImage: "book", tone: .info) }
+/// }
+/// ```
+///
+/// Pass `leading:` or `trailing:` by name: with only one of them a bare trailing closure is ambiguous.
+///
+/// A selected row (a sidebar's current item, a picked option) is drawn on the raised color.
+public struct ListRow<Leading: View, Trailing: View>: View {
+    let title: String
+    let subtitle: String?
+    let value: String?
+    let chevron: Bool
+    let isSelected: Bool
+    let leading: Leading
+    let trailing: Trailing
+
+    public init(_ title: String, subtitle: String? = nil, value: String? = nil, chevron: Bool = false, isSelected: Bool = false,
+                @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing) {
+        self.title = title
+        self.subtitle = subtitle
+        self.value = value
+        self.chevron = chevron
+        self.isSelected = isSelected
+        self.leading = leading()
+        self.trailing = trailing()
+    }
+
+    public var body: some View {
+        RowFrame(isSelected: isSelected) {
+            leading
+            RowText(title: title, subtitle: subtitle)
+            Spacer(minLength: Space.s)
+            if let value {
+                Text(value).textRole(.figureSecondary).foregroundStyle(ThemeColor.dim).lineLimit(1).fixedSize()
+            }
+            trailing
+            if chevron { RowChevron() }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+public extension ListRow where Leading == EmptyView, Trailing == EmptyView {
+    init(_ title: String, subtitle: String? = nil, value: String? = nil, chevron: Bool = false, isSelected: Bool = false) {
+        self.init(title, subtitle: subtitle, value: value, chevron: chevron, isSelected: isSelected, leading: { EmptyView() }, trailing: { EmptyView() })
+    }
+}
+
+public extension ListRow where Trailing == EmptyView {
+    /// A row with something at its start: an `IconTile`, an avatar, a `CheckCircle`.
+    init(_ title: String, subtitle: String? = nil, value: String? = nil, chevron: Bool = false, isSelected: Bool = false,
+         @ViewBuilder leading: () -> Leading) {
+        self.init(title, subtitle: subtitle, value: value, chevron: chevron, isSelected: isSelected, leading: leading, trailing: { EmptyView() })
+    }
+}
+
+public extension ListRow where Leading == EmptyView {
+    /// A row with a control or a mark at its end: a `Chip`, a pill button, a count.
+    init(_ title: String, subtitle: String? = nil, value: String? = nil, chevron: Bool = false, isSelected: Bool = false,
+         @ViewBuilder trailing: () -> Trailing) {
+        self.init(title, subtitle: subtitle, value: value, chevron: chevron, isSelected: isSelected, leading: { EmptyView() }, trailing: trailing)
+    }
+}
+
+/// A row with a switch at its end. The whole row is the switch's label, so VoiceOver reads it as one control.
+public struct ToggleRow: View {
+    let title: String
+    let subtitle: String?
+    @Binding var isOn: Bool
+
+    public init(_ title: String, subtitle: String? = nil, isOn: Binding<Bool>) {
+        self.title = title
+        self.subtitle = subtitle
+        _isOn = isOn
+    }
+
+    public var body: some View {
+        RowFrame(isSelected: false) {
+            Toggle(isOn: $isOn) { RowText(title: title, subtitle: subtitle) }
+                .toggleStyle(.themed)
+        }
+    }
+}
+
+/// A to-do row: a `CheckCircle` you tap, and a title that is struck through and dimmed once it's done. The optional
+/// `value` sits at the end ("Today", "Done").
+public struct CheckRow: View {
+    let title: String
+    let subtitle: String?
+    let value: String?
+    @Binding var isDone: Bool
+
+    public init(_ title: String, subtitle: String? = nil, value: String? = nil, isDone: Binding<Bool>) {
+        self.title = title
+        self.subtitle = subtitle
+        self.value = value
+        _isDone = isDone
+    }
+
+    public var body: some View {
+        Button { isDone.toggle() } label: {
+            RowFrame(isSelected: false) {
+                CheckCircle(isDone: isDone)
+                RowText(title: title, subtitle: subtitle, isDone: isDone)
+                Spacer(minLength: Space.s)
+                if let value { Text(value).textRole(.secondary).foregroundStyle(ThemeColor.dim).lineLimit(1).fixedSize() }
+            }
+        }
+        .buttonStyle(.pressable)
+        .sensoryFeedback(.success, trigger: isDone) { _, done in done }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(isDone ? "Done" : "Not done")
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// The round mark at the start of a to-do: a 22 pt ring in the line color, filled with the done color and a check
+/// once it's done. Draw it inside a button (`CheckRow` does); on its own it is a picture, not a control.
+public struct CheckCircle: View {
+    let isDone: Bool
+    @ScaledMetric(relativeTo: .body) private var size = CheckCircle.size
+
+    public init(isDone: Bool) { self.isDone = isDone }
+
+    public var body: some View {
+        ZStack {
+            Circle().strokeBorder(ThemeColor.line, lineWidth: CheckCircle.ringWidth).opacity(isDone ? 0 : 1)
+            Circle().fill(ThemeColor.done).opacity(isDone ? 1 : 0)
+            Image(systemName: "checkmark")
+                .textRole(.caption, weight: .bold)
+                .foregroundStyle(ThemeColor.onDone)
+                .opacity(isDone ? 1 : 0)
+        }
+        .frame(width: size, height: size)
+        .animation(Motion.press, value: isDone)
+        .accessibilityHidden(true)
+    }
+
+    public static let size: CGFloat = 22
+    public static let ringWidth: CGFloat = 1.5
+}
+
+public extension ThemeColor {
+    /// A check or label on the done color: `onAccent` where it reads there at 3:1 (a glyph), else whichever of the
+    /// text and background colors reads better.
+    static let onDone = OnStatus(role: .done)
+}
+
+/// A glyph drawn on a status fill (`ThemeColor.onDone`, `Badge`'s count on the danger color): the theme's
+/// `onAccent` when it reads on that fill, else the background or text color, whichever has more contrast.
+public struct OnStatus: ShapeStyle, Sendable, Hashable {
+    public let role: ColorRole
+
+    public func resolve(in environment: EnvironmentValues) -> Color {
+        let swatch = environment.sharedTheme.swatch(for: environment.colorScheme)
+        return OnStatus.pick(on: swatch[role], swatch: swatch).color
+    }
+
+    static func pick(on fill: RGB, swatch: Swatch) -> RGB {
+        if swatch.onAccent.contrast(with: fill) >= 4.5 { return swatch.onAccent }
+        return [swatch.background, swatch.text, RGB(0x000000), RGB(0xFFFFFF)].max { $0.contrast(with: fill) < $1.contrast(with: fill) }!
+    }
+}
+
+/// Rows of one group on one card, with a hairline between each (inset by the row padding, as iOS draws it).
+/// The rows pad themselves; the card clips them to its corners.
+public struct RowGroup<Content: View>: View {
+    let content: Content
+    public init(@ViewBuilder content: () -> Content) { self.content = content() }
+
+    public var body: some View {
+        VStack(spacing: 0) {
+            Group(subviews: content) { rows in
+                ForEach(rows) { row in
+                    if row.id != rows.first?.id { RowSeparator() }
+                    row
+                }
+            }
+        }
+        .cardSurface(.rows)
+    }
+}
+
+/// The hairline between two rows, inset from the leading edge by the row padding.
+public struct RowSeparator: View {
+    public init() {}
+    public var body: some View {
+        Rectangle().fill(ThemeColor.line).frame(height: 1).padding(.leading, Space.l).accessibilityHidden(true)
+    }
+}
+
+/// A card's title line with an optional action at its end ("See all") and a hairline under it. Put it first inside
+/// a `Card`.
+public struct CardHeader: View {
+    let title: String
+    let actionTitle: String?
+    let action: (() -> Void)?
+
+    public init(_ title: String, actionTitle: String? = nil, action: (() -> Void)? = nil) {
+        self.title = title
+        self.actionTitle = actionTitle
+        self.action = action
+    }
+
+    public var body: some View {
+        VStack(spacing: Space.m) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).textRole(.headline).foregroundStyle(ThemeColor.text).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: Space.s)
+                if let actionTitle, let action {
+                    // A 44 pt tap area that takes no more room in the line than the text.
+                    Button(actionTitle, action: action)
+                        .textRole(.footnote, weight: .semibold)
+                        .foregroundStyle(ThemeColor.accent)
+                        .buttonStyle(.plain)
+                        .padding(Space.m)
+                        .contentShape(Rectangle())
+                        .padding(-Space.m)
+                }
+            }
+            Rectangle().fill(ThemeColor.line).frame(height: 1).accessibilityHidden(true)
+        }
+    }
+}
+
+/// The frame every row shares.
+struct RowFrame<Content: View>: View {
+    let isSelected: Bool
+    @ViewBuilder let content: Content
+    var body: some View {
+        HStack(spacing: Space.m) { content }
+            .padding(.vertical, Space.m)
+            .padding(.horizontal, Space.l)
+            .frame(maxWidth: .infinity, minHeight: Target.minimum, alignment: .leading)
+            .background(isSelected ? AnyShapeStyle(ThemeColor.raised) : AnyShapeStyle(Color.clear))
+            .contentShape(Rectangle())
+    }
+}
+
+/// A row's title and the line under it.
+struct RowText: View {
+    let title: String
+    let subtitle: String?
+    var isDone = false
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.xxs) {
+            Text(title)
+                .textRole(.callout)
+                .foregroundStyle(isDone ? ThemeColor.dim : ThemeColor.text)
+                .strikethrough(isDone)
+                .lineLimit(2)
+            if let subtitle {
+                Text(subtitle).textRole(.footnote).foregroundStyle(ThemeColor.dim).lineLimit(2)
+            }
+        }
+        .layoutPriority(1)
+    }
+}
+
+struct RowChevron: View {
+    var body: some View {
+        Image(systemName: "chevron.right")
+            .textRole(.footnote, weight: .semibold)
+            .foregroundStyle(ThemeColor.faint)
+            .accessibilityHidden(true)
+    }
+}
+
+/// A switch drawn from the theme: a 48 × 28 capsule on the field color with a dim knob when off, the accent with an
+/// `onAccent` knob when on. `.toggleStyle(.themed)`; `ToggleRow` uses it.
+public struct ThemedToggleStyle: ToggleStyle {
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        ThemedToggle(configuration: configuration)
+    }
+
+    public static let width: CGFloat = 48
+    public static let height: CGFloat = 28
+}
+
+private struct ThemedToggle: View {
+    @Environment(\.isEnabled) private var isEnabled
+    let configuration: ToggleStyleConfiguration
+
+    var body: some View {
+        let on = configuration.isOn
+        Button { configuration.isOn.toggle() } label: {
+            HStack(spacing: Space.m) {
+                configuration.label
+                Spacer(minLength: 0)
+                Capsule(style: .continuous)
+                    .fill(on ? ThemeColor.accent : ThemeColor.field)
+                    .overlay { Capsule(style: .continuous).strokeBorder(on ? ThemeColor.accent : ThemeColor.line, lineWidth: 1) }
+                    .overlay(alignment: on ? .trailing : .leading) {
+                        Circle().fill(on ? ThemeColor.onAccent : ThemeColor.dim).padding(Space.xs - 1)
+                    }
+                    .frame(width: ThemedToggleStyle.width, height: ThemedToggleStyle.height)
+                    .opacity(isEnabled ? 1 : 0.5)
+                    .animation(Motion.standard, value: on)
+            }
+            .frame(minHeight: Target.minimum)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityRepresentation { Toggle(isOn: configuration.$isOn) { configuration.label } }
+    }
+}
+
+public extension ToggleStyle where Self == ThemedToggleStyle {
+    static var themed: ThemedToggleStyle { ThemedToggleStyle() }
+}
+
+#Preview("Rows") {
+    @Previewable @State var on = true
+    @Previewable @State var done = true
+    @Previewable @State var open = false
+    ScrollView {
+        VStack(alignment: .leading, spacing: Space.m) {
+            SectionLabel("Today's items", count: 8)
+            RowGroup {
+                ListRow("Title only row")
+                ListRow("Sourdough focaccia", subtitle: "Updated 2 hours ago · Baking")
+                ListRow("Groceries budget", value: "$420.00")
+                ListRow("Reading goals", value: "24 books", chevron: true, isSelected: true)
+                ListRow("Row with IconTile", subtitle: "30 pt tinted square", chevron: true, leading: { IconTile(systemImage: "book", tone: .info) })
+                ToggleRow("iCloud sync", isOn: $on)
+                CheckRow("Renew library card", value: "Done", isDone: $done)
+                CheckRow("Prep Sunday meal list", value: "Today", isDone: $open)
+            }
+            Card {
+                VStack(alignment: .leading, spacing: Space.m) {
+                    CardHeader("Monthly summary", actionTitle: "See all") {}
+                    Text("A card with a header row.").textRole(.secondary).foregroundStyle(ThemeColor.dim)
+                }
+            }
+        }
+        .padding(Space.l)
+    }
+    .background(ThemeColor.background)
+    .sharedTheme(.midnightSun)
+}

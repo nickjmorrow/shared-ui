@@ -154,6 +154,7 @@ of a pick is not allowed: the lint rules fail most of it, and the rest is review
 | Practice | B, edged cards (`gen_KroJTo-kMBUEURoX2AI4izeY`) | Dark redrawn in 0.5.18 (as drawn but for raised); light unchanged |
 | Tend | C, One clear Keep (`gen_h5glJwzeB4nv6QlXxCw5GRZY`) | Accent and status colors in 0.5.18, as drawn | Each app chat runs the steps above |
 | Stacks | A, in its existing theme | Its components are 0.5.7 (SegmentedPill, Scrubber, ProgressLine, UndoToast); 0.5.8 makes the pill's thumb hold at large text sizes |
+| All apps (component overhaul, 6 Dec) | Sheet A (`gen_mCj5Esj8RtmC-4LcJzRB23Zb`) with B's grouped stepper and date rows; both in `design/juice/` | 0.6.0: rows, fields, notices, icon buttons, badge, ring, sheet chrome (see adopting.md). The two sheets agreed with every existing piece, so only the hand-built gaps are new |
 
 ## First case: Almanac, direction A
 

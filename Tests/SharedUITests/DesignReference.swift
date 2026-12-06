@@ -179,7 +179,43 @@ enum DesignReference {
         .bar { background: var(--color-bar); }
 
         """
-        return css
+        return css + rowsAndFieldsCSS()
+    }
+
+    /// The pieces added in 0.6.0 (the component overhaul).
+    static func rowsAndFieldsCSS() -> String {
+        """
+        .row .text { display: flex; flex-direction: column; gap: var(--space-xxs); }
+        .row .sub { color: var(--color-dim); font-size: \(px(Font.TextStyle.footnote.phoneSize)); }
+        .row .chevron { color: var(--color-faint); }
+        .row.done .title { color: var(--color-dim); text-decoration: line-through; }
+        .card.rows.inset-lines > .row + .row { border-top: 0; background-image: linear-gradient(var(--color-line), var(--color-line)); background-size: calc(100% - var(--space-l)) 1px; background-position: right top; background-repeat: no-repeat; }
+        .check-circle { display: inline-flex; align-items: center; justify-content: center; width: \(px(CheckCircle.size)); height: \(px(CheckCircle.size)); border-radius: 50%; box-shadow: inset 0 0 0 \(px(CheckCircle.ringWidth)) var(--color-line); font-size: \(px(Font.TextStyle.caption.phoneSize)); font-weight: 700; color: transparent; }
+        .check-circle.on { background: var(--color-done); box-shadow: none; color: var(--color-on-done); }
+        .toggle { margin-left: auto; width: \(px(ThemedToggleStyle.width)); height: \(px(ThemedToggleStyle.height)); border-radius: 999px; background: var(--field-fill, var(--color-field)); box-shadow: inset 0 0 0 1px var(--color-line); position: relative; }
+        .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--color-dim); }
+        .toggle.on { background: var(--color-accent); box-shadow: none; } .toggle.on::after { left: auto; right: 3px; background: var(--color-on-accent); }
+        .field { display: flex; align-items: center; gap: var(--space-s); min-height: var(--target-minimum); padding: var(--space-s) var(--space-m); box-sizing: border-box; border-radius: var(--radius-control); background: var(--field-fill, var(--color-field)); box-shadow: inset 0 0 0 1px var(--color-line); color: var(--color-text); font: 400 \(px(Font.TextStyle.callout.phoneSize)) var(--font-text); }
+        .field .prompt { color: var(--color-dim); }
+        .field.error { box-shadow: inset 0 0 0 1px var(--color-danger); }
+        .field-error { color: var(--color-danger); font-size: \(px(Font.TextStyle.caption.phoneSize)); margin-top: var(--space-xs); }
+        .stepper { margin-left: auto; display: inline-flex; align-items: center; height: \(px(StepperControl.height)); border-radius: var(--radius-small); background: var(--field-fill, var(--color-field)); box-shadow: inset 0 0 0 1px var(--color-line); color: var(--color-accent); font-weight: 600; }
+        .stepper span { min-width: \(px(StepperControl.segment)); text-align: center; } .stepper .v { color: var(--color-text); border-left: 1px solid var(--color-line); border-right: 1px solid var(--color-line); font-variant-numeric: tabular-nums; }
+        .menu-value { margin-left: auto; color: var(--color-accent); font-weight: 600; }
+        .notice { display: flex; gap: var(--space-m); align-items: baseline; padding: var(--space-m); border-radius: var(--radius-control); --tone: var(--color-info); background: color-mix(in srgb, var(--tone) var(--soft-callout), transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) \(percent(Notice.outlineOpacity)), transparent); font-size: \(px(Font.TextStyle.footnote.phoneSize)); }
+        .notice.warning { --tone: var(--color-warning); } .notice .sym { color: var(--tone); } .notice b { display: block; color: var(--color-text); } .notice span { color: var(--color-dim); }
+        .icon-button { display: inline-flex; align-items: center; justify-content: center; position: relative; width: var(--target-minimum); height: var(--target-minimum); border: 0; border-radius: var(--radius-control); background: var(--field-fill, var(--color-field)); box-shadow: inset 0 0 0 1px var(--color-line); color: var(--color-accent); font-size: \(px(Font.TextStyle.callout.phoneSize)); }
+        .icon-button.prominent { background: var(--color-accent); box-shadow: none; color: var(--color-on-accent); }
+        .badge { position: absolute; top: -\(px(Space.xs)); right: -\(px(Space.xs)); min-width: \(px(BadgeMetrics.size)); height: \(px(BadgeMetrics.size)); padding: 0 var(--space-xs); box-sizing: border-box; border-radius: 999px; background: var(--color-danger); color: var(--color-on-danger); font: 700 \(px(Font.TextStyle.caption2.phoneSize)) var(--font-text); line-height: \(px(BadgeMetrics.size)); }
+        .ring { --p: 74; width: \(px(ProgressRingMetrics.size)); height: \(px(ProgressRingMetrics.size)); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; background: radial-gradient(closest-side, var(--card-fill, var(--color-card)) calc(100% - \(px(ProgressRingMetrics.lineWidth))), transparent calc(100% - \(px(ProgressRingMetrics.lineWidth)) + 1px)), conic-gradient(var(--color-accent) calc(var(--p) * 1%), var(--color-line) 0); font-weight: 600; font-variant-numeric: tabular-nums; }
+        .sheet { border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; background: var(--color-bar); padding: var(--space-s) var(--space-l) var(--space-l); }
+        .sheet .grabber { width: 36px; height: 5px; margin: 0 auto; border-radius: 999px; background: var(--color-line); }
+        .sheet-header { display: flex; align-items: center; justify-content: space-between; min-height: var(--target-minimum); }
+        .sheet-header .cancel { color: var(--color-dim); } .sheet-header .done { color: var(--color-accent); font-weight: 600; }
+        .card-header { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: var(--space-m); margin-bottom: var(--space-m); border-bottom: 1px solid var(--color-line); }
+        .card-header .action { color: var(--color-accent); font-weight: 600; font-size: \(px(Font.TextStyle.footnote.phoneSize)); }
+
+        """
     }
 
     // MARK: one theme
@@ -209,6 +245,8 @@ enum DesignReference {
             ? "0 \(px(shadow.y)) \(px(shadow.radius)) color-mix(in srgb, \(ink) \(percent(shadow.opacity)), transparent)" : "none"
         let band = theme.bandTint(for: scheme)
         var out = "  --card-border: \(border);\n  --card-shadow: \(drop);\n  --band: color-mix(in srgb, \(hex(band.color)) \(percent(band.opacity)), transparent);\n"
+        let sw = theme.swatch(for: scheme)
+        out += "  --color-on-done: \(hex(OnStatus.pick(on: sw.done, swatch: sw)));\n  --color-on-danger: \(hex(OnStatus.pick(on: sw.danger, swatch: sw)));\n"
         let accent = hex(theme.swatch(for: scheme).accent)
         if let glass = theme.glass(for: scheme) {
             func tint(_ opacity: Double) -> String { "color-mix(in srgb, \(hex(glass.tint)) \(percent(opacity)), transparent)" }
@@ -290,6 +328,21 @@ enum DesignReference {
     <div class="scrubber" style="margin-top: var(--space-xxl)"><div class="track"></div><div class="fill" style="width: 75%"></div><div class="thumb" style="left: 75%"></div><div class="preview" style="left: 75%"><div class="role-callout" style="font-weight: 600">Chapter 12</div><div class="role-figure-small">Page 218 of 288</div></div></div>
     <div class="progress-line"><i style="width: 42%"></i></div>
     <div class="flow"><span class="undo-toast"><span class="action">&#8630; Back to page 40</span><span class="divider"></span><span class="dismiss">&#10005;</span></span> <span class="status-toast">&#10003; Synced</span></div>
+    <div class="role-label section-label">ListRow, ToggleRow, CheckRow and CardHeader</div>
+    <div class="card rows inset-lines"><div class="row">Title only</div><div class="row"><span class="text"><span>Sourdough focaccia</span><span class="sub">Updated 2 hours ago</span></span></div><div class="row">Groceries budget<span class="value">$420.00</span></div><div class="row"><span class="icon-tile info">&#9790;</span> Reading goals<span class="value">24 books</span><span class="chevron">&#8250;</span></div><div class="row">iCloud sync<span class="toggle on"></span></div><div class="row done"><span class="check-circle on">&#10003;</span><span class="title">Renew library card</span><span class="value">Done</span></div><div class="row"><span class="check-circle">&#10003;</span>Prep Sunday meal list<span class="value">Today</span></div></div>
+    <div class="card"><div class="card-header"><span class="role-headline">Monthly summary</span><span class="action">See all</span></div><div class="role-secondary" style="color: var(--color-dim)">A card with a header row</div></div>
+    <div class="role-label section-label">Fields: fieldSurface, SearchField, NoteField, StepperRow, DateRow, PickerRow</div>
+    <div class="field">Morning espresso beans</div>
+    <div class="field"><span class="prompt">&#9906; Search notes, recipes, tasks…</span></div>
+    <div><div class="field error">-12.50</div><div class="field-error">&#9432; Amount must be greater than zero.</div></div>
+    <div class="card rows inset-lines"><div class="row"><span class="text"><span>Target sets</span><span class="sub">4 sets</span></span><span class="stepper"><span>&#8722;</span><span class="v">4</span><span>+</span></span></div><div class="row">Sort order<span class="menu-value">Recently edited &#8597;</span></div></div>
+    <div class="role-label section-label">Notice, badge, IconButton and ProgressRing</div>
+    <div class="notice"><span class="sym">&#9432;</span><div><b>iCloud backup ready</b><span>Your notes sync across iPhone and Mac.</span></div></div>
+    <div class="notice warning"><span class="sym">&#9888;</span><div><b>Budget near limit</b><span>Dining out has reached 92% of the month.</span></div></div>
+    <div class="flow"><span class="icon-button">&#128276;<span class="badge">3</span></span><span class="icon-button">&#9993;<span class="badge">12</span></span><span class="icon-button prominent">+</span></div>
+    <div class="card" style="display: flex; gap: var(--space-l); align-items: center"><span class="ring">74%</span><div><div class="role-headline">Monthly reading goal</div><div class="role-secondary" style="color: var(--color-dim)">22 of 30 days</div></div></div>
+    <div class="role-label section-label">SheetHeader and themedSheet</div>
+    <div class="sheet"><div class="grabber"></div><div class="sheet-header"><span class="cancel">Cancel</span><b>Edit entry</b><span class="done">Done</span></div><div class="field">Prep weekly meal plan</div></div>
     <div class="role-label section-label">SectionLabel <span class="role-caption">3</span></div>
     <div class="empty-state"><div class="role-headline title">EmptyState</div><div class="role-secondary">Nothing to show yet, and what to do about it.</div><button class="button-primary compact">Optional action</button></div>
 
@@ -377,7 +430,7 @@ enum DesignReference {
         - Color is used by role, one value per role: background (screens), bar (bars, sheets), card (grouped content), field (inputs, secondary buttons), raised (pressed, selected), line (separators), text, dim (secondary text), faint (decoration only), accent (what you can act on, one accent only), accentBright, onAccent, done, danger, warning, info, record. Status colors (done, danger, warning, info, record) mean status only: color categories or groups with the extra colors, or new named ones.
         - Contrast: text on card and background at least 7:1, dim and accent and status colors on a card at least 4.5:1, faint at least 3:1, onAccent on accent at least 4.5:1. Text on its own soft tint (a chip's label) still reaches 4.5:1: darken it toward the text color where the tint pulls it under.
         - Tappable things are at least 44 pt tall. Motion is quick and never bouncy (\(motions.prefix(3).map { "\($0.0) \(ms($0.1))" }.joined(separator: ", "))).
-        - Components that exist, use them by these names where they fit: primary button (accent gradient fill, 44 tall, radius 12), secondary button (field fill, accent text; danger text and a 1 pt danger outline when destructive), pill button (a capsule primary 32 tall for the one action inside a row, such as Start), StatTile (a figure over a caption, centered on a field-colored tile, radius 10, two to four in a row), IconTile (a symbol on a 30 pt rounded square tinted with its tone at 16%, at the start of a row), Chip (capsule tag; tones neutral, accent, done, danger, warning, info, record; soft, filled, large, outlined, quiet), FilterChip (on/off capsule, 32 tall; solid, soft, outlined), Card (card color, 16 padding, radius 12; compact 12/10; edged with a 3 pt colored leading edge that covers any outline; a theme may outline its cards with a 1 pt line and a faint shadow), inset surface (field color block inside a card), list rows on the card color with line separators, SegmentedPill (two to five choices in a field-colored capsule at least 44 tall; the chosen one under a sliding thumb of the accent at 18% with a 1 pt accent outline and a semibold text-colored label, the others dim), Scrubber (a 4 pt line-colored track, accent fill and a 12 pt accent thumb that grows to 20 while dragged, with a raised preview label above the thumb), ProgressLine (a 2 to 4 pt capsule track in the line color with an accent fill), UndoToast (a raised capsule with a symbol and label, a hairline and an X, over a light lift shadow), SectionLabel (small capitals over a group, optional count), EmptyState (title, message, optional action).
+        - Components that exist, use them by these names where they fit: primary button (accent gradient fill, 44 tall, radius 12), secondary button (field fill, accent text; danger text and a 1 pt danger outline when destructive), pill button (a capsule primary 32 tall for the one action inside a row, such as Start), StatTile (a figure over a caption, centered on a field-colored tile, radius 10, two to four in a row), IconTile (a symbol on a 30 pt rounded square tinted with its tone at 16%, at the start of a row), Chip (capsule tag; tones neutral, accent, done, danger, warning, info, record; soft, filled, large, outlined, quiet), FilterChip (on/off capsule, 32 tall; solid, soft, outlined), Card (card color, 16 padding, radius 12; compact 12/10; edged with a 3 pt colored leading edge that covers any outline; a theme may outline its cards with a 1 pt line and a faint shadow), inset surface (field color block inside a card), list rows on the card color with line separators, SegmentedPill (two to five choices in a field-colored capsule at least 44 tall; the chosen one under a sliding thumb of the accent at 18% with a 1 pt accent outline and a semibold text-colored label, the others dim), Scrubber (a 4 pt line-colored track, accent fill and a 12 pt accent thumb that grows to 20 while dragged, with a raised preview label above the thumb), ProgressLine (a 2 to 4 pt capsule track in the line color with an accent fill), UndoToast (a raised capsule with a symbol and label, a hairline and an X, over a light lift shadow), SectionLabel (small capitals over a group, optional count; collapsible with a chevron), EmptyState (title, message, optional action), StatusToast (a raised capsule with a message), ListRow (title 16, optional dim line under it 13, a dim value, a faint chevron, an optional IconTile or control; 44 tall, 12 by 16 padding, rows on one card separated by inset hairlines), ToggleRow (a 48 by 28 switch: accent with an onAccent knob when on, field with a dim knob when off), CheckRow (a 22 pt done-colored check circle, the title struck through and dim once done), CardHeader (a card's headline with an accent action and a hairline under it), text field (field fill, 1 pt line outline, radius 10, 44 tall; a danger outline and message under it for an error), SearchField, NoteField, StepperRow (a minus, value, plus control 32 tall on the field), DateRow, PickerRow (the value in the accent with an up-down chevron), Notice (info, warning, danger or done: a symbol, bold title and dim line on the tone at 12% with a 35% outline, radius 10), badge (a danger capsule, 18 tall, with a bold count on an icon's corner), icon button (44 square, radius 10, field fill, accent symbol; prominent is the accent fill), ProgressRing (68 pt, 6 pt line-colored track, accent arc, the percentage in the middle), SheetHeader (Cancel dim, title, Done accent semibold, 44 tall, on the bar color with radius 20 corners).
 
         Open, propose freely:
         - The palette: a value for each color role above (and for dark and light if both are shown), plus any extra named colors the design needs.
@@ -436,6 +489,6 @@ struct DesignReferenceTests {
 
     @Test func briefFitsInADesignPrompt() {
         // The brief is pasted into a prompt beside the session's own request; keep it well under a 32,000 character limit.
-        for theme in SharedTheme.all { #expect(DesignReference.brief(theme).count < 6000, "\(theme.name)") }
+        for theme in SharedTheme.all { #expect(DesignReference.brief(theme).count < 8000, "\(theme.name)") }
     }
 }

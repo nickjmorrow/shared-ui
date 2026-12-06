@@ -240,6 +240,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.5.18 | Tend, Practice | all others |
 | 0.5.19 | Practice, and any app with a button inside an edged card | all others |
 | 0.5.20 | Grimoire | all others |
+| 0.6.0 | every app (the component overhaul: swap hand-built rows, fields, banners and sheet chrome) | none |
 
 ## Values that differ from the apps' originals
 
@@ -861,3 +862,48 @@ Two pieces, both asked for by Grimoire:
 |---|---|
 | Grimoire | bump; swap RootView's hand-drawn status toast for `StatusToast`, and drop `bold: false` where it only asked for SemiBold |
 | others | nothing |
+
+## Moving from 0.5.20 to 0.6.0: the component overhaul
+
+Nicholas asked for a full component overhaul (6 Dec 2026). Two Juice component sheets of every shared piece
+(`design/juice/a.html`, `gen_mCj5Esj8RtmC-4LcJzRB23Zb`, the base; `b.html`, `gen_8gRQgvKeNiQ9_nm9GhFJeZOF`, for its
+grouped stepper and date rows) were drawn from the brief. They agreed with the existing buttons, chips, filter chips,
+cards, tiles, SegmentedPill, Scrubber, ProgressLine and toasts, so those are unchanged. What the sheets added are the
+pieces every app was still building by hand (a survey of the twelve apps is in `design/juice/gaps.md`). They are new
+in 0.6.0, nothing old is removed, and nothing changes until an app uses them:
+
+| Piece | Replaces | Use |
+|---|---|---|
+| `RowGroup { … }` with `ListRow`, `ToggleRow`, `CheckRow`, `StepperRow`, `DateRow`, `PickerRow` (the last two not on watchOS) | each app's own row structs (IssueRow, PlanRow, ItemRow, ReadingRow, WorkoutRow…), hand-drawn chevrons, raw `Toggle`/`Stepper`/`DatePicker` rows | `RowGroup { ListRow("Budget", value: "$420", chevron: true) }`: the card, 44 pt rows, inset hairlines. `leading:` or `trailing:` by name for an `IconTile` or a control |
+| `CheckCircle` | CheckMark, hand-drawn circles and squares | inside `CheckRow`, or a row of your own |
+| `.toggleStyle(.themed)` | system switches tinted by hand | `ToggleRow` uses it |
+| `CardHeader(title, actionTitle:action:)` | a card's title line with "See all" | first thing in a `Card` |
+| `.fieldSurface(error:)`, `SearchField`, `NoteField` | bare `TextField`s, AddBar, AmountField, ValueField chrome | `TextField(…).fieldSurface()`; the error message sits under the field |
+| `StepperControl` | hand-made − / + | for a row an app lays out itself |
+| `Notice(title, message:, tone:, actionTitle:action:, onDismiss:)` | Banner, ProblemBanner, ConflictBanner, JobBanner, BannerRow | `tone: .info / .warning / .danger / .done` |
+| `.badgeCount(n)` | none yet | on an icon button |
+| `.buttonStyle(.icon)` / `.icon(prominent: true)` | square symbol buttons drawn by hand | 44 × 44; give it an accessibility label |
+| `ProgressRing(fraction)` | none yet | a goal's one number on a card |
+| `SheetHeader`, `.sheetActions(onCancel:onDone:)`, `.themedSheet(detents:)` | the Cancel/Done toolbar pair and detents repeated in every sheet | `.sheetActions` in a sheet with a `NavigationStack`, `SheetHeader` in one without |
+| `CollapsibleSectionLabel(title, count:, isExpanded:)` | group headers with a rotating chevron | above a `RowGroup` you can fold |
+
+Swipe actions stay SwiftUI's own: tint them with roles, `.tint(ThemeColor.danger)` for delete and
+`.tint(ThemeColor.warning)` for archive. On the web, docs/reference has every piece as CSS (`.row`, `.toggle`,
+`.check-circle`, `.field`, `.stepper`, `.notice`, `.badge`, `.icon-button`, `.ring`, `.sheet`, `.card-header`).
+
+Each app, from the survey (`design/juice/gaps.md`; grep counts, so check each screen):
+
+| App | 0.6.0 |
+|---|---|
+| Ledger | rows (IssueRow and its group header), sheet toolbars, swipe tints, the search wrapper, steppers and date rows |
+| Coinbox | PlanRow and its rows, sheet toolbars, swipe tints, AmountField's chrome, the forecast's check circle, toggles and date rows |
+| Cauldron | rows (its hand-drawn chevron), the AddBar and MacAddBar fields, CheckMark, sheet toolbars, swipe tints, the supplements stepper |
+| Forge | WorkoutRow, ValueField's chrome, the workout's check circles, sheet toolbars, swipe tints, toggles, steppers, date rows |
+| Grimoire | rows and swipe tints in its lists, the references group header |
+| Haunt | PhoneRow, ProblemBanner, swipe tints, toggles |
+| Sprig | ItemRow, the pick card's check, sheet toolbars, swipe tints |
+| Stacks | ReadingRow, BandHeader, the reader settings' toggles and stepper, sheet toolbars |
+| Tend | its pending rows, the check in Shared.swift, ConflictBanner, JobBanner and CloseLookCallout, sheet toolbars |
+| Practice | its plan rows, BannerRow, the plan's check circles, swipe tints, toggles |
+| Almanac | its Banner, the day and event sheets' toolbars, toggles, date rows |
+| Omen | its rows |

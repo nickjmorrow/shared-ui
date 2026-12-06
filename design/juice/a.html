@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Midnight Sun — SharedUI Component Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Midnight Sun — Dark Appearance Color Roles */
+    --color-background: #0B1120;
+    --color-bar: #0F172A;
+    --color-card: #131D33;
+    --color-field: #18233D;
+    --color-raised: #22304F;
+    --color-line: #2E3F63;
+    --color-text: #E3E8F2;
+    --color-dim: #9AA8C2;
+    --color-faint: #6B7A96;
+    --color-accent: #FFCC33;
+    --color-accent-bright: #FFD95C;
+    --color-on-accent: #0B1120;
+    --color-done: #7EE0A1;
+    --color-danger: #FF6B6B;
+    --color-warning: #FFA94D;
+    --color-info: #6EA8FF;
+    --color-record: #FFD95C;
+
+    /* Spacing Scale (pt/px) */
+    --space-xxs: 2px;
+    --space-xs: 4px;
+    --space-s: 8px;
+    --space-m: 12px;
+    --space-l: 16px;
+    --space-xl: 24px;
+    --space-xxl: 32px;
+
+    /* Corner Radii */
+    --radius-xxs: 2px;
+    --radius-xs: 4px;
+    --radius-small: 6px;
+    --radius-control: 10px;
+    --radius-card: 12px;
+    --radius-widget-inset: 16px;
+    --radius-sheet: 20px;
+    --radius-widget: 22px;
+    --radius-capsule: 9999px;
+
+    /* Motion */
+    --ease-press: 150ms cubic-bezier(0.2, 0, 0, 1);
+    --ease-standard: 280ms cubic-bezier(0.2, 0, 0, 1);
+    --ease-settle: 400ms cubic-bezier(0.2, 0, 0, 1);
+
+    /* Shadows */
+    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.24);
+    --shadow-toast: 0 4px 16px rgba(0, 0, 0, 0.36);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    background: #070B14;
+    color: var(--color-text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 17px;
+    line-height: 23px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    background: #070B14;
+  }
+
+  /* iPhone-width single column */
+  .phone-column {
+    width: 100%;
+    max-width: 390px;
+    min-height: 100vh;
+    background: var(--color-background);
+    border-left: 1px solid rgba(46, 63, 99, 0.45);
+    border-right: 1px solid rgba(46, 63, 99, 0.45);
+    padding-bottom: var(--space-xxl);
+    overflow-x: hidden;
+  }
+
+  @media (max-width: 390px) {
+    .phone-column {
+      border-left: none;
+      border-right: none;
+    }
+  }
+
+  /* Top Navigation Bar */
+  .top-bar {
+    height: 56px;
+    background: var(--color-bar);
+    padding: 0 var(--space-l);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(46, 63, 99, 0.5);
+  }
+
+  .top-bar-title {
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    color: var(--color-text);
+  }
+
+  .top-bar-meta {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--color-dim);
+    background: var(--color-field);
+    padding: var(--space-xs) var(--space-s);
+    border-radius: var(--radius-capsule);
+    border: 1px solid var(--color-line);
+  }
+
+  /* Main Content Gutter */
+  .sheet-body {
+    padding: var(--space-xl) var(--space-l) 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+  }
+
+  /* Section & Specimen Labels */
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  .section-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 11px;
+    line-height: 15px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--color-dim);
+  }
+
+  .section-label-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-faint);
+    margin-left: var(--space-xs);
+  }
+
+  .specimen-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .specimen-caption {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 400;
+    color: var(--color-faint);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .specimen-caption strong {
+    font-weight: 600;
+    color: var(--color-dim);
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* SVG Icons */
+  .icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+
+  .icon-sm {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+
+  /* =========================================================
+     1. BUTTONS
+     ========================================================= */
+  .btn {
+    appearance: none;
+    border: none;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 21px;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 0 var(--space-l);
+    border-radius: var(--radius-card);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-s);
+    cursor: pointer;
+    transition: background-color var(--ease-press), transform var(--ease-press), opacity var(--ease-press), border-color var(--ease-press);
+    text-decoration: none;
+    user-select: none;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  .btn-full {
+    width: 100%;
+  }
+
+  /* Primary Button */
+  .btn-primary {
+    background: linear-gradient(180deg, var(--color-accent-bright) 0%, var(--color-accent) 100%);
+    color: var(--color-on-accent);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #FFE07A 0%, var(--color-accent-bright) 100%);
+  }
+
+  .btn-primary.is-pressed,
+  .btn-primary:active:not(:disabled) {
+    background: var(--color-accent-bright);
+    filter: brightness(0.92);
+  }
+
+  /* Secondary Button */
+  .btn-secondary {
+    background: var(--color-field);
+    color: var(--color-accent);
+    border: 1px solid rgba(46, 63, 99, 0.7);
+  }
+
+  .btn-secondary:hover:not(:disabled),
+  .btn-secondary.is-pressed {
+    background: var(--color-raised);
+  }
+
+  /* Destructive Secondary */
+  .btn-destructive {
+    background: var(--color-field);
+    color: var(--color-danger);
+    border: 1px solid var(--color-danger);
+  }
+
+  .btn-destructive:hover:not(:disabled),
+  .btn-destructive.is-pressed {
+    background: rgba(255, 107, 107, 0.14);
+  }
+
+  /* Disabled state */
+  .btn:disabled,
+  .btn.is-disabled {
+    background: var(--color-field);
+    color: var(--color-faint);
+    border: 1px solid transparent;
+    cursor: not-allowed;
+    opacity: 0.7;
+    transform: none;
+  }
+
+  /* State Trio Grid */
+  .btn-row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: var(--space-s);
+  }
+
+  .btn-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-s);
+  }
+
+  /* Pill Button (32 tall, capsule primary for inside a row) */
+  .btn-pill {
+    appearance: none;
+    border: none;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    height: 32px;
+    padding: 0 var(--space-m);
+    border-radius: var(--radius-capsule);
+    background: linear-gradient(180deg, var(--color-accent-bright) 0%, var(--color-accent) 100%);
+    color: var(--color-on-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    cursor: pointer;
+    transition: transform var(--ease-press), filter var(--ease-press);
+  }
+
+  .btn-pill:active {
+    transform: scale(0.96);
+    filter: brightness(0.92);
+  }
+
+  /* Icon-only Button (44x44) */
+  .btn-icon {
+    appearance: none;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-control);
+    background: var(--color-field);
+    color: var(--color-text);
+    border: 1px solid rgba(46, 63, 99, 0.7);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color var(--ease-press), transform var(--ease-press);
+  }
+
+  .btn-icon:hover:not(:disabled),
+  .btn-icon.is-pressed {
+    background: var(--color-raised);
+    color: var(--color-accent);
+  }
+
+  .btn-icon.is-accent {
+    background: linear-gradient(180deg, var(--color-accent-bright) 0%, var(--color-accent) 100%);
+    color: var(--color-on-accent);
+    border-color: transparent;
+  }
+
+  .btn-icon:disabled,
+  .btn-icon.is-disabled {
+    background: var(--color-field);
+    color: var(--color-faint);
+    border-color: transparent;
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  .icon-btn-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  /* Two-button footer */
+  .footer-bar {
+    background: var(--color-bar);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    padding: var(--space-m);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-s);
+  }
+
+  /* =========================================================
+     2. LIST ROWS ON A CARD
+     ========================================================= */
+  .card {
+    background: var(--color-card);
+    border-radius: var(--radius-card);
+    border: 1px solid rgba(46, 63, 99, 0.55);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+
+  .card-pad {
+    padding: var(--space-l);
+  }
+
+  .list-row {
+    min-height: 44px;
+    padding: var(--space-m) var(--space-l);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    background: var(--color-card);
+    position: relative;
+    transition: background-color var(--ease-press);
+  }
+
+  .list-row + .list-row {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .list-row:hover {
+    background: rgba(34, 48, 79, 0.55);
+  }
+
+  .list-row.is-selected {
+    background: var(--color-raised);
+  }
+
+  .list-row-left {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    min-width: 0;
+    flex: 1;
+  }
+
+  .list-row-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xxs);
+    min-width: 0;
+  }
+
+  .list-row-title {
+    font-size: 15px;
+    line-height: 21px;
+    font-weight: 400;
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .list-row-subtitle {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 400;
+    color: var(--color-dim);
+  }
+
+  .list-row-value {
+    font-size: 15px;
+    line-height: 21px;
+    font-weight: 400;
+    color: var(--color-dim);
+    flex-shrink: 0;
+  }
+
+  .list-row-right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    flex-shrink: 0;
+  }
+
+  .chevron {
+    color: var(--color-faint);
+    width: 16px;
+    height: 16px;
+  }
+
+  /* IconTile (30pt rounded square tinted at 16%) */
+  .icon-tile {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-small);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .icon-tile.tone-accent {
+    background: rgba(255, 204, 51, 0.16);
+    color: var(--color-accent);
+  }
+
+  .icon-tile.tone-info {
+    background: rgba(110, 168, 255, 0.16);
+    color: var(--color-info);
+  }
+
+  .icon-tile.tone-done {
+    background: rgba(126, 224, 161, 0.16);
+    color: var(--color-done);
+  }
+
+  .icon-tile.tone-warning {
+    background: rgba(255, 169, 77, 0.16);
+    color: var(--color-warning);
+  }
+
+  /* Toggle Switch */
+  .toggle {
+    width: 48px;
+    height: 28px;
+    border-radius: var(--radius-capsule);
+    background: var(--color-field);
+    border: 1px solid var(--color-line);
+    padding: 2px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    transition: background-color var(--ease-standard), border-color var(--ease-standard);
+    flex-shrink: 0;
+  }
+
+  .toggle-knob {
+    width: 22px;
+    height: 22px;
+    border-radius: var(--radius-capsule);
+    background: var(--color-dim);
+    transition: transform var(--ease-standard), background-color var(--ease-standard);
+  }
+
+  .toggle[aria-checked="true"] {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .toggle[aria-checked="true"] .toggle-knob {
+    transform: translateX(20px);
+    background: var(--color-on-accent);
+  }
+
+  /* Checkmark row */
+  .check-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: var(--radius-capsule);
+    border: 1.5px solid var(--color-line);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: transparent;
+    transition: background-color var(--ease-press), border-color var(--ease-press);
+  }
+
+  .check-circle.is-done {
+    background: var(--color-done);
+    border-color: var(--color-done);
+    color: var(--color-on-accent);
+  }
+
+  .is-struck {
+    text-decoration: line-through;
+    color: var(--color-faint);
+  }
+
+  /* Swipe Action Revealed Row */
+  .swipe-row {
+    display: flex;
+    align-items: stretch;
+    border-top: 1px solid var(--color-line);
+    background: var(--color-card);
+    overflow: hidden;
+  }
+
+  .swipe-row-content {
+    flex: 1;
+    min-width: 0;
+    padding: var(--space-m) var(--space-l);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-xxs);
+    background: var(--color-card);
+  }
+
+  .swipe-actions {
+    display: flex;
+    align-items: stretch;
+    flex-shrink: 0;
+  }
+
+  .swipe-action {
+    border: none;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    padding: 0 var(--space-m);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    cursor: pointer;
+    min-width: 64px;
+  }
+
+  .swipe-action-archive {
+    background: var(--color-warning);
+    color: var(--color-on-accent);
+  }
+
+  .swipe-action-delete {
+    background: var(--color-danger);
+    color: var(--color-on-accent);
+  }
+
+  /* =========================================================
+     3. CARDS
+     ========================================================= */
+  .card-title {
+    font-size: 17px;
+    line-height: 23px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .card-desc {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--color-dim);
+    margin-top: var(--space-xs);
+  }
+
+  .card-compact {
+    background: var(--color-card);
+    border-radius: var(--radius-control);
+    border: 1px solid rgba(46, 63, 99, 0.55);
+    padding: var(--space-m);
+  }
+
+  .card-edged {
+    background: var(--color-card);
+    border-radius: var(--radius-card);
+    border: 1px solid rgba(46, 63, 99, 0.55);
+    border-left: 3px solid var(--color-done);
+    padding: var(--space-l);
+    box-shadow: var(--shadow-card);
+  }
+
+  .card-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--space-m);
+    border-bottom: 1px solid var(--color-line);
+    margin-bottom: var(--space-m);
+  }
+
+  .card-header-action {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--color-accent);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    padding: var(--space-xs) 0;
+  }
+
+  .inset-surface {
+    background: var(--color-field);
+    border-radius: var(--radius-control);
+    padding: var(--space-m) var(--space-l);
+    margin-top: var(--space-m);
+    font-size: 15px;
+    line-height: 21px;
+    color: var(--color-text);
+    border: 1px solid rgba(46, 63, 99, 0.45);
+  }
+
+  /* =========================================================
+     4. CHIPS AND FILTERCHIPS
+     ========================================================= */
+  .chip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    height: 26px;
+    padding: 0 var(--space-m);
+    border-radius: var(--radius-capsule);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .chip-lg {
+    height: 32px;
+    padding: 0 var(--space-m);
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  /* Soft tones (15% tint) */
+  .chip-soft.tone-neutral { background: rgba(154, 168, 194, 0.16); color: var(--color-text); }
+  .chip-soft.tone-accent  { background: rgba(255, 204, 51, 0.16); color: var(--color-accent); }
+  .chip-soft.tone-done    { background: rgba(126, 224, 161, 0.16); color: var(--color-done); }
+  .chip-soft.tone-danger  { background: rgba(255, 107, 107, 0.16); color: var(--color-danger); }
+  .chip-soft.tone-warning { background: rgba(255, 169, 77, 0.16); color: var(--color-warning); }
+  .chip-soft.tone-info    { background: rgba(110, 168, 255, 0.16); color: var(--color-info); }
+  .chip-soft.tone-record  { background: rgba(255, 217, 92, 0.16); color: var(--color-record); }
+
+  /* Filled */
+  .chip-filled.tone-accent { background: var(--color-accent); color: var(--color-on-accent); }
+  .chip-filled.tone-done   { background: var(--color-done); color: var(--color-on-accent); }
+  .chip-filled.tone-danger { background: var(--color-danger); color: var(--color-on-accent); }
+
+  /* Outlined */
+  .chip-outlined {
+    background: transparent;
+    border: 1px solid var(--color-line);
+    color: var(--color-dim);
+  }
+  .chip-outlined.tone-accent { border-color: var(--color-accent); color: var(--color-accent); }
+  .chip-outlined.tone-info   { border-color: var(--color-info); color: var(--color-info); }
+
+  /* Quiet */
+  .chip-quiet {
+    background: var(--color-field);
+    color: var(--color-dim);
+  }
+
+  /* FilterChips (32 tall) */
+  .filter-chip {
+    appearance: none;
+    font-family: inherit;
+    height: 32px;
+    padding: 0 var(--space-m);
+    border-radius: var(--radius-capsule);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color var(--ease-press), color var(--ease-press), border-color var(--ease-press);
+  }
+
+  .filter-chip.is-off {
+    background: var(--color-field);
+    color: var(--color-dim);
+    border-color: rgba(46, 63, 99, 0.6);
+  }
+
+  .filter-chip.is-solid-on {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .filter-chip.is-soft-on {
+    background: rgba(255, 204, 51, 0.16);
+    color: var(--color-accent);
+    border-color: rgba(255, 204, 51, 0.35);
+  }
+
+  .filter-chip.is-outlined-on {
+    background: transparent;
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  /* =========================================================
+     5. FIELDS
+     ========================================================= */
+  .field-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .field-label {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--color-dim);
+  }
+
+  .input-box {
+    width: 100%;
+    min-height: 44px;
+    background: var(--color-field);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    padding: var(--space-s) var(--space-m);
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 21px;
+    color: var(--color-text);
+    outline: none;
+    transition: border-color var(--ease-press), background-color var(--ease-press);
+  }
+
+  .input-box::placeholder {
+    color: var(--color-faint);
+  }
+
+  .input-box:focus {
+    border-color: var(--color-accent);
+    background: rgba(34, 48, 79, 0.6);
+  }
+
+  .input-box.is-error {
+    border-color: var(--color-danger);
+  }
+
+  .field-error-text {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--color-danger);
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-box .search-icon {
+    position: absolute;
+    left: var(--space-m);
+    color: var(--color-faint);
+    pointer-events: none;
+  }
+
+  .search-box .input-box {
+    padding-left: 38px;
+    border-radius: var(--radius-control);
+  }
+
+  textarea.input-box {
+    min-height: 88px;
+    resize: vertical;
+    padding-top: var(--space-m);
+    padding-bottom: var(--space-m);
+  }
+
+  /* Stepper */
+  .stepper-row {
+    min-height: 44px;
+    background: var(--color-card);
+    border: 1px solid rgba(46, 63, 99, 0.55);
+    border-radius: var(--radius-control);
+    padding: var(--space-xs) var(--space-m);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .stepper-controls {
+    display: inline-flex;
+    align-items: center;
+    background: var(--color-field);
+    border-radius: var(--radius-small);
+    border: 1px solid var(--color-line);
+    overflow: hidden;
+  }
+
+  .stepper-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--color-accent);
+    width: 36px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 17px;
+    font-weight: 600;
+    transition: background-color var(--ease-press);
+  }
+
+  .stepper-btn:hover {
+    background: var(--color-raised);
+  }
+
+  .stepper-val {
+    min-width: 36px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-text);
+    border-left: 1px solid var(--color-line);
+    border-right: 1px solid var(--color-line);
+    line-height: 32px;
+  }
+
+  /* Date Row */
+  .date-pill {
+    background: var(--color-field);
+    color: var(--color-accent);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-small);
+    padding: var(--space-xs) var(--space-m);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* =========================================================
+     6. CHOOSERS
+     ========================================================= */
+  .segmented-pill {
+    background: var(--color-field);
+    border-radius: var(--radius-capsule);
+    min-height: 44px;
+    padding: var(--space-xs);
+    display: grid;
+    position: relative;
+    border: 1px solid rgba(46, 63, 99, 0.55);
+  }
+
+  .segmented-pill.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .segmented-pill.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .seg-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    color: var(--color-dim);
+    border-radius: var(--radius-capsule);
+    min-height: 36px;
+    cursor: pointer;
+    transition: background-color var(--ease-standard), color var(--ease-standard), border-color var(--ease-standard);
+  }
+
+  .seg-btn.is-active {
+    background: rgba(255, 204, 51, 0.18);
+    border-color: var(--color-accent);
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  /* =========================================================
+     7. FIGURES
+     ========================================================= */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-s);
+  }
+
+  .stat-tile {
+    background: var(--color-field);
+    border: 1px solid rgba(46, 63, 99, 0.55);
+    border-radius: var(--radius-control);
+    padding: var(--space-m) var(--space-s);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xxs);
+  }
+
+  .stat-figure {
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 600;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-caption {
+    font-size: 11px;
+    line-height: 15px;
+    font-weight: 400;
+    color: var(--color-dim);
+  }
+
+  /* ProgressLine */
+  .progress-track {
+    width: 100%;
+    height: 4px;
+    background: var(--color-line);
+    border-radius: var(--radius-capsule);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--color-accent);
+    border-radius: var(--radius-capsule);
+    transition: width var(--ease-settle);
+  }
+
+  /* Scrubber */
+  .scrubber-wrap {
+    padding-top: 48px;
+    position: relative;
+  }
+
+  .scrubber-preview {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    background: var(--color-raised);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-small);
+    padding: var(--space-xs) var(--space-s);
+    text-align: center;
+    white-space: nowrap;
+    box-shadow: var(--shadow-card);
+    pointer-events: none;
+    transition: left 80ms linear;
+  }
+
+  .scrubber-preview-title {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .scrubber-preview-sub {
+    font-size: 11px;
+    line-height: 14px;
+    color: var(--color-dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scrubber-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: var(--radius-capsule);
+    background: linear-gradient(to right, var(--color-accent) 0%, var(--color-accent) 62%, var(--color-line) 62%, var(--color-line) 100%);
+    outline: none;
+    cursor: pointer;
+  }
+
+  .scrubber-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(255, 204, 51, 0.22);
+    transition: transform var(--ease-press);
+  }
+
+  .scrubber-range:active::-webkit-slider-thumb {
+    transform: scale(1.4);
+  }
+
+  /* ProgressRing */
+  .ring-card {
+    background: var(--color-card);
+    border: 1px solid rgba(46, 63, 99, 0.55);
+    border-radius: var(--radius-card);
+    padding: var(--space-l);
+    display: flex;
+    align-items: center;
+    gap: var(--space-l);
+  }
+
+  .ring-wrap {
+    position: relative;
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+  }
+
+  .ring-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* =========================================================
+     8. FEEDBACK
+     ========================================================= */
+  .toast-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+
+  .toast {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-s);
+    background: var(--color-raised);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-capsule);
+    padding: var(--space-s) var(--space-m);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--color-text);
+    box-shadow: var(--shadow-toast);
+  }
+
+  .toast-divider {
+    width: 1px;
+    height: 14px;
+    background: var(--color-line);
+  }
+
+  .toast-dismiss {
+    background: none;
+    border: none;
+    color: var(--color-dim);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+  }
+
+  /* Inline Notice Banner */
+  .notice {
+    border-radius: var(--radius-control);
+    padding: var(--space-m);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-m);
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .notice-info {
+    background: rgba(110, 168, 255, 0.12);
+    border: 1px solid rgba(110, 168, 255, 0.35);
+    color: var(--color-text);
+  }
+
+  .notice-info .notice-icon { color: var(--color-info); }
+
+  .notice-warning {
+    background: rgba(255, 169, 77, 0.12);
+    border: 1px solid rgba(255, 169, 77, 0.35);
+    color: var(--color-text);
+  }
+
+  .notice-warning .notice-icon { color: var(--color-warning); }
+
+  .notice-title {
+    font-weight: 600;
+    margin-bottom: var(--space-xxs);
+  }
+
+  .notice-body {
+    color: var(--color-dim);
+  }
+
+  /* Badge Counter on Icon */
+  .badge-demo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-l);
+  }
+
+  .icon-badge-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .badge-count {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--radius-capsule);
+    background: var(--color-danger);
+    color: var(--color-on-accent);
+    font-size: 11px;
+    line-height: 18px;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 0 0 2px var(--color-background);
+  }
+
+  /* =========================================================
+     9. EMPTY STATE
+     ========================================================= */
+  .empty-state {
+    background: var(--color-card);
+    border: 1px solid rgba(46, 63, 99, 0.55);
+    border-radius: var(--radius-card);
+    padding: var(--space-xxl) var(--space-l);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .empty-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-card);
+    background: var(--color-field);
+    color: var(--color-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--space-xs);
+  }
+
+  .empty-title {
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .empty-msg {
+    font-size: 15px;
+    line-height: 21px;
+    color: var(--color-dim);
+    max-width: 260px;
+    margin-bottom: var(--space-s);
+  }
+
+  /* =========================================================
+     10. SHEET
+     ========================================================= */
+  .sheet-surface {
+    background: var(--color-bar);
+    border: 1px solid var(--color-line);
+    border-top-left-radius: var(--radius-sheet);
+    border-top-right-radius: var(--radius-sheet);
+    border-bottom-left-radius: var(--radius-card);
+    border-bottom-right-radius: var(--radius-card);
+    padding: var(--space-s) var(--space-l) var(--space-l);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  .sheet-grabber {
+    width: 36px;
+    height: 4px;
+    border-radius: var(--radius-capsule);
+    background: var(--color-line);
+    margin: 0 auto var(--space-xs);
+  }
+
+  .sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+  }
+
+  .sheet-action-cancel {
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--color-dim);
+    background: none;
+    border: none;
+    font-family: inherit;
+    cursor: pointer;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .sheet-action-done {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-accent);
+    background: none;
+    border: none;
+    font-family: inherit;
+    cursor: pointer;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .sheet-title {
+    font-size: 17px;
+    line-height: 23px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+</style>
+</head>
+<body>
+
+<main class="phone-column" aria-label="Midnight Sun SharedUI Component Sheet">
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <h1 class="top-bar-title">Midnight Sun</h1>
+    <span class="top-bar-meta">SharedUI · Dark</span>
+  </header>
+
+  <div class="sheet-body">
+
+    <!-- =====================================================
+         1. BUTTONS
+         ===================================================== -->
+    <section class="section" aria-labelledby="sec-buttons">
+      <div class="section-label" id="sec-buttons">
+        <span>1 · Buttons</span>
+      </div>
+
+      <div class="specimen-group">
+        <div class="specimen-caption"><strong>Primary button</strong><span>Rest · Pressed · Disabled</span></div>
+        <button class="btn btn-primary btn-full" type="button">Log workout</button>
+        <div class="btn-row-2">
+          <button class="btn btn-primary is-pressed" type="button">Pressed</button>
+          <button class="btn btn-primary is-disabled" type="button" disabled>Disabled</button>
+        </div>
+      </div>
+
+      <div class="specimen-group">
+        <div class="specimen-caption"><strong>Secondary button</strong><span>Rest · Pressed · Disabled</span></div>
+        <button class="btn btn-secondary btn-full" type="button">Save draft</button>
+        <div class="btn-row-2">
+          <button class="btn btn-secondary is-pressed" type="button">Pressed</button>
+          <button class="btn btn-secondary is-disabled" type="button" disabled>Disabled</button>
+        </div>
+      </div>
+
+      <div class="specimen-group">
+        <div class="specimen-caption"><strong>Destructive secondary</strong><span>Rest · Pressed · Disabled</span></div>
+        <div class="btn-row-3">
+          <button class="btn btn-destructive" type="button">Delete</button>
+          <button class="btn btn-destructive is-pressed" type="button">Pressed</button>
+          <button class="btn btn-destructive is-disabled" type="button" disabled>Disabled</button>
+        </div>
+      </div>
+
+      <div class="specimen-group">
+        <div class="specimen-caption"><strong>Pill button inside a row</strong><span>32 pt capsule</span></div>
+        <div class="card">
+          <div class="list-row">
+            <div class="list-row-left">
+              <span class="icon-tile tone-accent" aria-hidden="true">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </span>
+              <div class="list-row-text">
+                <span class="list-row-title">Upper body A</span>
+                <span class="list-row-subtitle">45 min · 6 exercises</span>
+              </div>
+            </div>
+            <button class="btn-pill" type="button">Start</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="specimen-group">
+        <div class="specimen-caption"><strong>Icon-only button</strong><span>Accent · Rest · Pressed · Disabled</span></div>
+        <div class="icon-btn-row">
+          <button class="btn-icon is-accent" type="button" aria-label="Add item">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button class="btn-icon" type="button" aria-label="Bookmark">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+          <button class="btn-icon is-pressed" type="button" aria-label="Share pressed">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          </button>
+          <button class="btn-icon is-disabled" type="button" disabled aria-label="Disabled action">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="specimen-group">
+        <div class="specimen-caption"><strong>Two-button footer</strong><span>Secondary + Primary</span></div>
+        <div class="footer-bar">
+          <button class="btn btn-secondary" type="button">Cancel</button>
+          <button class="btn btn-primary" type="button">Save entry</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         2. LIST ROWS ON A CARD
+         ===================================================== -->
+    <section class="section" aria-labelledby="sec-rows">
+      <div class="section-label" id="sec-rows">
+        <span>2 · List rows <span class="section-label-count">8</span></span>
+        <span>SectionLabel</span>
+      </div>
+
+      <div class="card">
+        <!-- Title only -->
+        <div class="list-row">
+          <span class="list-row-title">Title only row</span>
+        </div>
+
+        <!-- Title and subtitle -->
+        <div class="list-row">
+          <div class="list-row-text">
+            <span class="list-row-title">Sourdough focaccia</span>
+            <span class="list-row-subtitle">Updated 2 hours ago · Baking</span>
+          </div>
+        </div>
+
+        <!-- Trailing value -->
+        <div class="list-row">
+          <span class="list-row-title">Groceries budget</span>
+          <span class="list-row-value tabular">$420.00</span>
+        </div>
+
+        <!-- With chevron -->
+        <div class="list-row is-selected">
+          <span class="list-row-title">Reading goals (selected)</span>
+          <div class="list-row-right">
+            <span class="list-row-value tabular">24 books</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </div>
+
+        <!-- With IconTile -->
+        <div class="list-row">
+          <div class="list-row-left">
+            <span class="icon-tile tone-info" aria-hidden="true">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </span>
+            <div class="list-row-text">
+              <span class="list-row-title">Row with IconTile</span>
+              <span class="list-row-subtitle">30 pt tinted square</span>
+            </div>
+          </div>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+
+        <!-- With Toggle -->
+        <div class="list-row">
+          <span class="list-row-title">iCloud sync</span>
+          <button class="toggle" type="button" role="switch" aria-checked="true" aria-label="iCloud sync" data-toggle>
+            <span class="toggle-knob"></span>
+          </button>
+        </div>
+
+        <!-- Checkmark Done -->
+        <div class="list-row">
+          <div class="list-row-left">
+            <span class="check-circle is-done" aria-hidden="true">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span class="list-row-title is-struck">Renew library card</span>
+          </div>
+        </div>
+
+        <!-- Checkmark Not Done -->
+        <div class="list-row">
+          <div class="list-row-left">
+            <span class="check-circle" aria-hidden="true"></span>
+            <span class="list-row-title">Prep Sunday meal list</span>
+          </div>
+        </div>
+
+        <!-- Swipe Action Revealed -->
+        <div class="swipe-row">
+          <div class="swipe-row-content">
+            <span class="list-row-title">Old workout note</span>
+            <span class="list-row-subtitle">Swipe left revealed</span>
+          </div>
+          <div class="swipe-actions">
+            <button class="swipe-action swipe-action-archive" type="button">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+              Archive
+            </button>
+            <button class="swipe-action swipe-action-delete" type="button">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         3. CARDS
+         ===================================================== -->
+    <section class="section" aria-labelledby="sec-cards">
+      <div class="section-label" id="sec-cards">
+        <span>3 · Cards</span>
+      </div>
+
+      <!-- Plain Card -->
+      <div class="card card-pad">
+        <div class="card-title">Card</div>
+        <div class="card-desc">Grouped content: 16 pt padding, 12 pt radius, subtle 1 pt line.</div>
+      </div>
+
+      <!-- Compact Card -->
+      <div class="card-compact">
+        <div class="card-title" style="font-size: 15px; line-height: 21px;">Compact card</div>
+        <div class="card-desc">12 pt padding, 10 pt radius for denser lists and summaries.</div>
+      </div>
+
+      <!-- Edged Card -->
+      <div class="card-edged">
+        <div class="card-title">Edged card</div>
+        <div class="card-desc">3 pt colored leading edge covers the outline when color is data.</div>
+      </div>
+
+      <!-- Card with header row, action & inset surface -->
+      <div class="card card-pad">
+        <div class="card-header-row">
+          <span class="card-title">Monthly summary</span>
+          <button class="card-header-action" type="button">See all</button>
+        </div>
+        <div class="card-desc" style="margin-top: 0;">A card with a header row, action, and an inset surface below.</div>
+        <div class="inset-surface">
+          Inset surface · field color block set inside a card (10 pt radius).
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         4. CHIPS AND FILTERCHIPS
+         ===================================================== -->
+    <section class="section" aria-labelledby="sec-chips">
+      <div class="section-label" id="sec-chips">
+        <span>4 · Chips &amp; FilterChips</span>
+      </div>
+
+      <div class="specimen-group">
+        <div class="specimen-caption"><strong>Chip · Soft tones</strong><span>All 7 roles</span></div>
+        <div class="chip-wrap">
+          <span class="chip chip-soft tone-neutral">Neutral</span>
+          <span class="chip chip-soft tone-accent">Accent</span>
+          <span class="chip chip-soft tone-done">Done</span>
+          <span class="chip chip-soft tone-danger">Danger</span>
+          <span class="chip chip-soft tone-warning">Warning</span>
+          <span class="chip chip-soft tone-info">Info</span>
+          <span class="chip chip-soft tone-record">Record</span>
+        </div>
+      </div>
+
+      <div class="specimen-group">
+        <div class="specimen-caption"><strong>Chip · Filled, Outlined, Quiet &amp; Large</strong></div>
+        <div class="chip-wrap" style="align-items: center;">
+          <span class="chip chip-filled tone-accent">Filled</span>
+          <span class="chip chip-filled tone-done tabular">$42.10</span>
+          <span class="chip chip-filled tone-danger">Overdue</span>
+          <span class="chip chip-outlined tone-accent">Outlined</span>
+          <span class="chip chip-outlined tone-info">Synced</span>
+          <span class="chip chip-quiet">Quiet</span>
+          <span class="chip chip-soft tone-accent chip-lg">Large chip</span>
+        </div>
+      </div>
+
+      <div class="specimen-group">
+        <div class="specimen-caption"><strong>FilterChip row</strong><span>Two on (interactive)</span></div>
+        <div class="chip-wrap" data-filter-group>
+          <button class="filter-chip is-solid-on" type="button" data-style="solid" aria-pressed="true">Solid on</button>
+          <button class="filter-chip is-soft-on" type="button" data-style="soft" aria-pressed="true">Soft on</button>
+          <button class="filter-chip is-off" type="button" data-style="outlined" aria-pressed="false">Outlined</button>
+          <button class="filter-chip is-off" type="button" data-style="solid" aria-pressed="false">Archive</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         5. FIELDS
+         ===================================================== -->
+    <section class="section" aria-labelledby="sec-fields">
+      <div class="section-label" id="sec-fields">
+        <span>5 · Fields</span>
+      </div>
+
+      <div class="field-wrap">
+        <label class="field-label" for="f-text">Text field</label>
+        <input class="input-box" id="f-text" type="text" value="Morning espresso beans" placeholder="Enter title">
+      </div>
+
+      <div class="field-wrap">
+        <label class="field-label" for="f-search">Search field</label>
+        <div class="search-box">
+          <svg class="icon-sm search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="input-box" id="f-search" type="search" placeholder="Search notes, recipes, tasks...">
+        </div>
+      </div>
+
+      <div class="field-wrap">
+        <label class="field-label" for="f-note">Multi-line note field</label>
+        <textarea class="input-box" id="f-note" placeholder="Write a note...">Dial in 18g dose, 36g yield in 29 seconds. Sweet finish with oat milk.</textarea>
+      </div>
+
+      <div class="field-wrap">
+        <label class="field-label" for="f-error">Text field (error)</label>
+        <input class="input-box is-error tabular" id="f-error" type="text" value="-12.50" aria-invalid="true">
+        <span class="field-error-text">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Amount must be greater than zero.
+        </span>
+      </div>
+
+      <div class="stepper-row">
+        <span class="list-row-title">Target sets (Stepper)</span>
+        <div class="stepper-controls">
+          <button class="stepper-btn" type="button" id="step-dec" aria-label="Decrease sets">−</button>
+          <span class="stepper-val tabular" id="step-val">4</span>
+          <button class="stepper-btn" type="button" id="step-inc" aria-label="Increase sets">+</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="list-row">
+          <span class="list-row-title">Due date (Date row)</span>
+          <span class="date-pill">Oct 24, 2026</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         6. CHOOSERS
+         ===================================================== -->
+    <section class="section" aria-labelledby="sec-choosers">
+      <div class="section-label" id="sec-choosers">
+        <span>6 · Choosers</span>
+      </div>
+
+      <div class="specimen-group">
+        <div class="specimen-caption"><strong>SegmentedPill · 2 choices</strong></div>
+        <div class="segmented-pill cols-2" role="tablist" data-segmented>
+          <button class="seg-btn is-active" type="button" role="tab" aria-selected="true">Expenses</button>
+          <button class="seg-btn" type="button" role="tab" aria-selected="false">Income</button>
+        </div>
+      </div>
+
+      <div class="specimen-group">
+        <div class="specimen-caption"><strong>SegmentedPill · 4 choices</strong></div>
+        <div class="segmented-pill cols-4" role="tablist" data-segmented>
+          <button class="seg-btn" type="button" role="tab" aria-selected="false">Want</button>
+          <button class="seg-btn is-active" type="button" role="tab" aria-selected="true">Reading</button>
+          <button class="seg-btn" type="button" role="tab" aria-selected="false">Read</button>
+          <button class="seg-btn" type="button" role="tab" aria-selected="false">Gave up</button>
+        </div>
+      </div>
+
+      <div class="specimen-group">
+        <div class="specimen-caption"><strong>Menu picker row</strong></div>
+        <div class="card">
+          <div class="list-row">
+            <span class="list-row-title">Sort order</span>
+            <div class="list-row-right">
+              <span class="list-row-value" style="color: var(--color-accent); font-weight: 600;">Recently edited</span>
+              <svg class="icon-sm" style="color: var(--color-accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"/><polyline points="7 9 12 4 17 9"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         7. FIGURES
+         ===================================================== -->
+    <section class="section" aria-labelledby="sec-figures">
+      <div class="section-label" id="sec-figures">
+        <span>7 · Figures</span>
+      </div>
+
+      <div class="specimen-group">
+        <div class="specimen-caption"><strong>StatTile row</strong></div>
+        <div class="stat-row">
+          <div class="stat-tile">
+            <span class="stat-figure">12</span>
+            <span class="stat-caption">Sets</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-figure">4,820</span>
+            <span class="stat-caption">Volume</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-figure">48:10</span>
+            <span class="stat-caption">Time</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="specimen-group">
+        <div class="specimen-caption"><strong>ProgressLine</strong><span class="tabular">62%</span></div>
+        <div class="progress-track" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-fill" style="width: 62%;"></div>
+        </div>
+      </div>
+
+      <div class="specimen-group">
+        <div class="specimen-caption"><strong>Scrubber</strong><span>Interactive</span></div>
+        <div class="scrubber-wrap">
+          <div class="scrubber-preview" id="scrubber-preview" style="left: 62%;">
+            <div class="scrubber-preview-title">Chapter 12</div>
+            <div class="scrubber-preview-sub" id="scrubber-sub">Page 178 of 288</div>
+          </div>
+          <input class="scrubber-range" id="scrubber-input" type="range" min="1" max="288" value="178" aria-label="Reading progress">
+        </div>
+      </div>
+
+      <div class="specimen-group">
+        <div class="specimen-caption"><strong>ProgressRing</strong></div>
+        <div class="ring-card">
+          <div class="ring-wrap">
+            <svg width="68" height="68" viewBox="0 0 68 68">
+              <circle cx="34" cy="34" r="28" fill="none" stroke="#2E3F63" stroke-width="6"/>
+              <circle cx="34" cy="34" r="28" fill="none" stroke="#FFCC33" stroke-width="6" stroke-linecap="round"
+                stroke-dasharray="175.93" stroke-dashoffset="42.22" transform="rotate(-90 34 34)"/>
+            </svg>
+            <span class="ring-label">76%</span>
+          </div>
+          <div class="list-row-text">
+            <span class="card-title">Weekly reading goal</span>
+            <span class="card-desc tabular" style="margin-top: 2px;">3.8 of 5.0 hours completed</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         8. FEEDBACK
+         ===================================================== -->
+    <section class="section" aria-labelledby="sec-feedback">
+      <div class="section-label" id="sec-feedback">
+        <span>8 · Feedback</span>
+      </div>
+
+      <div class="specimen-group">
+        <div class="specimen-caption"><strong>UndoToast &amp; StatusToast</strong></div>
+        <div class="toast-row">
+          <div class="toast" role="status">
+            <svg class="icon-sm" style="color: var(--color-accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+            <span>Back to page 40</span>
+            <span class="toast-divider"></span>
+            <button class="toast-dismiss" type="button" aria-label="Dismiss">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div class="toast" role="status">
+            <svg class="icon-sm" style="color: var(--color-done);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Synced</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="specimen-group">
+        <div class="specimen-caption"><strong>Notice banner</strong><span>Info &amp; Warning</span></div>
+        <div class="notice notice-info">
+          <svg class="icon notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <div>
+            <div class="notice-title">iCloud backup ready</div>
+            <div class="notice-body">Your recipes and notes sync automatically across iPhone and Mac.</div>
+          </div>
+        </div>
+
+        <div class="notice notice-warning">
+          <svg class="icon notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div>
+            <div class="notice-title">Budget near limit</div>
+            <div class="notice-body">Dining out has reached 92% of your monthly allowance.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="specimen-group">
+        <div class="specimen-caption"><strong>Badge counter on an icon</strong></div>
+        <div class="badge-demo">
+          <div class="icon-badge-wrap">
+            <button class="btn-icon" type="button" aria-label="3 notifications">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </button>
+            <span class="badge-count">3</span>
+          </div>
+          <div class="icon-badge-wrap">
+            <button class="btn-icon" type="button" aria-label="12 inbox items">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+            </button>
+            <span class="badge-count">12</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         9. EMPTY STATE
+         ===================================================== -->
+    <section class="section" aria-labelledby="sec-empty">
+      <div class="section-label" id="sec-empty">
+        <span>9 · EmptyState</span>
+      </div>
+
+      <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        </div>
+        <div class="empty-title">No notes yet</div>
+        <div class="empty-msg">Capture a quick thought, recipe tweak, or reading quote to get started.</div>
+        <button class="btn btn-primary" type="button">New note</button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         10. SHEET
+         ===================================================== -->
+    <section class="section" aria-labelledby="sec-sheet">
+      <div class="section-label" id="sec-sheet">
+        <span>10 · Sheet &amp; Sheet header</span>
+      </div>
+
+      <div class="sheet-surface" role="dialog" aria-label="Edit entry sheet">
+        <div class="sheet-grabber" aria-hidden="true"></div>
+        <div class="sheet-header">
+          <button class="sheet-action-cancel" type="button">Cancel</button>
+          <span class="sheet-title">Edit entry</span>
+          <button class="sheet-action-done" type="button">Done</button>
+        </div>
+
+        <div class="card-compact">
+          <div class="card-title" style="font-size: 15px;">Compact card</div>
+          <div class="card-desc">12 pt padding, 10 pt radius inside a sheet.</div>
+        </div>
+
+        <div class="card-edged" style="border-left-color: var(--color-accent);">
+          <div class="card-title" style="font-size: 15px;">Edged card</div>
+          <div class="card-desc">Category highlight edge in accent gold.</div>
+        </div>
+
+        <div class="inset-surface" style="margin-top: 0;">
+          Inset surface inside sheet content.
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+  (function () {
+    // Interactive Toggle
+    document.querySelectorAll('[data-toggle]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var checked = btn.getAttribute('aria-checked') === 'true';
+        btn.setAttribute('aria-checked', String(!checked));
+      });
+    });
+
+    // Interactive FilterChips
+    document.querySelectorAll('[data-filter-group] .filter-chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var pressed = chip.getAttribute('aria-pressed') === 'true';
+        var style = chip.getAttribute('data-style') || 'solid';
+        chip.setAttribute('aria-pressed', String(!pressed));
+        chip.classList.remove('is-off', 'is-solid-on', 'is-soft-on', 'is-outlined-on');
+        if (pressed) {
+          chip.classList.add('is-off');
+        } else {
+          chip.classList.add('is-' + style + '-on');
+        }
+      });
+    });
+
+    // Interactive SegmentedPills
+    document.querySelectorAll('[data-segmented]').forEach(function (group) {
+      var buttons = group.querySelectorAll('.seg-btn');
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          buttons.forEach(function (b) {
+            b.classList.remove('is-active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-selected', 'true');
+        });
+      });
+    });
+
+    // Interactive Stepper
+    var stepVal = document.getElementById('step-val');
+    var stepDec = document.getElementById('step-dec');
+    var stepInc = document.getElementById('step-inc');
+    if (stepVal && stepDec && stepInc) {
+      var count = 4;
+      stepDec.addEventListener('click', function () {
+        if (count > 1) {
+          count -= 1;
+          stepVal.textContent = String(count);
+        }
+      });
+      stepInc.addEventListener('click', function () {
+        if (count < 20) {
+          count += 1;
+          stepVal.textContent = String(count);
+        }
+      });
+    }
+
+    // Interactive Scrubber
+    var scrubber = document.getElementById('scrubber-input');
+    var preview = document.getElementById('scrubber-preview');
+    var sub = document.getElementById('scrubber-sub');
+    if (scrubber && preview && sub) {
+      var updateScrubber = function () {
+        var val = Number(scrubber.value);
+        var max = Number(scrubber.max);
+        var pct = Math.round((val / max) * 100);
+        scrubber.style.background =
+          'linear-gradient(to right, var(--color-accent) 0%, var(--color-accent) ' + pct + '%, var(--color-line) ' + pct + '%, var(--color-line) 100%)';
+        var clamped = Math.max(16, Math.min(84, pct));
+        preview.style.left = clamped + '%';
+        sub.textContent = 'Page ' + val + ' of ' + max;
+      };
+      scrubber.addEventListener('input', updateScrubber);
+      updateScrubber();
+    }
+  })();
+</script>
+</body>
+</html>

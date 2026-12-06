@@ -52,7 +52,15 @@ Rules for any agent writing SwiftUI in an app that depends on SharedUI. Follow t
 | A thin read-so-far line | `ProgressLine(fraction)` (2 pt; `tone: .done / .warning / .danger` when it shows status; `thickness:` up to 4; `label:` when nothing beside it says the amount) |
 | A floating one-action offer (undo, "Back to page 40", "Center page") | `UndoToast(title, systemImage:, action:, onDismiss:)`, shown with `.enters(from: .bottom)`; no `onDismiss`, no X |
 | A floating message that clears itself, with nothing to do ("Synced", "Saved") | `StatusToast(message, systemImage:)`, the same capsule with no button; the app clears it and posts a VoiceOver announcement |
-| A label over a group | `SectionLabel("New records", count: n)`; in a `List`, as the section `header:` |
+| Rows of a group outside a `List` | `RowGroup { ListRow(title, subtitle:, value:, chevron:) … }`: the card, 44 pt rows and inset hairlines. `ToggleRow`, `CheckRow` (a to-do with `CheckCircle`), `StepperRow`, `DateRow`, `PickerRow` for rows with a control. Never a row struct of the app's own for this shape |
+| A card's title line with "See all" | `CardHeader(title, actionTitle:, action:)` first inside the `Card` |
+| A text input | `TextField(…).fieldSurface()` (`error:` puts a message under it); `SearchField` for a search box; `NoteField` for a note that grows |
+| A note set into a screen ("Backup ready", "Budget near limit") | `Notice(title, message:, tone:)`, never a hand-drawn banner |
+| A button that is only a symbol | `.buttonStyle(.icon)` (`.icon(prominent: true)` for the one add button) with an accessibility label; `.badgeCount(n)` for a count on its corner |
+| A goal's progress as one number | `ProgressRing(fraction)` |
+| A sheet's Cancel and Done | `.sheetActions(onCancel:onDone:)` in a sheet with a `NavigationStack`, `SheetHeader` in one without; `.themedSheet(detents:)` on the content |
+| A swipe action | SwiftUI's `.swipeActions`, tinted by role: `.tint(ThemeColor.danger)` to delete, `.tint(ThemeColor.warning)` to archive |
+| A label over a group | `SectionLabel("New records", count: n)`; in a `List`, as the section `header:`; `CollapsibleSectionLabel(…, isExpanded:)` for a group you can fold |
 | Nothing to show yet | `EmptyState(title, systemImage:, message:) { optional action }` |
 | Dates and durations | `DisplayFormat.day` (`weekday: true` for "Wed, Nov 5"), `.ago`, `.duration(seconds:)`, `.summary([...])` |
 

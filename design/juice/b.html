@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SharedUI — Midnight Sun Component Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Midnight Sun — Dark Appearance */
+    --color-background: #0B1120;
+    --color-bar: #0F172A;
+    --color-card: #131D33;
+    --color-field: #18233D;
+    --color-raised: #22304F;
+    --color-line: #2E3F63;
+    --color-text: #E3E8F2;
+    --color-dim: #9AA8C2;
+    --color-faint: #6B7A96;
+    --color-accent: #FFCC33;
+    --color-accent-bright: #FFD95C;
+    --color-on-accent: #0B1120;
+    --color-done: #7EE0A1;
+    --color-danger: #FF6B6B;
+    --color-warning: #FFA94D;
+    --color-info: #6EA8FF;
+    --color-record: #FFD95C;
+
+    /* Category accents (non-status) */
+    --color-cat-teal: #2DD4BF;
+    --color-cat-plum: #C084FC;
+
+    /* Spacing scale (pt) */
+    --space-xxs: 2px;
+    --space-xs: 4px;
+    --space-s: 8px;
+    --space-m: 12px;
+    --space-l: 16px;
+    --space-xl: 24px;
+    --space-xxl: 32px;
+
+    /* Corner radii (pt) */
+    --radius-xxs: 2px;
+    --radius-xs: 4px;
+    --radius-small: 6px;
+    --radius-control: 10px;
+    --radius-card: 12px;
+    --radius-sheet: 20px;
+    --radius-widget: 22px;
+    --radius-widget-inset: 16px;
+    --radius-capsule: 9999px;
+
+    /* Motion */
+    --dur-press: 150ms;
+    --dur-standard: 280ms;
+    --dur-settle: 400ms;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Typography */
+    --font-sans: 'Arimo', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    background: #060913;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.3;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: var(--space-xl) 0 var(--space-xxl);
+  }
+
+  /* Single iPhone-width column (390pt) */
+  .phone-column {
+    width: 390px;
+    max-width: 100%;
+    background: var(--color-background);
+    border-left: 1px solid var(--color-line);
+    border-right: 1px solid var(--color-line);
+    padding-bottom: var(--space-xxl);
+  }
+
+  /* Sheet Header */
+  .spec-header {
+    padding: var(--space-xl) var(--space-l) var(--space-l);
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-bar);
+  }
+
+  .spec-header-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    margin-bottom: var(--space-xs);
+  }
+
+  .spec-header h1 {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+  }
+
+  .spec-header-sub {
+    margin-top: var(--space-xs);
+    font-size: 13px;
+    color: var(--color-dim);
+  }
+
+  /* Sections */
+  .sheet-section {
+    padding: var(--space-xl) var(--space-l) 0;
+  }
+
+  .section-divider {
+    height: 1px;
+    background: var(--color-line);
+    margin: var(--space-xl) var(--space-l) 0;
+    opacity: 0.65;
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: var(--space-l);
+  }
+
+  .section-heading h2 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--color-text);
+  }
+
+  .section-index {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .component-group {
+    margin-bottom: var(--space-l);
+  }
+
+  .component-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .component-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+    margin-bottom: var(--space-s);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .state-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--color-faint);
+  }
+
+  .stack-s { display: flex; flex-direction: column; gap: var(--space-s); }
+  .stack-m { display: flex; flex-direction: column; gap: var(--space-m); }
+  .stack-l { display: flex; flex-direction: column; gap: var(--space-l); }
+  .row-s { display: flex; align-items: center; gap: var(--space-s); flex-wrap: wrap; }
+  .row-m { display: flex; align-items: center; gap: var(--space-m); }
+
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  /* Icons */
+  .icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+  .icon-sm { width: 15px; height: 15px; }
+  .icon-lg { width: 20px; height: 20px; }
+
+  /* =========================================================
+     1. BUTTONS
+     ========================================================= */
+  .btn {
+    appearance: none;
+    border: none;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 0 var(--space-l);
+    border-radius: var(--radius-card);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-s);
+    cursor: pointer;
+    transition: transform var(--dur-press) var(--ease-out),
+                background-color var(--dur-press) var(--ease-out),
+                opacity var(--dur-press) var(--ease-out),
+                border-color var(--dur-press) var(--ease-out);
+    user-select: none;
+    width: 100%;
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(180deg, var(--color-accent-bright) 0%, var(--color-accent) 100%);
+    color: var(--color-on-accent);
+  }
+  .btn-primary:active, .btn-primary.is-pressed {
+    background: linear-gradient(180deg, #EAB926 0%, #D9A81A 100%);
+    transform: scale(0.985);
+  }
+  .btn-primary:disabled, .btn-primary.is-disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-secondary {
+    background: var(--color-field);
+    color: var(--color-accent);
+    border: 1px solid rgba(46, 63, 99, 0.7);
+  }
+  .btn-secondary:active, .btn-secondary.is-pressed {
+    background: var(--color-raised);
+    transform: scale(0.985);
+  }
+  .btn-secondary:disabled, .btn-secondary.is-disabled {
+    opacity: 0.4;
+    color: var(--color-faint);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-destructive {
+    background: var(--color-field);
+    color: var(--color-danger);
+    border: 1px solid var(--color-danger);
+  }
+  .btn-destructive:active, .btn-destructive.is-pressed {
+    background: rgba(255, 107, 107, 0.14);
+    transform: scale(0.985);
+  }
+
+  .btn-pill {
+    appearance: none;
+    border: none;
+    height: 32px;
+    padding: 0 var(--space-m);
+    border-radius: var(--radius-capsule);
+    background: linear-gradient(180deg, var(--color-accent-bright) 0%, var(--color-accent) 100%);
+    color: var(--color-on-accent);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    cursor: pointer;
+    transition: transform var(--dur-press) var(--ease-out), opacity var(--dur-press) var(--ease-out);
+  }
+  .btn-pill:active { transform: scale(0.96); }
+
+  .btn-icon {
+    appearance: none;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-control);
+    background: var(--color-field);
+    border: 1px solid rgba(46, 63, 99, 0.7);
+    color: var(--color-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color var(--dur-press) var(--ease-out), transform var(--dur-press) var(--ease-out);
+  }
+  .btn-icon:active, .btn-icon.is-pressed {
+    background: var(--color-raised);
+    transform: scale(0.96);
+  }
+  .btn-icon.is-disabled {
+    opacity: 0.38;
+    color: var(--color-faint);
+    cursor: not-allowed;
+  }
+
+  .btn-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-s);
+  }
+
+  .two-button-footer {
+    background: var(--color-bar);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    padding: var(--space-m) var(--space-l);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-m);
+  }
+
+  /* =========================================================
+     2. LIST ROWS & SECTIONLABEL
+     ========================================================= */
+  .section-label-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--space-xs) var(--space-s);
+  }
+
+  .section-label-text {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+  }
+
+  .section-label-count {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card {
+    background: var(--color-card);
+    border: 1px solid rgba(46, 63, 99, 0.75);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+
+  .card-padded {
+    padding: var(--space-l);
+  }
+
+  .card-compact {
+    background: var(--color-card);
+    border: 1px solid rgba(46, 63, 99, 0.75);
+    border-radius: var(--radius-control);
+    padding: var(--space-m);
+  }
+
+  .card-edged {
+    background: var(--color-card);
+    border: 1px solid rgba(46, 63, 99, 0.75);
+    border-radius: var(--radius-card);
+    padding: var(--space-l);
+    position: relative;
+    overflow: hidden;
+  }
+  .card-edged::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--edge-color, var(--color-cat-teal));
+  }
+
+  .inset-surface {
+    background: var(--color-field);
+    border-radius: var(--radius-control);
+    padding: var(--space-m);
+    border: 1px solid rgba(46, 63, 99, 0.45);
+  }
+
+  .list-row {
+    min-height: 44px;
+    padding: var(--space-m) var(--space-l);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    position: relative;
+    background: var(--color-card);
+    transition: background-color var(--dur-press) var(--ease-out);
+  }
+
+  .list-row + .list-row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: var(--space-l);
+    right: 0;
+    height: 1px;
+    background: var(--color-line);
+    opacity: 0.7;
+  }
+
+  .list-row.is-interactive { cursor: pointer; }
+  .list-row.is-interactive:active { background: var(--color-raised); }
+
+  .list-row-main {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    min-width: 0;
+    flex: 1;
+  }
+
+  .list-row-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xxs);
+    min-width: 0;
+  }
+
+  .list-row-title {
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .list-row-subtitle {
+    font-size: 13px;
+    color: var(--color-dim);
+  }
+
+  .list-row-value {
+    font-size: 15px;
+    color: var(--color-dim);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .chevron {
+    color: var(--color-faint);
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  /* IconTile (30pt rounded square, 16% tone tint) */
+  .icon-tile {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-small);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .icon-tile-accent { background: rgba(255, 204, 51, 0.16); color: var(--color-accent); }
+  .icon-tile-info   { background: rgba(110, 168, 255, 0.16); color: var(--color-info); }
+  .icon-tile-done   { background: rgba(126, 224, 161, 0.16); color: var(--color-done); }
+  .icon-tile-teal   { background: rgba(45, 212, 191, 0.16); color: var(--color-cat-teal); }
+
+  /* Toggle Switch */
+  .toggle {
+    width: 48px;
+    height: 28px;
+    border-radius: var(--radius-capsule);
+    background: var(--color-field);
+    border: 1px solid var(--color-line);
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color var(--dur-standard) var(--ease-out), border-color var(--dur-standard) var(--ease-out);
+  }
+  .toggle::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--color-text);
+    transition: transform var(--dur-standard) var(--ease-out), background-color var(--dur-standard) var(--ease-out);
+  }
+  .toggle[aria-checked="true"] {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+  .toggle[aria-checked="true"]::after {
+    transform: translateX(20px);
+    background: var(--color-on-accent);
+  }
+
+  /* Checkmark */
+  .check-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-faint);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color var(--dur-press) var(--ease-out), border-color var(--dur-press) var(--ease-out);
+  }
+  .check-circle.is-done {
+    background: var(--color-done);
+    border-color: var(--color-done);
+    color: var(--color-on-accent);
+  }
+  .list-row.is-done .list-row-title {
+    color: var(--color-dim);
+    text-decoration: line-through;
+    text-decoration-color: var(--color-faint);
+  }
+
+  /* Swipe Action Row */
+  .swipe-row-wrap {
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    background: var(--color-danger);
+  }
+  .swipe-row-wrap::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: var(--space-l);
+    right: 0;
+    height: 1px;
+    background: var(--color-line);
+    opacity: 0.7;
+    z-index: 2;
+  }
+  .swipe-row-content {
+    flex: 1;
+    min-width: 0;
+    background: var(--color-card);
+    padding: var(--space-m) var(--space-l);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transform: translateX(-80px);
+    position: relative;
+    z-index: 1;
+  }
+  .swipe-action-btn {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 80px;
+    background: var(--color-danger);
+    color: var(--color-on-accent);
+    border: none;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xxs);
+    cursor: pointer;
+  }
+
+  /* =========================================================
+     3. CARDS
+     ========================================================= */
+  .card-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .card-body {
+    font-size: 15px;
+    color: var(--color-dim);
+    margin-top: var(--space-xs);
+  }
+  .card-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-m) var(--space-l);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .text-action {
+    background: none;
+    border: none;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-accent);
+    cursor: pointer;
+    padding: var(--space-xs) 0;
+  }
+
+  /* =========================================================
+     4. CHIPS & FILTERCHIPS
+     ========================================================= */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    height: 24px;
+    padding: 0 var(--space-s);
+    border-radius: var(--radius-capsule);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .chip-large {
+    height: 30px;
+    padding: 0 var(--space-m);
+    font-size: 13px;
+  }
+
+  /* Soft tones */
+  .chip-neutral { background: rgba(154, 168, 194, 0.16); color: var(--color-text); }
+  .chip-accent  { background: rgba(255, 204, 51, 0.16);  color: var(--color-accent-bright); }
+  .chip-done    { background: rgba(126, 224, 161, 0.16); color: var(--color-done); }
+  .chip-danger  { background: rgba(255, 107, 107, 0.16); color: var(--color-danger); }
+  .chip-warning { background: rgba(255, 169, 77, 0.16);  color: var(--color-warning); }
+  .chip-info    { background: rgba(110, 168, 255, 0.16); color: var(--color-info); }
+  .chip-record  { background: rgba(255, 217, 92, 0.16);  color: var(--color-record); }
+
+  /* Filled, Outlined, Quiet */
+  .chip-filled-accent { background: var(--color-accent); color: var(--color-on-accent); }
+  .chip-filled-done   { background: var(--color-done);   color: var(--color-on-accent); }
+  .chip-outlined      { background: transparent; border: 1px solid var(--color-line); color: var(--color-text); }
+  .chip-quiet         { background: transparent; color: var(--color-dim); padding: 0 var(--space-xs); }
+
+  /* FilterChip (32pt tall) */
+  .filter-chip {
+    appearance: none;
+    height: 32px;
+    padding: 0 var(--space-m);
+    border-radius: var(--radius-capsule);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    cursor: pointer;
+    transition: background-color var(--dur-press) var(--ease-out),
+                border-color var(--dur-press) var(--ease-out),
+                color var(--dur-press) var(--ease-out);
+  }
+  .filter-chip.is-off {
+    background: var(--color-field);
+    border: 1px solid var(--color-line);
+    color: var(--color-dim);
+  }
+  .filter-chip.is-solid-on {
+    background: var(--color-accent);
+    border: 1px solid var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .filter-chip.is-soft-on {
+    background: rgba(255, 204, 51, 0.18);
+    border: 1px solid var(--color-accent);
+    color: var(--color-accent-bright);
+  }
+  .filter-chip.is-outlined-on {
+    background: transparent;
+    border: 1px solid var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  /* =========================================================
+     5. FIELDS
+     ========================================================= */
+  .field-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .field-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 var(--space-m);
+    border-radius: var(--radius-control);
+    background: var(--color-field);
+    border: 1px solid var(--color-line);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    outline: none;
+    transition: border-color var(--dur-press) var(--ease-out), background-color var(--dur-press) var(--ease-out);
+  }
+  .field-input::placeholder { color: var(--color-faint); }
+  .field-input:focus {
+    border-color: var(--color-accent);
+    background: var(--color-raised);
+  }
+  .field-input.has-error {
+    border-color: var(--color-danger);
+  }
+
+  .field-error-msg {
+    font-size: 13px;
+    color: var(--color-danger);
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .search-field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    min-height: 44px;
+    padding: 0 var(--space-m);
+    border-radius: var(--radius-control);
+    background: var(--color-field);
+    border: 1px solid var(--color-line);
+  }
+  .search-field:focus-within {
+    border-color: var(--color-accent);
+  }
+  .search-field input {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    outline: none;
+  }
+  .search-field input::placeholder { color: var(--color-faint); }
+
+  .textarea-field {
+    min-height: 88px;
+    padding: var(--space-m);
+    resize: vertical;
+    line-height: 1.4;
+  }
+
+  /* Stepper */
+  .stepper-controls {
+    display: inline-flex;
+    align-items: center;
+    background: var(--color-field);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    overflow: hidden;
+  }
+  .stepper-btn {
+    width: 40px;
+    height: 36px;
+    background: none;
+    border: none;
+    color: var(--color-accent);
+    font-size: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color var(--dur-press) var(--ease-out);
+  }
+  .stepper-btn:active { background: var(--color-raised); }
+  .stepper-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--color-line);
+  }
+
+  .date-pill {
+    background: var(--color-field);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-small);
+    padding: var(--space-xs) var(--space-s);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* =========================================================
+     6. CHOOSERS
+     ========================================================= */
+  .segmented-pill {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    min-height: 44px;
+    padding: var(--space-xs);
+    background: var(--color-field);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-capsule);
+  }
+
+  .segmented-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    border-radius: var(--radius-capsule);
+    background: rgba(255, 204, 51, 0.18);
+    border: 1px solid var(--color-accent);
+    transition: transform var(--dur-standard) var(--ease-out);
+    pointer-events: none;
+  }
+
+  .segmented-option {
+    position: relative;
+    z-index: 1;
+    background: none;
+    border: none;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--color-dim);
+    cursor: pointer;
+    border-radius: var(--radius-capsule);
+    transition: color var(--dur-press) var(--ease-out);
+  }
+  .segmented-option.is-selected {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  /* =========================================================
+     7. FIGURES
+     ========================================================= */
+  .stat-tile-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-s);
+  }
+
+  .stat-tile {
+    background: var(--color-field);
+    border: 1px solid rgba(46, 63, 99, 0.65);
+    border-radius: var(--radius-control);
+    padding: var(--space-m) var(--space-s);
+    text-align: center;
+  }
+  .stat-tile-figure {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-tile-caption {
+    font-size: 12px;
+    color: var(--color-dim);
+    margin-top: var(--space-xxs);
+  }
+
+  /* ProgressLine */
+  .progress-line-track {
+    height: 4px;
+    background: var(--color-line);
+    border-radius: var(--radius-capsule);
+    overflow: hidden;
+  }
+  .progress-line-fill {
+    height: 100%;
+    background: var(--color-accent);
+    border-radius: var(--radius-capsule);
+  }
+
+  /* Scrubber */
+  .scrubber-wrap {
+    padding-top: var(--space-xxl);
+    position: relative;
+    user-select: none;
+    touch-action: none;
+  }
+  .scrubber-preview {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    background: var(--color-raised);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-small);
+    padding: var(--space-xs) var(--space-s);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .scrubber-preview-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .scrubber-preview-sub {
+    font-size: 11px;
+    color: var(--color-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .scrubber-hit {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+  }
+  .scrubber-track {
+    width: 100%;
+    height: 4px;
+    background: var(--color-line);
+    border-radius: var(--radius-capsule);
+    position: relative;
+  }
+  .scrubber-fill {
+    height: 100%;
+    background: var(--color-accent);
+    border-radius: var(--radius-capsule);
+  }
+  .scrubber-thumb {
+    position: absolute;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    transform: translate(-50%, -50%);
+    transition: width var(--dur-press) var(--ease-out), height var(--dur-press) var(--ease-out);
+  }
+  .scrubber-wrap.is-dragging .scrubber-thumb {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Progress Ring */
+  .ring-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-l);
+  }
+  .progress-ring {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+  }
+  .progress-ring svg {
+    transform: rotate(-90deg);
+    width: 72px;
+    height: 72px;
+  }
+  .progress-ring-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* =========================================================
+     8. FEEDBACK
+     ========================================================= */
+  .toast-capsule {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-s);
+    min-height: 44px;
+    padding: 0 var(--space-l);
+    background: var(--color-raised);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-capsule);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .toast-hairline {
+    width: 1px;
+    height: 18px;
+    background: var(--color-line);
+    margin: 0 var(--space-xs);
+  }
+  .toast-close {
+    background: none;
+    border: none;
+    color: var(--color-dim);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-xs);
+  }
+
+  .notice-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-m);
+    padding: var(--space-m) var(--space-l);
+    border-radius: var(--radius-card);
+    border: 1px solid;
+  }
+  .notice-info {
+    background: rgba(110, 168, 255, 0.12);
+    border-color: rgba(110, 168, 255, 0.35);
+  }
+  .notice-warning {
+    background: rgba(255, 169, 77, 0.12);
+    border-color: rgba(255, 169, 77, 0.35);
+  }
+  .notice-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .notice-body {
+    font-size: 13px;
+    color: var(--color-dim);
+    margin-top: var(--space-xxs);
+  }
+
+  .badge-icon-wrap {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-control);
+    background: var(--color-field);
+    border: 1px solid var(--color-line);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text);
+  }
+  .badge-counter {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: var(--radius-capsule);
+    background: var(--color-danger);
+    color: var(--color-on-accent);
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+    border: 2px solid var(--color-background);
+  }
+
+  /* =========================================================
+     9. EMPTY STATE
+     ========================================================= */
+  .empty-state {
+    background: var(--color-card);
+    border: 1px solid rgba(46, 63, 99, 0.75);
+    border-radius: var(--radius-card);
+    padding: var(--space-xxl) var(--space-l);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-s);
+  }
+  .empty-state-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-card);
+    background: var(--color-field);
+    color: var(--color-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--space-xs);
+  }
+  .empty-state-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .empty-state-msg {
+    font-size: 15px;
+    color: var(--color-dim);
+    max-width: 260px;
+    margin-bottom: var(--space-s);
+  }
+
+  /* =========================================================
+     10. SHEET
+     ========================================================= */
+  .sheet-frame {
+    background: var(--color-bar);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sheet);
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+  .sheet-grabber-wrap {
+    display: flex;
+    justify-content: center;
+    padding: var(--space-s) 0 var(--space-xs);
+  }
+  .sheet-grabber {
+    width: 36px;
+    height: 4px;
+    border-radius: var(--radius-capsule);
+    background: var(--color-faint);
+    opacity: 0.7;
+  }
+  .sheet-header {
+    display: grid;
+    grid-template-columns: 72px 1fr 72px;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-l) var(--space-s);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .sheet-title {
+    text-align: center;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .sheet-btn-cancel {
+    background: none;
+    border: none;
+    text-align: left;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    color: var(--color-dim);
+    cursor: pointer;
+  }
+  .sheet-btn-done {
+    background: none;
+    border: none;
+    text-align: right;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-accent);
+    cursor: pointer;
+  }
+  .sheet-content {
+    padding: var(--space-l);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="phone-column">
+
+  <!-- HEADER -->
+  <header class="spec-header">
+    <div class="spec-header-eyebrow">SharedUI · Midnight Sun · Dark</div>
+    <h1>Component Sheet</h1>
+    <p class="spec-header-sub">iPhone 390pt · System Sans &amp; Tabular Figures</p>
+  </header>
+
+  <!-- =======================================================
+       1. BUTTONS
+       ======================================================= -->
+  <section class="sheet-section">
+    <div class="section-heading">
+      <h2>Buttons</h2>
+      <span class="section-index">01</span>
+    </div>
+
+    <div class="component-group">
+      <div class="component-label">Primary button <span class="state-tag">rest · pressed · disabled</span></div>
+      <div class="stack-s">
+        <button class="btn btn-primary" type="button">Log workout</button>
+        <div class="btn-grid-2">
+          <button class="btn btn-primary is-pressed" type="button">Pressed</button>
+          <button class="btn btn-primary is-disabled" type="button" disabled>Disabled</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="component-group">
+      <div class="component-label">Secondary button <span class="state-tag">rest · pressed · disabled</span></div>
+      <div class="stack-s">
+        <button class="btn btn-secondary" type="button">Add exercise</button>
+        <div class="btn-grid-2">
+          <button class="btn btn-secondary is-pressed" type="button">Pressed</button>
+          <button class="btn btn-secondary is-disabled" type="button" disabled>Disabled</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="component-group">
+      <div class="component-label">Destructive secondary <span class="state-tag">rest · pressed</span></div>
+      <div class="btn-grid-2">
+        <button class="btn btn-destructive" type="button">Delete note</button>
+        <button class="btn btn-destructive is-pressed" type="button">Pressed</button>
+      </div>
+    </div>
+
+    <div class="component-group">
+      <div class="component-label">Pill button inside a row <span class="state-tag">32pt capsule</span></div>
+      <div class="card">
+        <div class="list-row">
+          <div class="list-row-main">
+            <span class="icon-tile icon-tile-accent">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </span>
+            <div class="list-row-text">
+              <span class="list-row-title">Upper Body A</span>
+              <span class="list-row-subtitle">5 exercises · 45 min</span>
+            </div>
+          </div>
+          <button class="btn-pill" type="button">Start</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="component-group">
+      <div class="component-label">Icon-only button <span class="state-tag">rest · pressed · disabled</span></div>
+      <div class="row-s">
+        <button class="btn-icon" type="button" aria-label="Add item">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button class="btn-icon is-pressed" type="button" aria-label="Filter pressed">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+        </button>
+        <button class="btn-icon is-disabled" type="button" disabled aria-label="Share disabled">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="component-group">
+      <div class="component-label">Two-button footer</div>
+      <div class="two-button-footer">
+        <button class="btn btn-secondary" type="button">Cancel</button>
+        <button class="btn btn-primary" type="button">Save</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- =======================================================
+       2. LIST ROWS ON A CARD
+       ======================================================= -->
+  <section class="sheet-section">
+    <div class="section-heading">
+      <h2>List rows</h2>
+      <span class="section-index">02</span>
+    </div>
+
+    <div class="section-label-bar">
+      <span class="section-label-text">SectionLabel · Today's items</span>
+      <span class="section-label-count">9</span>
+    </div>
+
+    <div class="card">
+      <!-- 1. Title only -->
+      <div class="list-row">
+        <span class="list-row-title">Title only row</span>
+      </div>
+
+      <!-- 2. Title and subtitle -->
+      <div class="list-row">
+        <div class="list-row-text">
+          <span class="list-row-title">Sourdough country loaf</span>
+          <span class="list-row-subtitle">75% hydration · 4h bulk ferment</span>
+        </div>
+      </div>
+
+      <!-- 3. Trailing value -->
+      <div class="list-row">
+        <span class="list-row-title">Groceries</span>
+        <span class="list-row-value">$142.80</span>
+      </div>
+
+      <!-- 4. Chevron -->
+      <div class="list-row is-interactive">
+        <span class="list-row-title">Reading goals</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+      </div>
+
+      <!-- 5. IconTile -->
+      <div class="list-row is-interactive">
+        <div class="list-row-main">
+          <span class="icon-tile icon-tile-info">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </span>
+          <div class="list-row-text">
+            <span class="list-row-title">Row with IconTile</span>
+            <span class="list-row-subtitle">30pt rounded square · 16% tint</span>
+          </div>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+      </div>
+
+      <!-- 6. Toggle -->
+      <div class="list-row">
+        <span class="list-row-title">Rest timer haptics</span>
+        <button class="toggle" type="button" role="switch" aria-checked="true" aria-label="Rest timer haptics"></button>
+      </div>
+
+      <!-- 7a. Checkmark (not done) -->
+      <div class="list-row is-interactive" data-check-row>
+        <div class="list-row-main">
+          <span class="check-circle" aria-hidden="true"></span>
+          <span class="list-row-title">Order coffee beans</span>
+        </div>
+        <span class="list-row-value">Today</span>
+      </div>
+
+      <!-- 7b. Checkmark (done) -->
+      <div class="list-row is-interactive is-done" data-check-row>
+        <div class="list-row-main">
+          <span class="check-circle is-done" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span class="list-row-title">Review monthly budget</span>
+        </div>
+        <span class="list-row-value">Done</span>
+      </div>
+
+      <!-- 8. Swipe action revealed -->
+      <div class="swipe-row-wrap">
+        <div class="swipe-row-content">
+          <div class="list-row-text">
+            <span class="list-row-title">Swipe action revealed</span>
+            <span class="list-row-subtitle">Draft grocery list</span>
+          </div>
+        </div>
+        <button class="swipe-action-btn" type="button">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          Delete
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- =======================================================
+       3. CARDS
+       ======================================================= -->
+  <section class="sheet-section">
+    <div class="section-heading">
+      <h2>Cards</h2>
+      <span class="section-index">03</span>
+    </div>
+
+    <div class="stack-m">
+      <div>
+        <div class="component-label">Card <span class="state-tag">16 padding · 12 radius</span></div>
+        <div class="card card-padded">
+          <div class="card-title">Plain card</div>
+          <p class="card-body">Grouped content on the card surface with 16pt padding and a 12pt corner radius.</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="component-label">Compact card <span class="state-tag">12 padding · 10 radius</span></div>
+        <div class="card-compact">
+          <div class="card-title">Compact card</div>
+          <p class="card-body">Tighter 12pt padding and 10pt radius for dense summaries.</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="component-label">Edged card <span class="state-tag">3pt category edge</span></div>
+        <div class="card-edged" style="--edge-color: var(--color-cat-teal);">
+          <div class="card-title">Edged card</div>
+          <p class="card-body">A 3pt colored leading edge covers the outline to encode category.</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="component-label">Card with header row and action</div>
+        <div class="card">
+          <div class="card-header-row">
+            <span class="card-title">Recent notes</span>
+            <button class="text-action" type="button">See all</button>
+          </div>
+          <div class="card-padded">
+            <p class="card-body" style="margin-top: 0;">Header separates title and trailing accent action with a hairline.</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="component-label">Inset surface inside a card</div>
+        <div class="card card-padded">
+          <div class="card-title">Recipe notes</div>
+          <div class="inset-surface" style="margin-top: var(--space-m);">
+            <p class="card-body" style="margin-top: 0; color: var(--color-text);">Field-colored inset block for nested callouts, quotes, or secondary data.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- =======================================================
+       4. CHIPS & FILTERCHIPS
+       ======================================================= -->
+  <section class="sheet-section">
+    <div class="section-heading">
+      <h2>Chips &amp; FilterChips</h2>
+      <span class="section-index">04</span>
+    </div>
+
+    <div class="component-group">
+      <div class="component-label">Chip · All tones <span class="state-tag">soft</span></div>
+      <div class="row-s">
+        <span class="chip chip-neutral">Neutral</span>
+        <span class="chip chip-accent">Accent</span>
+        <span class="chip chip-done">Done</span>
+        <span class="chip chip-danger">Danger</span>
+        <span class="chip chip-warning">Warning</span>
+        <span class="chip chip-info">Info</span>
+        <span class="chip chip-record">Record</span>
+      </div>
+    </div>
+
+    <div class="component-group">
+      <div class="component-label">Chip · Variants <span class="state-tag">filled · outlined · quiet · large</span></div>
+      <div class="row-s">
+        <span class="chip chip-filled-accent">Filled</span>
+        <span class="chip chip-filled-done tabular">$42.10</span>
+        <span class="chip chip-outlined">Outlined</span>
+        <span class="chip chip-quiet">Quiet tag</span>
+        <span class="chip chip-large chip-accent">Large chip</span>
+      </div>
+    </div>
+
+    <div class="component-group">
+      <div class="component-label">FilterChip · States <span class="state-tag">solid · soft · outlined · off</span></div>
+      <div class="row-s">
+        <button class="filter-chip is-solid-on" type="button">Solid on</button>
+        <button class="filter-chip is-soft-on" type="button">Soft on</button>
+        <button class="filter-chip is-outlined-on" type="button">Outlined on</button>
+        <button class="filter-chip is-off" type="button">Off</button>
+      </div>
+    </div>
+
+    <div class="component-group">
+      <div class="component-label">FilterChip row <span class="state-tag">two selected · interactive</span></div>
+      <div class="row-s" id="filter-chip-row">
+        <button class="filter-chip is-soft-on" type="button" aria-pressed="true">Reading</button>
+        <button class="filter-chip is-soft-on" type="button" aria-pressed="true">Non-fiction</button>
+        <button class="filter-chip is-off" type="button" aria-pressed="false">Favorites</button>
+        <button class="filter-chip is-off" type="button" aria-pressed="false">Finished</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- =======================================================
+       5. FIELDS
+       ======================================================= -->
+  <section class="sheet-section">
+    <div class="section-heading">
+      <h2>Fields</h2>
+      <span class="section-index">05</span>
+    </div>
+
+    <div class="stack-m">
+      <div class="field-wrap">
+        <label class="component-label" for="f-text">Text field</label>
+        <input id="f-text" class="field-input" type="text" value="Morning Mobility" placeholder="Workout name">
+      </div>
+
+      <div class="field-wrap">
+        <label class="component-label" for="f-search">Search field</label>
+        <div class="search-field">
+          <svg class="icon-sm" style="color: var(--color-faint);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="f-search" type="search" placeholder="Search recipes, notes, books…">
+        </div>
+      </div>
+
+      <div class="field-wrap">
+        <label class="component-label" for="f-note">Multi-line note field</label>
+        <textarea id="f-note" class="field-input textarea-field" placeholder="Add tasting notes or instructions…">Reduce heat after the first 20 minutes and uncover for a deep golden crust.</textarea>
+      </div>
+
+      <div class="field-wrap">
+        <label class="component-label" for="f-err">Field with error</label>
+        <input id="f-err" class="field-input has-error tabular" type="text" value="-45.00">
+        <span class="field-error-msg">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Amount must be greater than zero.
+        </span>
+      </div>
+
+      <div>
+        <div class="component-label">Stepper &amp; Date row</div>
+        <div class="card">
+          <div class="list-row">
+            <div class="list-row-text">
+              <span class="list-row-title">Target sets</span>
+              <span class="list-row-subtitle tabular" id="stepper-display">4 sets</span>
+            </div>
+            <div class="stepper-controls">
+              <button class="stepper-btn" type="button" id="stepper-dec" aria-label="Decrease">−</button>
+              <span class="stepper-divider"></span>
+              <button class="stepper-btn" type="button" id="stepper-inc" aria-label="Increase">+</button>
+            </div>
+          </div>
+          <div class="list-row">
+            <span class="list-row-title">Due date</span>
+            <span class="date-pill">May 14, 2025</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- =======================================================
+       6. CHOOSERS
+       ======================================================= -->
+  <section class="sheet-section">
+    <div class="section-heading">
+      <h2>Choosers</h2>
+      <span class="section-index">06</span>
+    </div>
+
+    <div class="stack-m">
+      <div>
+        <div class="component-label">SegmentedPill · 2 choices</div>
+        <div class="segmented-pill" data-segmented="2">
+          <div class="segmented-thumb" style="width: calc(50% - 4px); transform: translateX(0%);"></div>
+          <button class="segmented-option is-selected" type="button" data-idx="0">Expense</button>
+          <button class="segmented-option" type="button" data-idx="1">Income</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="component-label">SegmentedPill · 4 choices</div>
+        <div class="segmented-pill" data-segmented="4">
+          <div class="segmented-thumb" style="width: calc(25% - 2px); transform: translateX(100%);"></div>
+          <button class="segmented-option" type="button" data-idx="0">Want</button>
+          <button class="segmented-option is-selected" type="button" data-idx="1">Reading</button>
+          <button class="segmented-option" type="button" data-idx="2">Read</button>
+          <button class="segmented-option" type="button" data-idx="3">Paused</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="component-label">Menu picker row</div>
+        <div class="card">
+          <div class="list-row is-interactive">
+            <span class="list-row-title">Category</span>
+            <span class="row-s" style="gap: var(--space-xs); color: var(--color-accent); font-size: 15px; font-weight: 600;">
+              Groceries
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"/><polyline points="7 9 12 4 17 9"/></svg>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- =======================================================
+       7. FIGURES
+       ======================================================= -->
+  <section class="sheet-section">
+    <div class="section-heading">
+      <h2>Figures</h2>
+      <span class="section-index">07</span>
+    </div>
+
+    <div class="stack-l">
+      <div>
+        <div class="component-label">StatTile row</div>
+        <div class="stat-tile-row">
+          <div class="stat-tile">
+            <div class="stat-tile-figure">12</div>
+            <div class="stat-tile-caption">Sets</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-figure">4,820</div>
+            <div class="stat-tile-caption">Volume</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-figure">48:10</div>
+            <div class="stat-tile-caption">Time</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="component-label">ProgressLine <span class="state-tag tabular">68%</span></div>
+        <div class="progress-line-track">
+          <div class="progress-line-fill" style="width: 68%;"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="component-label">Scrubber <span class="state-tag">drag thumb</span></div>
+        <div class="scrubber-wrap" id="scrubber">
+          <div class="scrubber-preview" id="scrubber-preview" style="left: 76%;">
+            <div class="scrubber-preview-title">Chapter 12</div>
+            <div class="scrubber-preview-sub" id="scrubber-page">Page 218 of 288</div>
+          </div>
+          <div class="scrubber-hit" id="scrubber-hit">
+            <div class="scrubber-track">
+              <div class="scrubber-fill" id="scrubber-fill" style="width: 76%;"></div>
+              <div class="scrubber-thumb" id="scrubber-thumb" style="left: 76%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="component-label">Progress ring</div>
+        <div class="card card-padded">
+          <div class="ring-row">
+            <div class="progress-ring">
+              <svg viewBox="0 0 72 72">
+                <circle cx="36" cy="36" r="30" fill="none" stroke="var(--color-line)" stroke-width="6"/>
+                <circle cx="36" cy="36" r="30" fill="none" stroke="var(--color-accent)" stroke-width="6"
+                        stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="49"/>
+              </svg>
+              <span class="progress-ring-label">74%</span>
+            </div>
+            <div>
+              <div class="card-title">Monthly reading goal</div>
+              <p class="card-body tabular">22 of 30 days completed</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- =======================================================
+       8. FEEDBACK
+       ======================================================= -->
+  <section class="sheet-section">
+    <div class="section-heading">
+      <h2>Feedback</h2>
+      <span class="section-index">08</span>
+    </div>
+
+    <div class="stack-m">
+      <div>
+        <div class="component-label">UndoToast &amp; StatusToast</div>
+        <div class="row-s">
+          <div class="toast-capsule">
+            <svg class="icon-sm" style="color: var(--color-accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+            <span>Back to page 40</span>
+            <span class="toast-hairline"></span>
+            <button class="toast-close" type="button" aria-label="Dismiss">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div class="toast-capsule">
+            <svg class="icon-sm" style="color: var(--color-done);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Synced</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="component-label">Notice · Info &amp; Warning</div>
+        <div class="stack-s">
+          <div class="notice-banner notice-info">
+            <svg class="icon" style="color: var(--color-info); margin-top: 2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <div>
+              <div class="notice-title">iCloud sync active</div>
+              <div class="notice-body">Changes mirror across iPhone and Mac automatically.</div>
+            </div>
+          </div>
+
+          <div class="notice-banner notice-warning">
+            <svg class="icon" style="color: var(--color-warning); margin-top: 2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div>
+              <div class="notice-title">Budget near limit</div>
+              <div class="notice-body">Dining out has reached 92% of your May allowance.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="component-label">Badge counter on an icon</div>
+        <div class="row-m">
+          <div class="badge-icon-wrap" aria-label="Notifications: 3 unread">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="badge-counter">3</span>
+          </div>
+          <div class="badge-icon-wrap" aria-label="Inbox: 12 unread">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+            <span class="badge-counter">12</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- =======================================================
+       9. EMPTY STATE
+       ======================================================= -->
+  <section class="sheet-section">
+    <div class="section-heading">
+      <h2>EmptyState</h2>
+      <span class="section-index">09</span>
+    </div>
+
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      </div>
+      <div class="empty-state-title">No recipes saved</div>
+      <p class="empty-state-msg">Capture ingredients and steps for meals you want to cook again.</p>
+      <button class="btn btn-primary" type="button" style="width: auto; padding: 0 var(--space-xl);">New recipe</button>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- =======================================================
+       10. SHEET
+       ======================================================= -->
+  <section class="sheet-section">
+    <div class="section-heading">
+      <h2>Sheet</h2>
+      <span class="section-index">10</span>
+    </div>
+
+    <div class="component-label">Sheet header · grabber · content</div>
+    <div class="sheet-frame">
+      <div class="sheet-grabber-wrap">
+        <div class="sheet-grabber"></div>
+      </div>
+      <div class="sheet-header">
+        <button class="sheet-btn-cancel" type="button">Cancel</button>
+        <div class="sheet-title">New task</div>
+        <button class="sheet-btn-done" type="button">Done</button>
+      </div>
+      <div class="sheet-content stack-m">
+        <input class="field-input" type="text" placeholder="Task title" value="Prep weekly meal plan">
+        <div class="card">
+          <div class="list-row">
+            <span class="list-row-title">Remind me</span>
+            <button class="toggle" type="button" role="switch" aria-checked="true" aria-label="Remind me"></button>
+          </div>
+          <div class="list-row">
+            <span class="list-row-title">Date</span>
+            <span class="date-pill">Sun, 6:00 PM</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  // Interactive Toggles
+  document.querySelectorAll('.toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var on = btn.getAttribute('aria-checked') === 'true';
+      btn.setAttribute('aria-checked', String(!on));
+    });
+  });
+
+  // Interactive Checkmark Rows
+  document.querySelectorAll('[data-check-row]').forEach(function (row) {
+    row.addEventListener('click', function () {
+      var done = row.classList.toggle('is-done');
+      var circle = row.querySelector('.check-circle');
+      circle.classList.toggle('is-done', done);
+      circle.innerHTML = done
+        ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+        : '';
+    });
+  });
+
+  // Interactive FilterChip Row
+  var filterRow = document.getElementById('filter-chip-row');
+  if (filterRow) {
+    filterRow.querySelectorAll('.filter-chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var on = chip.getAttribute('aria-pressed') === 'true';
+        chip.setAttribute('aria-pressed', String(!on));
+        chip.classList.toggle('is-soft-on', !on);
+        chip.classList.toggle('is-off', on);
+      });
+    });
+  }
+
+  // Interactive Stepper
+  var stepVal = 4;
+  var stepDisplay = document.getElementById('stepper-display');
+  var decBtn = document.getElementById('stepper-dec');
+  var incBtn = document.getElementById('stepper-inc');
+  if (decBtn && incBtn && stepDisplay) {
+    decBtn.addEventListener('click', function () {
+      if (stepVal > 1) { stepVal--; stepDisplay.textContent = stepVal + (stepVal === 1 ? ' set' : ' sets'); }
+    });
+    incBtn.addEventListener('click', function () {
+      if (stepVal < 12) { stepVal++; stepDisplay.textContent = stepVal + ' sets'; }
+    });
+  }
+
+  // Interactive SegmentedPills
+  document.querySelectorAll('.segmented-pill').forEach(function (pill) {
+    var thumb = pill.querySelector('.segmented-thumb');
+    var options = pill.querySelectorAll('.segmented-option');
+    options.forEach(function (opt, idx) {
+      opt.addEventListener('click', function () {
+        options.forEach(function (o) { o.classList.remove('is-selected'); });
+        opt.classList.add('is-selected');
+        thumb.style.transform = 'translateX(' + (idx * 100) + '%)';
+      });
+    });
+  });
+
+  // Interactive Scrubber
+  var scrubber = document.getElementById('scrubber');
+  var hit = document.getElementById('scrubber-hit');
+  var fill = document.getElementById('scrubber-fill');
+  var thumb = document.getElementById('scrubber-thumb');
+  var preview = document.getElementById('scrubber-preview');
+  var pageLabel = document.getElementById('scrubber-page');
+
+  if (scrubber && hit) {
+    var dragging = false;
+    function updateScrubber(clientX) {
+      var rect = hit.getBoundingClientRect();
+      var pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      var pctStr = (pct * 100).toFixed(1) + '%';
+      fill.style.width = pctStr;
+      thumb.style.left = pctStr;
+      var clampedPreview = Math.max(18, Math.min(82, pct * 100));
+      preview.style.left = clampedPreview.toFixed(1) + '%';
+      var page = Math.max(1, Math.round(pct * 288));
+      pageLabel.textContent = 'Page ' + page + ' of 288';
+    }
+    hit.addEventListener('pointerdown', function (e) {
+      dragging = true;
+      scrubber.classList.add('is-dragging');
+      hit.setPointerCapture(e.pointerId);
+      updateScrubber(e.clientX);
+    });
+    hit.addEventListener('pointermove', function (e) {
+      if (dragging) updateScrubber(e.clientX);
+    });
+    hit.addEventListener('pointerup', function () {
+      dragging = false;
+      scrubber.classList.remove('is-dragging');
+    });
+  }
+})();
+</script>
+</body>
+</html>

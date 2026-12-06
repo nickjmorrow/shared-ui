@@ -132,6 +132,35 @@
 .band { background: var(--band); }
 .screen { background: var(--screen-ground, var(--color-background)); color: var(--color-text); padding: var(--space-l); display: flex; flex-direction: column; gap: var(--space-xl); font: 400 17px var(--font-text); }
 .bar { background: var(--color-bar); }
+.row .text { display: flex; flex-direction: column; gap: var(--space-xxs); }
+.row .sub { color: var(--color-dim); font-size: 13px; }
+.row .chevron { color: var(--color-faint); }
+.row.done .title { color: var(--color-dim); text-decoration: line-through; }
+.card.rows.inset-lines > .row + .row { border-top: 0; background-image: linear-gradient(var(--color-line), var(--color-line)); background-size: calc(100% - var(--space-l)) 1px; background-position: right top; background-repeat: no-repeat; }
+.check-circle { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--color-line); font-size: 12px; font-weight: 700; color: transparent; }
+.check-circle.on { background: var(--color-done); box-shadow: none; color: var(--color-on-done); }
+.toggle { margin-left: auto; width: 48px; height: 28px; border-radius: 999px; background: var(--field-fill, var(--color-field)); box-shadow: inset 0 0 0 1px var(--color-line); position: relative; }
+.toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--color-dim); }
+.toggle.on { background: var(--color-accent); box-shadow: none; } .toggle.on::after { left: auto; right: 3px; background: var(--color-on-accent); }
+.field { display: flex; align-items: center; gap: var(--space-s); min-height: var(--target-minimum); padding: var(--space-s) var(--space-m); box-sizing: border-box; border-radius: var(--radius-control); background: var(--field-fill, var(--color-field)); box-shadow: inset 0 0 0 1px var(--color-line); color: var(--color-text); font: 400 16px var(--font-text); }
+.field .prompt { color: var(--color-dim); }
+.field.error { box-shadow: inset 0 0 0 1px var(--color-danger); }
+.field-error { color: var(--color-danger); font-size: 12px; margin-top: var(--space-xs); }
+.stepper { margin-left: auto; display: inline-flex; align-items: center; height: 32px; border-radius: var(--radius-small); background: var(--field-fill, var(--color-field)); box-shadow: inset 0 0 0 1px var(--color-line); color: var(--color-accent); font-weight: 600; }
+.stepper span { min-width: 36px; text-align: center; } .stepper .v { color: var(--color-text); border-left: 1px solid var(--color-line); border-right: 1px solid var(--color-line); font-variant-numeric: tabular-nums; }
+.menu-value { margin-left: auto; color: var(--color-accent); font-weight: 600; }
+.notice { display: flex; gap: var(--space-m); align-items: baseline; padding: var(--space-m); border-radius: var(--radius-control); --tone: var(--color-info); background: color-mix(in srgb, var(--tone) var(--soft-callout), transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 35%, transparent); font-size: 13px; }
+.notice.warning { --tone: var(--color-warning); } .notice .sym { color: var(--tone); } .notice b { display: block; color: var(--color-text); } .notice span { color: var(--color-dim); }
+.icon-button { display: inline-flex; align-items: center; justify-content: center; position: relative; width: var(--target-minimum); height: var(--target-minimum); border: 0; border-radius: var(--radius-control); background: var(--field-fill, var(--color-field)); box-shadow: inset 0 0 0 1px var(--color-line); color: var(--color-accent); font-size: 16px; }
+.icon-button.prominent { background: var(--color-accent); box-shadow: none; color: var(--color-on-accent); }
+.badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 var(--space-xs); box-sizing: border-box; border-radius: 999px; background: var(--color-danger); color: var(--color-on-danger); font: 700 11px var(--font-text); line-height: 18px; }
+.ring { --p: 74; width: 68px; height: 68px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; background: radial-gradient(closest-side, var(--card-fill, var(--color-card)) calc(100% - 6px), transparent calc(100% - 6px + 1px)), conic-gradient(var(--color-accent) calc(var(--p) * 1%), var(--color-line) 0); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sheet { border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; background: var(--color-bar); padding: var(--space-s) var(--space-l) var(--space-l); }
+.sheet .grabber { width: 36px; height: 5px; margin: 0 auto; border-radius: 999px; background: var(--color-line); }
+.sheet-header { display: flex; align-items: center; justify-content: space-between; min-height: var(--target-minimum); }
+.sheet-header .cancel { color: var(--color-dim); } .sheet-header .done { color: var(--color-accent); font-weight: 600; }
+.card-header { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: var(--space-m); margin-bottom: var(--space-m); border-bottom: 1px solid var(--color-line); }
+.card-header .action { color: var(--color-accent); font-weight: 600; font-size: 13px; }
 
 :root {
   --font-title: ui-serif, 'New York', Georgia, serif;
@@ -176,6 +205,8 @@
   --card-border: none;
   --card-shadow: none;
   --band: color-mix(in srgb, #35281A 45%, transparent);
+  --color-on-done: #0F0A07;
+  --color-on-danger: #0F0A07;
 }
 .scheme-light {
   --color-background: #F6F1E7;
@@ -216,6 +247,8 @@
   --card-border: none;
   --card-shadow: none;
   --band: color-mix(in srgb, #D6CAB4 45%, transparent);
+  --color-on-done: #FFFFFF;
+  --color-on-danger: #FFFFFF;
 }
 
 /* The reference page's own layout: not part of the system. */
@@ -323,6 +356,21 @@ body { margin: 0; display: flex; flex-wrap: wrap; align-items: flex-start; backg
 <div class="scrubber" style="margin-top: var(--space-xxl)"><div class="track"></div><div class="fill" style="width: 75%"></div><div class="thumb" style="left: 75%"></div><div class="preview" style="left: 75%"><div class="role-callout" style="font-weight: 600">Chapter 12</div><div class="role-figure-small">Page 218 of 288</div></div></div>
 <div class="progress-line"><i style="width: 42%"></i></div>
 <div class="flow"><span class="undo-toast"><span class="action">&#8630; Back to page 40</span><span class="divider"></span><span class="dismiss">&#10005;</span></span> <span class="status-toast">&#10003; Synced</span></div>
+<div class="role-label section-label">ListRow, ToggleRow, CheckRow and CardHeader</div>
+<div class="card rows inset-lines"><div class="row">Title only</div><div class="row"><span class="text"><span>Sourdough focaccia</span><span class="sub">Updated 2 hours ago</span></span></div><div class="row">Groceries budget<span class="value">$420.00</span></div><div class="row"><span class="icon-tile info">&#9790;</span> Reading goals<span class="value">24 books</span><span class="chevron">&#8250;</span></div><div class="row">iCloud sync<span class="toggle on"></span></div><div class="row done"><span class="check-circle on">&#10003;</span><span class="title">Renew library card</span><span class="value">Done</span></div><div class="row"><span class="check-circle">&#10003;</span>Prep Sunday meal list<span class="value">Today</span></div></div>
+<div class="card"><div class="card-header"><span class="role-headline">Monthly summary</span><span class="action">See all</span></div><div class="role-secondary" style="color: var(--color-dim)">A card with a header row</div></div>
+<div class="role-label section-label">Fields: fieldSurface, SearchField, NoteField, StepperRow, DateRow, PickerRow</div>
+<div class="field">Morning espresso beans</div>
+<div class="field"><span class="prompt">&#9906; Search notes, recipes, tasks…</span></div>
+<div><div class="field error">-12.50</div><div class="field-error">&#9432; Amount must be greater than zero.</div></div>
+<div class="card rows inset-lines"><div class="row"><span class="text"><span>Target sets</span><span class="sub">4 sets</span></span><span class="stepper"><span>&#8722;</span><span class="v">4</span><span>+</span></span></div><div class="row">Sort order<span class="menu-value">Recently edited &#8597;</span></div></div>
+<div class="role-label section-label">Notice, badge, IconButton and ProgressRing</div>
+<div class="notice"><span class="sym">&#9432;</span><div><b>iCloud backup ready</b><span>Your notes sync across iPhone and Mac.</span></div></div>
+<div class="notice warning"><span class="sym">&#9888;</span><div><b>Budget near limit</b><span>Dining out has reached 92% of the month.</span></div></div>
+<div class="flow"><span class="icon-button">&#128276;<span class="badge">3</span></span><span class="icon-button">&#9993;<span class="badge">12</span></span><span class="icon-button prominent">+</span></div>
+<div class="card" style="display: flex; gap: var(--space-l); align-items: center"><span class="ring">74%</span><div><div class="role-headline">Monthly reading goal</div><div class="role-secondary" style="color: var(--color-dim)">22 of 30 days</div></div></div>
+<div class="role-label section-label">SheetHeader and themedSheet</div>
+<div class="sheet"><div class="grabber"></div><div class="sheet-header"><span class="cancel">Cancel</span><b>Edit entry</b><span class="done">Done</span></div><div class="field">Prep weekly meal plan</div></div>
 <div class="role-label section-label">SectionLabel <span class="role-caption">3</span></div>
 <div class="empty-state"><div class="role-headline title">EmptyState</div><div class="role-secondary">Nothing to show yet, and what to do about it.</div><button class="button-primary compact">Optional action</button></div>
 <div class="role-label section-label">Spacing and radius</div>
@@ -418,6 +466,21 @@ body { margin: 0; display: flex; flex-wrap: wrap; align-items: flex-start; backg
 <div class="scrubber" style="margin-top: var(--space-xxl)"><div class="track"></div><div class="fill" style="width: 75%"></div><div class="thumb" style="left: 75%"></div><div class="preview" style="left: 75%"><div class="role-callout" style="font-weight: 600">Chapter 12</div><div class="role-figure-small">Page 218 of 288</div></div></div>
 <div class="progress-line"><i style="width: 42%"></i></div>
 <div class="flow"><span class="undo-toast"><span class="action">&#8630; Back to page 40</span><span class="divider"></span><span class="dismiss">&#10005;</span></span> <span class="status-toast">&#10003; Synced</span></div>
+<div class="role-label section-label">ListRow, ToggleRow, CheckRow and CardHeader</div>
+<div class="card rows inset-lines"><div class="row">Title only</div><div class="row"><span class="text"><span>Sourdough focaccia</span><span class="sub">Updated 2 hours ago</span></span></div><div class="row">Groceries budget<span class="value">$420.00</span></div><div class="row"><span class="icon-tile info">&#9790;</span> Reading goals<span class="value">24 books</span><span class="chevron">&#8250;</span></div><div class="row">iCloud sync<span class="toggle on"></span></div><div class="row done"><span class="check-circle on">&#10003;</span><span class="title">Renew library card</span><span class="value">Done</span></div><div class="row"><span class="check-circle">&#10003;</span>Prep Sunday meal list<span class="value">Today</span></div></div>
+<div class="card"><div class="card-header"><span class="role-headline">Monthly summary</span><span class="action">See all</span></div><div class="role-secondary" style="color: var(--color-dim)">A card with a header row</div></div>
+<div class="role-label section-label">Fields: fieldSurface, SearchField, NoteField, StepperRow, DateRow, PickerRow</div>
+<div class="field">Morning espresso beans</div>
+<div class="field"><span class="prompt">&#9906; Search notes, recipes, tasks…</span></div>
+<div><div class="field error">-12.50</div><div class="field-error">&#9432; Amount must be greater than zero.</div></div>
+<div class="card rows inset-lines"><div class="row"><span class="text"><span>Target sets</span><span class="sub">4 sets</span></span><span class="stepper"><span>&#8722;</span><span class="v">4</span><span>+</span></span></div><div class="row">Sort order<span class="menu-value">Recently edited &#8597;</span></div></div>
+<div class="role-label section-label">Notice, badge, IconButton and ProgressRing</div>
+<div class="notice"><span class="sym">&#9432;</span><div><b>iCloud backup ready</b><span>Your notes sync across iPhone and Mac.</span></div></div>
+<div class="notice warning"><span class="sym">&#9888;</span><div><b>Budget near limit</b><span>Dining out has reached 92% of the month.</span></div></div>
+<div class="flow"><span class="icon-button">&#128276;<span class="badge">3</span></span><span class="icon-button">&#9993;<span class="badge">12</span></span><span class="icon-button prominent">+</span></div>
+<div class="card" style="display: flex; gap: var(--space-l); align-items: center"><span class="ring">74%</span><div><div class="role-headline">Monthly reading goal</div><div class="role-secondary" style="color: var(--color-dim)">22 of 30 days</div></div></div>
+<div class="role-label section-label">SheetHeader and themedSheet</div>
+<div class="sheet"><div class="grabber"></div><div class="sheet-header"><span class="cancel">Cancel</span><b>Edit entry</b><span class="done">Done</span></div><div class="field">Prep weekly meal plan</div></div>
 <div class="role-label section-label">SectionLabel <span class="role-caption">3</span></div>
 <div class="empty-state"><div class="role-headline title">EmptyState</div><div class="role-secondary">Nothing to show yet, and what to do about it.</div><button class="button-primary compact">Optional action</button></div>
 <div class="role-label section-label">Spacing and radius</div>

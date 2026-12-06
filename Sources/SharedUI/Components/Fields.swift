@@ -1,0 +1,276 @@
+import SwiftUI
+
+public extension View {
+    /// Draws a `TextField` (or a vertical one, for a note) as the theme's field: the field color, a 1 pt line-colored
+    /// outline, `Radius.control` corners, at least 44 pt tall, `Space.m` padding. With an `error`, the outline is
+    /// the danger color and the message sits under the field with a symbol, read by VoiceOver with the field.
+    ///
+    /// ```swift
+    /// TextField("Amount", text: $amount).fieldSurface(error: amount.isEmpty ? nil : "Amount must be greater than zero.")
+    /// ```
+    func fieldSurface(error: String? = nil) -> some View { modifier(FieldSurface(error: error)) }
+}
+
+private struct FieldSurface: ViewModifier {
+    let error: String?
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
+        VStack(alignment: .leading, spacing: Space.xs) {
+            content
+                .textRole(.callout)
+                .foregroundStyle(ThemeColor.text)
+                .tint(ThemeColor.accent)
+                .textFieldStyle(.plain)
+                .padding(.horizontal, Space.m)
+                .padding(.vertical, Space.s)
+                .frame(maxWidth: .infinity, minHeight: Target.minimum, alignment: .leading)
+                .background(ThemeColor.field, in: shape)
+                .overlay { shape.strokeBorder(error == nil ? ThemeColor.line : ThemeColor.danger, lineWidth: 1).allowsHitTesting(false) }
+                .accessibilityHint(error ?? "")
+            if let error {
+                Label(error, systemImage: "exclamationmark.circle")
+                    .textRole(.caption)
+                    .foregroundStyle(ThemeColor.danger)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}
+
+/// A search box: a magnifying glass, the text, and a clear button once there is text. Drawn as `fieldSurface()`.
+/// For a whole screen's search in a `NavigationStack`, the system's `.searchable` is still the right tool.
+public struct SearchField: View {
+    let prompt: String
+    @Binding var text: String
+
+    public init(_ prompt: String, text: Binding<String>) {
+        self.prompt = prompt
+        _text = text
+    }
+
+    public var body: some View {
+        HStack(spacing: Space.s) {
+            Image(systemName: "magnifyingglass").foregroundStyle(ThemeColor.dim).accessibilityHidden(true)
+            TextField(prompt, text: $text, prompt: Text(prompt).foregroundStyle(ThemeColor.dim))
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+            if !text.isEmpty {
+                Button { text = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(ThemeColor.faint)
+                        .frame(minWidth: Target.minimum, minHeight: Target.minimum)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.vertical, -Space.s)
+                .padding(.trailing, -Space.m)
+                .accessibilityLabel("Clear search")
+            }
+        }
+        .fieldSurface()
+    }
+}
+
+/// A text field that grows with its text, for a note: at least `minLines` lines, at most `maxLines`.
+public struct NoteField: View {
+    let prompt: String
+    let minLines: Int
+    let maxLines: Int
+    @Binding var text: String
+
+    public init(_ prompt: String, text: Binding<String>, minLines: Int = 3, maxLines: Int = 10) {
+        self.prompt = prompt
+        _text = text
+        self.minLines = minLines
+        self.maxLines = max(minLines, maxLines)
+    }
+
+    public var body: some View {
+        TextField(prompt, text: $text, prompt: Text(prompt).foregroundStyle(ThemeColor.dim), axis: .vertical)
+            .lineLimit(minLines...maxLines)
+            .fieldSurface()
+    }
+}
+
+/// A row with a number you step up and down: the title (and an optional line under it) at the start, and a
+/// − value + control at the end on the field color. Each button is a 44 pt target; VoiceOver adjusts the value by
+/// swiping up and down.
+public struct StepperRow: View {
+    let title: String
+    let subtitle: String?
+    let range: ClosedRange<Int>
+    let step: Int
+    @Binding var value: Int
+
+    public init(_ title: String, subtitle: String? = nil, value: Binding<Int>, in range: ClosedRange<Int> = 0...999, step: Int = 1) {
+        self.title = title
+        self.subtitle = subtitle
+        _value = value
+        self.range = range
+        self.step = step
+    }
+
+    public var body: some View {
+        RowFrame(isSelected: false) {
+            RowText(title: title, subtitle: subtitle)
+            Spacer(minLength: Space.s)
+            StepperControl(value: $value, in: range, step: step)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(Text(value, format: .number))
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: value = min(range.upperBound, value + step)
+            case .decrement: value = max(range.lowerBound, value - step)
+            @unknown default: break
+            }
+        }
+    }
+}
+
+/// The − value + control on its own, for a row an app lays out itself.
+public struct StepperControl: View {
+    let range: ClosedRange<Int>
+    let step: Int
+    @Binding var value: Int
+
+    public init(value: Binding<Int>, in range: ClosedRange<Int> = 0...999, step: Int = 1) {
+        _value = value
+        self.range = range
+        self.step = step
+    }
+
+    public var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.small, style: .continuous)
+        HStack(spacing: 0) {
+            button("minus", label: "Decrease", enabled: value > range.lowerBound) { value = max(range.lowerBound, value - step) }
+            Rectangle().fill(ThemeColor.line).frame(width: 1, height: StepperControl.height)
+            Text(value, format: .number)
+                .textRole(.figureSecondary, weight: .semibold)
+                .foregroundStyle(ThemeColor.text)
+                .frame(minWidth: StepperControl.segment)
+                .padding(.horizontal, Space.xs)
+                .contentTransition(.numericText(value: Double(value)))
+                .animation(Motion.press, value: value)
+            Rectangle().fill(ThemeColor.line).frame(width: 1, height: StepperControl.height)
+            button("plus", label: "Increase", enabled: value < range.upperBound) { value = min(range.upperBound, value + step) }
+        }
+        .frame(height: StepperControl.height)
+        .background(ThemeColor.field, in: shape)
+        .overlay { shape.strokeBorder(ThemeColor.line, lineWidth: 1).allowsHitTesting(false) }
+        .sensoryFeedback(.selection, trigger: value)
+    }
+
+    private func button(_ symbol: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .textRole(.callout, weight: .semibold)
+                .foregroundStyle(enabled ? AnyShapeStyle(ThemeColor.accent.onField) : AnyShapeStyle(ThemeColor.faint))
+                .frame(width: StepperControl.segment, height: Target.minimum)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.pressable)
+        .disabled(!enabled)
+        .frame(height: StepperControl.height)
+        .accessibilityLabel(label)
+    }
+
+    /// The drawn height and each segment's width; the buttons' tap areas are 44 pt tall.
+    public static let height: CGFloat = 32
+    public static let segment: CGFloat = 36
+}
+
+#if !os(watchOS)
+/// watchOS has no compact date picker and no Menu.
+/// A row with a date at its end in the system's compact date picker, tinted with the accent.
+public struct DateRow: View {
+    let title: String
+    let components: DatePickerComponents
+    @Binding var date: Date
+
+    public init(_ title: String, date: Binding<Date>, components: DatePickerComponents = .date) {
+        self.title = title
+        _date = date
+        self.components = components
+    }
+
+    public var body: some View {
+        RowFrame(isSelected: false) {
+            DatePicker(selection: $date, displayedComponents: components) { RowText(title: title, subtitle: nil) }
+                .datePickerStyle(.compact)
+                .tint(ThemeColor.accent)
+        }
+    }
+}
+
+/// A row that picks one of a few values from a menu: the title at the start, the chosen value in the accent with an
+/// up-and-down chevron at the end.
+public struct PickerRow<Value: Hashable>: View {
+    let title: String
+    let options: [Value]
+    let name: (Value) -> String
+    @Binding var selection: Value
+
+    public init(_ title: String, selection: Binding<Value>, options: [Value], name: @escaping (Value) -> String) {
+        self.title = title
+        _selection = selection
+        self.options = options
+        self.name = name
+    }
+
+    public var body: some View {
+        Menu {
+            Picker(title, selection: $selection) {
+                ForEach(options, id: \.self) { Text(name($0)).tag($0) }
+            }
+            .pickerStyle(.inline)
+        } label: {
+            RowFrame(isSelected: false) {
+                RowText(title: title, subtitle: nil)
+                Spacer(minLength: Space.s)
+                HStack(spacing: Space.xs) {
+                    Text(name(selection)).textRole(.callout, weight: .semibold)
+                    Image(systemName: "chevron.up.chevron.down").textRole(.caption, weight: .semibold)
+                }
+                .foregroundStyle(ThemeColor.accent)
+            }
+        }
+        .buttonStyle(.pressable)
+        .accessibilityLabel(title)
+        .accessibilityValue(name(selection))
+    }
+}
+
+public extension PickerRow where Value: CustomStringConvertible {
+    init(_ title: String, selection: Binding<Value>, options: [Value]) {
+        self.init(title, selection: selection, options: options) { $0.description }
+    }
+}
+
+#Preview("Fields") {
+    @Previewable @State var name = "Morning espresso beans"
+    @Previewable @State var query = ""
+    @Previewable @State var note = "Dial in 18 g dose, 36 g yield in 29 seconds."
+    @Previewable @State var amount = "-12.50"
+    @Previewable @State var sets = 4
+    @Previewable @State var due = Date()
+    @Previewable @State var sort = "Recently edited"
+    ScrollView {
+        VStack(alignment: .leading, spacing: Space.m) {
+            TextField("Name", text: $name).fieldSurface()
+            SearchField("Search notes, recipes, tasks…", text: $query)
+            NoteField("Note", text: $note)
+            TextField("Amount", text: $amount).fieldSurface(error: "Amount must be greater than zero.")
+            RowGroup {
+                StepperRow("Target sets", subtitle: "\(sets) sets", value: $sets, in: 1...10)
+                DateRow("Due date", date: $due)
+                PickerRow("Sort order", selection: $sort, options: ["Recently edited", "Title", "Created"])
+            }
+        }
+        .padding(Space.l)
+    }
+    .background(ThemeColor.background)
+    .sharedTheme(.midnightSun)
+}
+#endif
