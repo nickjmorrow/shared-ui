@@ -183,6 +183,20 @@ struct OverhaulTests {
     }
     #endif
 
+    /// On the Mac, a stroked continuous capsule draws flat notches at both ends (seen in a hosted render, Practice's
+    /// report). Every stroked capsule in the package is circular.
+    @Test func noStrokedContinuousCapsules() throws {
+        let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/SharedUI")
+        let files = try #require(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
+        for case let file as URL in files where file.pathExtension == "swift" {
+            for (n, line) in try String(contentsOf: file, encoding: .utf8).split(separator: "\n").enumerated()
+                where line.contains("Capsule") && (line.contains("strokeBorder") || line.contains(".stroke(")) {
+                #expect(line.contains("Capsule(style: .circular)"), "\(file.lastPathComponent):\(n + 1)")
+            }
+        }
+    }
+
     @Test func aRingIsItsSize() {
         #expect(size(ProgressRing(0.5)) == CGSize(width: ProgressRingMetrics.size, height: ProgressRingMetrics.size))
     }

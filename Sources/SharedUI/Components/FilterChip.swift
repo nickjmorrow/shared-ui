@@ -146,7 +146,7 @@ public struct FilterChip: View {
     private var shape: AnyShape {
         // A wrapped title in a capsule loses its corners, so big text gets a rounded rectangle.
         outline == .rounded || typeSize.isAccessibilitySize
-            ? AnyShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous)) : AnyShape(Capsule())
+            ? AnyShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous)) : AnyShape(Capsule(style: .circular))
     }
 
     private var label: some View {

@@ -247,6 +247,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.6.4 | Skip it: its new squeeze test failed on iOS | none |
 | 0.6.5 | Any app taking 0.6.3 or 0.6.4: take 0.6.5 instead | none |
 | 0.6.6 | Hecate (its cards' edge); others can skip | none |
+| 0.6.7 | Any app on the Mac with a themed toggle, outlined chip, segmented pill or capsule button; others can skip | none |
 
 ## Values that differ from the apps' originals
 
@@ -993,3 +994,10 @@ No API change: the squeeze test lays the row out in a window on iOS and passes t
 `SharedTheme.system(…, cardStyle:)`: a system theme can ask for outlined cards. `.hecate` does: on the Mac the
 system's dark card color sits almost on the window's, so its dark screens of cards lost them. Hecate can drop its
 `lookCard()` for `.cardSurface(.compact)` (or the density it uses). Other apps: nothing to do.
+
+## Moving from 0.6.6 to 0.6.7
+
+No API change. On the Mac, a stroked capsule with continuous corners drew small flat notches at both ends (Practice
+saw them on the themed toggle). The themed toggle, outlined `Chip`, outlined `FilterChip`, `SegmentedPill` and
+capsule buttons now draw circular capsules, which stroke cleanly; a test keeps every stroked capsule circular. In an
+app's own code, stroke `Capsule(style: .circular)`, not `Capsule()`.

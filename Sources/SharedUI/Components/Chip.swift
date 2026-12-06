@@ -171,8 +171,8 @@ public struct Chip: View {
         .foregroundStyle(ink)
         .padding(.horizontal, size.horizontal)
         .padding(.vertical, size.vertical)
-        .background(fill, in: Capsule())
-        .overlay { if look == .outlined { Capsule().strokeBorder(ThemeColor.line, lineWidth: 1) } }
+        .background(fill, in: Capsule(style: .circular))
+        .overlay { if look == .outlined { Capsule(style: .circular).strokeBorder(ThemeColor.line, lineWidth: 1) } }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(text)
     }

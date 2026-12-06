@@ -94,7 +94,7 @@ struct ButtonBody: View {
     var body: some View {
         let small = ButtonMetrics.isSmall(controlSize)
         let shape = RoundedRectangle(cornerRadius: ButtonMetrics.radius(controlSize), style: .continuous)
-        let fill = capsule ? AnyShape(Capsule(style: .continuous)) : AnyShape(shape)
+        let fill = capsule ? AnyShape(Capsule(style: .circular)) : AnyShape(shape)
         PressBody(configuration: configuration) {
             configuration.label
                 .modifier(RoleFont(style: kind == .primary && !small && !capsule ? .headline : .subheadline, weight: .semibold))

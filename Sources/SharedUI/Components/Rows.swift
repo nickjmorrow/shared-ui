@@ -382,9 +382,9 @@ private struct ThemedToggle: View {
             HStack(spacing: Space.m) {
                 configuration.label
                 Spacer(minLength: 0)
-                Capsule(style: .continuous)
+                Capsule(style: .circular)
                     .fill(on ? ThemeColor.accent : ThemeColor.field)
-                    .overlay { Capsule(style: .continuous).strokeBorder(on ? ThemeColor.accent : ThemeColor.line, lineWidth: 1) }
+                    .overlay { Capsule(style: .circular).strokeBorder(on ? ThemeColor.accent : ThemeColor.line, lineWidth: 1) }
                     .overlay(alignment: on ? .trailing : .leading) {
                         Circle().fill(on ? ThemeColor.onAccent : ThemeColor.dim).padding(ThemedToggleStyle.knobInset)
                     }

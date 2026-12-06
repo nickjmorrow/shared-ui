@@ -43,9 +43,9 @@ public struct SegmentedPill<Value: Hashable>: View {
             GeometryReader { geo in
                 if let index {
                     let width = SegmentedPillMetrics.thumbWidth(count: options.count, width: geo.size.width)
-                    Capsule(style: .continuous)
+                    Capsule(style: .circular)
                         .fill(ThemeColor.accent.soft(.mark))
-                        .overlay { Capsule(style: .continuous).strokeBorder(isEnabled ? ThemeColor.accent : ThemeColor.faint, lineWidth: 1) }
+                        .overlay { Capsule(style: .circular).strokeBorder(isEnabled ? ThemeColor.accent : ThemeColor.faint, lineWidth: 1) }
                         .frame(width: width, height: max(0, geo.size.height - 2 * SegmentedPillMetrics.inset))
                         .offset(x: SegmentedPillMetrics.thumbOffset(index: index, count: options.count, width: geo.size.width),
                                 y: SegmentedPillMetrics.inset)
@@ -53,7 +53,7 @@ public struct SegmentedPill<Value: Hashable>: View {
                 }
             }
         }
-        .background(ThemeColor.field, in: Capsule(style: .continuous))
+        .background(ThemeColor.field, in: Capsule(style: .circular))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)
         .sensoryFeedback(.selection, trigger: selection)
