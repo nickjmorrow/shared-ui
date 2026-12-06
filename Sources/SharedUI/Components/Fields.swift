@@ -12,7 +12,7 @@ public extension View {
     func fieldSurface(error: String? = nil, isFocused: Bool = false) -> some View { modifier(FieldSurface(error: error, isFocused: isFocused)) }
 }
 
-private struct FieldSurface: ViewModifier {
+struct FieldSurface: ViewModifier {
     let error: String?
     var isFocused = false
 
@@ -28,7 +28,7 @@ private struct FieldSurface: ViewModifier {
                 .padding(.vertical, Space.s)
                 .frame(maxWidth: .infinity, minHeight: Target.minimum, alignment: .leading)
                 .background(ThemeColor.field, in: shape)
-                .overlay { shape.strokeBorder(error != nil ? ThemeColor.danger : isFocused ? ThemeColor.accent : ThemeColor.line, lineWidth: 1).allowsHitTesting(false) }
+                .overlay { shape.strokeBorder(FieldSurface.outline(error: error, isFocused: isFocused), lineWidth: 1).allowsHitTesting(false) }
                 .accessibilityHint(error ?? "")
             if let error {
                 Label(error, systemImage: "exclamationmark.circle")
@@ -37,6 +37,11 @@ private struct FieldSurface: ViewModifier {
                     .accessibilityHidden(true)
             }
         }
+    }
+
+    /// The outline: danger with an error, else the accent while editing, else the line color.
+    static func outline(error: String?, isFocused: Bool) -> ThemeColor {
+        error != nil ? ThemeColor.danger : isFocused ? ThemeColor.accent : ThemeColor.line
     }
 }
 
@@ -116,6 +121,11 @@ public struct StepperRow: View {
         self.step = step
     }
 
+    /// What VoiceOver reads for the value: the formatted text, else the number.
+    static func spoken(_ value: Int, format: ((Int) -> String)?) -> String {
+        format?(value) ?? value.formatted()
+    }
+
     public var body: some View {
         RowFrame(isSelected: false) {
             RowText(title: title, subtitle: subtitle)
@@ -124,7 +134,7 @@ public struct StepperRow: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
-        .accessibilityValue(format.map { Text($0(value)) } ?? Text(value, format: .number))
+        .accessibilityValue(StepperRow.spoken(value, format: format))
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: value = min(range.upperBound, value + step)

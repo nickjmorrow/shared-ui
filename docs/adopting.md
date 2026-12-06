@@ -243,7 +243,8 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.6.0 | every app (the component overhaul: swap hand-built rows, fields, banners and sheet chrome) | none |
 | 0.6.1 | Hecate (its theme); every app on 0.6.0 (roomier chips, 44 pt sheet and stepper buttons) | none |
 | 0.6.2 | Ledger (ListRow options); every app taking the overhaul | none |
-| 0.6.3 | Forge, Sprig, Tend (the gaps they found); every app taking the overhaul | none |
+| 0.6.3 | Forge, Sprig, Tend, Ledger (the gaps they found); every app taking the overhaul | none |
+| 0.6.4 | Any app taking 0.6.3: take 0.6.4 instead | none |
 
 ## Values that differ from the apps' originals
 
@@ -948,7 +949,10 @@ Asked for by Ledger, whose picked issue row (direction A) `ListRow` couldn't dra
 The gaps the first apps found while taking the overhaul:
 
 - `ListRow`'s trailing control keeps its own width (Tend: a trailing "Undecided" wrapped a letter a line, a chip
-  truncated to "L…"). Drop any `.fixedSize()` you added on it.
+  truncated to "L…"). Drop any `.fixedSize()` you added on it. A trailing view meant to stretch or shrink (a
+  `Spacer`, a `maxWidth: .infinity` frame, text meant to truncate) now takes its ideal width instead: give it a
+  fixed `frame(width:)` or move it into the title.
+- A row drawn `.done()` reads "Done" to VoiceOver; any other row keeps its own value.
 - `ListRowFrame { … }`: the row frame on its own (44 pt, the row padding, raised when selected), for a row whose
   content `ListRow` can't take (Sprig's ItemRow: a starred headline, a highlighted search passage, a spinner, a
   topic chip). Use it instead of a row of your own so the padding matches.
@@ -969,3 +973,10 @@ The gaps the first apps found while taking the overhaul:
 | Ledger | `.overline(Text)` to color a due or overdue date |
 | Tend | drop the `.fixedSize()` on the trailing mark; `.done()` (0.6.2) for decided and dropped titles |
 | others | nothing more |
+
+## Moving from 0.6.3 to 0.6.4
+
+No API change: tests that prove 0.6.3's fixes (a trailing chip keeps its full width beside a long title, rows in a
+list lose exactly their padding, `ListRowFrame` is a row, VoiceOver reads a stepper's formatted value and "Done",
+the field outline's focus and error colors, `DateRow`'s range), and the `ListRow` doc comment now points at
+`.rowsInList()`. Take 0.6.4 where you'd take 0.6.3.

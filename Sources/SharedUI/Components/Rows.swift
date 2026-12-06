@@ -2,8 +2,7 @@ import SwiftUI
 
 /// One row of a group: a title, an optional line under it, and an optional value, chevron or control at the end,
 /// at least 44 pt tall with `Space.m` × `Space.l` padding. Put rows in a `RowGroup`, which draws the card and the
-/// hairlines between them. Inside a `List`, give the row `.listRowInsets(EdgeInsets())` and the list's card
-/// background instead.
+/// hairlines between them. Inside a `Form` or `List`, put `.rowsInList()` on it so rows take the list's insets.
 ///
 /// ```swift
 /// RowGroup {
@@ -299,11 +298,14 @@ public extension View {
     func rowsInList() -> some View { environment(\.rowsInList, true) }
 }
 
-private struct DoneValue: ViewModifier {
+struct DoneValue: ViewModifier {
     let isDone: Bool
     func body(content: Content) -> some View {
-        if isDone { content.accessibilityValue("Done") } else { content }
+        if let spoken = DoneValue.spoken(isDone) { content.accessibilityValue(spoken) } else { content }
     }
+
+    /// "Done" for a done row; nothing otherwise, so a row's own value (a toggle's, a picker's) still reads.
+    static func spoken(_ isDone: Bool) -> String? { isDone ? "Done" : nil }
 }
 
 /// The frame every row shares.

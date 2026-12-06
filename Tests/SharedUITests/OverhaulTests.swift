@@ -10,6 +10,22 @@ struct OverhaulTests {
         SharedTheme.all.flatMap { theme in [("\(theme.name) dark", theme.dark)] + (theme.light.map { [("\(theme.name) light", $0)] } ?? []) }
     }
 
+    final class WidthBox { var width: CGFloat = 0 }
+
+    /// Lays the view out at a width in a real hosting view, so geometry callbacks run.
+    func laidOut(_ view: some View, width: CGFloat) {
+        let root = view.sharedTheme(.midnightSun)
+        #if os(macOS)
+        let host = NSHostingView(rootView: root)
+        host.frame = CGRect(x: 0, y: 0, width: width, height: 400)
+        host.layoutSubtreeIfNeeded()
+        #else
+        let host = UIHostingController(rootView: root)
+        host.view.frame = CGRect(x: 0, y: 0, width: width, height: 400)
+        host.view.layoutIfNeeded()
+        #endif
+    }
+
     func size(_ view: some View, width: CGFloat = 390) -> CGSize {
         let root = view.sharedTheme(.midnightSun)
         #if os(macOS)
@@ -108,25 +124,60 @@ struct OverhaulTests {
     }
 
     /// A row's trailing control keeps its own width: a long title wraps instead of squeezing the chip to "L…".
+    /// A trailing chip keeps its whole width beside a title too long for the row, as laid out at 320 pt.
     @Test func aTrailingControlIsNotSqueezed() {
         let long = String(repeating: "A long pending change title ", count: 4)
         let chipWidth = size(Chip("Undecided").fixedSize()).width
-        let row = size(ListRow(long, trailing: { Chip("Undecided") }), width: 320)
-        #expect(row.width <= 320)
-        #expect(size(ListRow("x", trailing: { Chip("Undecided") }).fixedSize()).width >= chipWidth)
+        let box = WidthBox()
+        laidOut(ListRow(long, trailing: { Chip("Undecided").onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { box.width = $0 } }), width: 320)
+        #expect(box.width >= chipWidth - 0.5, "chip drawn \(box.width) of \(chipWidth)")
     }
 
-    /// In a Form, rows leave the padding to the form: a row is only as tall as its content or 44 pt.
+    /// In a Form, rows leave the padding to the form: the row loses exactly its own padding on each side.
     @Test func rowsInAListDropTheirPadding() {
         #expect(size(ListRow("Title").rowsInList()).height == Target.minimum)
-        #expect(size(ListRow("Title")).height > size(ListRow("Title").rowsInList()).height - 1)
+        let own = size(ListRow("Title", subtitle: "A line under it").fixedSize())
+        let inList = size(ListRow("Title", subtitle: "A line under it").rowsInList().fixedSize())
+        #expect(own.width - inList.width == 2 * Space.l, "\(own) vs \(inList)")
+        #expect(own.height > inList.height)
+    }
+
+    /// ListRowFrame pads its content as a row does and is at least 44 pt tall.
+    @Test func aBareRowFrameIsARow() {
+        let s = size(ListRowFrame { Color.clear.frame(width: 10, height: 10) }.fixedSize())
+        #expect(s.width == 10 + 2 * Space.l)
+        #expect(s.height == Target.minimum)
     }
 
     @Test func aStepperCanFormatItsValue() {
+        let format: (Int) -> String = { "\($0 / 60) min \($0 % 60) s" }
         let plain = size(StepperControl(value: .constant(90)).fixedSize()).width
-        let formatted = size(StepperControl(value: .constant(90), format: { "\($0 / 60) min \($0 % 60) s" }).fixedSize()).width
+        let formatted = size(StepperControl(value: .constant(90), format: format).fixedSize()).width
         #expect(formatted > plain)
+        #expect(StepperRow.spoken(90, format: format) == "1 min 30 s")
+        #expect(StepperRow.spoken(90, format: nil) == "90")
     }
+
+    /// VoiceOver hears "Done" on a done row and the row's own value otherwise.
+    @Test func aDoneRowSaysDone() {
+        #expect(DoneValue.spoken(true) == "Done")
+        #expect(DoneValue.spoken(false) == nil)
+    }
+
+    /// A field's outline: danger with an error (even while editing), the accent while editing, else the line.
+    @Test func aFieldOutlinesFocusAndError() {
+        #expect(FieldSurface.outline(error: nil, isFocused: false) == ThemeColor.line)
+        #expect(FieldSurface.outline(error: nil, isFocused: true) == ThemeColor.accent)
+        #expect(FieldSurface.outline(error: "Required", isFocused: true) == ThemeColor.danger)
+    }
+
+    #if !os(watchOS)
+    @Test func aDateRowKeepsItsRange() {
+        let range = Date(timeIntervalSince1970: 0)...Date(timeIntervalSince1970: 86400)
+        #expect(DateRow("Day", date: .constant(range.lowerBound), in: range).range == range)
+        #expect(DateRow("Day", date: .constant(.now)).range == nil)
+    }
+    #endif
 
     @Test func aRingIsItsSize() {
         #expect(size(ProgressRing(0.5)) == CGSize(width: ProgressRingMetrics.size, height: ProgressRingMetrics.size))
