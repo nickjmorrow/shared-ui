@@ -234,41 +234,103 @@ public struct DateRow: View {
     }
 }
 
-/// A row that picks one of a few values from a menu: the title at the start, the chosen value in the accent with an
-/// up-and-down chevron at the end.
+/// A row that picks one value: the title at the start, the chosen value in the accent with an up-and-down chevron at
+/// the end. A short list opens a menu with real checkmarks; a long one (more than 15 options, `sections`, or
+/// `.searchable()`) opens a searchable `OptionList`. `.optionImage` puts a symbol before each option and the value;
+/// `.keyHint("S")` draws a key cap after the title on the Mac, for a row a key opens.
 public struct PickerRow<Value: Hashable>: View {
     let title: String
-    let options: [Value]
-    let name: (Value) -> String
+    var source: OptionSource<Value>
+    var searchable = false
+    var keyHint: String?
     @Binding var selection: Value
+    @State private var isPresented = false
 
     public init(_ title: String, selection: Binding<Value>, options: [Value], name: @escaping (Value) -> String) {
         self.title = title
         _selection = selection
-        self.options = options
-        self.name = name
+        source = OptionSource(sections: [OptionSection(options: options)], label: name)
+    }
+
+    public init(_ title: String, selection: Binding<Value>, sections: [OptionSection<Value>], name: @escaping (Value) -> String) {
+        self.title = title
+        _selection = selection
+        source = OptionSource(sections: sections, label: name)
+    }
+
+    /// A symbol before each option's name and before the chosen value: a status glyph.
+    public func optionImage(_ image: @escaping (Value) -> String?) -> Self {
+        var copy = self
+        copy.source.image = image
+        return copy
+    }
+
+    /// Opens the searchable list however few the options.
+    public func searchable(_ searchable: Bool = true) -> Self {
+        var copy = self
+        copy.searchable = searchable
+        return copy
+    }
+
+    /// A key cap after the title on the Mac ("S" for Status), for a row the app opens with that key. Drawn only;
+    /// the app binds the key.
+    public func keyHint(_ key: String?) -> Self {
+        var copy = self
+        copy.keyHint = key
+        return copy
+    }
+
+    private var rowLabel: some View {
+        RowFrame(isSelected: false) {
+            HStack(spacing: Space.s) {
+                RowText(title: title, subtitle: nil)
+                #if os(macOS)
+                if let keyHint { KeyCap(keyHint) }
+                #endif
+            }
+            Spacer(minLength: Space.s)
+            HStack(spacing: Space.xs) {
+                if let image = source.image?(selection) { Image(systemName: image).imageScale(.small) }
+                Text(source.label(selection)).textRole(.callout, weight: .semibold)
+                Image(systemName: "chevron.up.chevron.down").textRole(.caption, weight: .semibold)
+            }
+            .foregroundStyle(ThemeColor.accent)
+        }
     }
 
     public var body: some View {
-        Menu {
-            Picker(title, selection: $selection) {
-                ForEach(options, id: \.self) { Text(name($0)).tag($0) }
-            }
-            .pickerStyle(.inline)
-        } label: {
-            RowFrame(isSelected: false) {
-                RowText(title: title, subtitle: nil)
-                Spacer(minLength: Space.s)
-                HStack(spacing: Space.xs) {
-                    Text(name(selection)).textRole(.callout, weight: .semibold)
-                    Image(systemName: "chevron.up.chevron.down").textRole(.caption, weight: .semibold)
-                }
-                .foregroundStyle(ThemeColor.accent)
+        Group {
+            if searchable || source.isLong {
+                Button { isPresented = true } label: { rowLabel }
+                    .popover(isPresented: $isPresented) { OptionList(title, selection: $selection, source: source) }
+            } else {
+                Menu {
+                    OptionMenu(title: title, selection: $selection, source: source)
+                } label: { rowLabel }
             }
         }
         .buttonStyle(.pressable)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
         .accessibilityLabel(title)
-        .accessibilityValue(name(selection))
+        .accessibilityValue(source.label(selection))
+    }
+}
+
+/// A key drawn as a small cap: a hint that a key does this, beside a row or in a toolbar.
+public struct KeyCap: View {
+    let key: String
+    public init(_ key: String) { self.key = key }
+    public var body: some View {
+        Text(key)
+            .textRole(.fine, weight: .semibold)
+            .monospaced()
+            .foregroundStyle(ThemeColor.dim)
+            .padding(.horizontal, Space.xs)
+            .frame(minWidth: 18, minHeight: 18)
+            .background(ThemeColor.field, in: RoundedRectangle(cornerRadius: Radius.xs, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: Radius.xs, style: .continuous).strokeBorder(ThemeColor.line, lineWidth: 1) }
+            .accessibilityHidden(true)
     }
 }
 

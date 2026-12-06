@@ -1028,3 +1028,47 @@ No API change. From Almanac:
 No API change. A `Notice` with an action puts it at the end of the text's line when there is room (a Mac window),
 and under the message when there isn't (a phone, or text that wraps), so a wide notice is no longer a tall box with
 its action alone on a line (Tend).
+
+## Moving from 0.6.10 to 0.7.0
+
+Dropdowns, filters and table controls, shared and restylable per app (the audit is in
+[design/controls/audit.md](../design/controls/audit.md), the look in `design/controls/a.html`).
+
+**What changes on screen with no code change.** Only in Sprig: its theme now has rounded, compact controls, so its
+`FilterChip`s and `SegmentedPill`s draw as rounded rectangles 28 pt tall instead of 32 pt capsules. A `FilterChip`
+with no `outline:` now takes the theme's control shape; every other theme's is still the capsule. On the Mac a
+`FilterChip` and a `MenuChip` are both 28 pt.
+
+**New**, each replacing something apps drew by hand:
+
+| Use | In place of |
+| --- | --- |
+| `MenuChip("Genre", selection: $genres, options:) { $0.name }`: a chip that opens a menu. A `Set` picks several (the menu stays open while you tick, and ends with Clear), an optional value picks one or none, a plain value with `resting:` picks one. `MenuChip(title, value:, isActive:) { menu }` takes a menu of your own | Haunt `MenuChip`, Stacks `Pill`, Ledger's filter `chip()`, Coinbox's accounts chip |
+| `FilterBar(count:, clear:) { chips } trailing: { SortMenu(…) }`: chips that scroll, the sort pinned at the end, the count and Clear under them. `.filterBarStyle(.inline)` puts it all on one line | Stacks `FilterBar`, Haunt's filter row, Ledger's filter bar, Sprig's `FilterBar` |
+| `SortMenu(selection:, options:, ascending:, resting:) { $0.name }`: "Recently added ↓" | Stacks' sort `Menu`, Haunt `SortChip` |
+| `Dropdown("Status", selection:, options:) { $0.name }`: a value you change, on the control ground. `.optionImage { $0.symbol }`; more than 15 options (or `sections:`, or `.searchable()`) open a searchable list | a raw `Picker` or a bare text `Menu` outside a form (Ledger quick add, Coinbox's account picker) |
+| `PickerRow` now takes `sections:`, `.optionImage`, `.searchable()` and `.keyHint("S")` (a key cap after the title on the Mac) | Ledger's property card rows, Coinbox `CategoryPicker`, Haunt's place picker |
+| `OptionList(title, selection:, sections:) { $0.name }`: the searchable list on its own, for a popover or sheet you present | Ledger's parent popover |
+| `.sharedTable()` on a SwiftUI `Table`: the card ground, the accent selection, stripes from the theme | `.scrollContentBackground(.hidden)` alone (Coinbox Register, Stacks BookTable, Haunt places) |
+| `SelectionBar(count:, onClear:) { actions }`: "3 selected · Approve · Delete" on the accent | Coinbox's selection header of bordered buttons |
+| `ColumnHeaderRow { ColumnHeader("Title", isSorted:, ascending:) { … } }` and `TableFooter("12 rows", note:)` over and under rows a list draws itself | Ledger's Mac list, which had no headers |
+| `CheckBox(isOn:, label:)`: a square check for a row's selection | the system `.checkbox` toggle (Coinbox), Cauldron's square check |
+| `SegmentedPill` takes `.segmentImage(iconOnly:) { symbol }`, `.controlSize(.small)` for a toolbar, and up to 12 options (more than five scroll) | a raw segmented `Picker` (Stacks and Ledger layout, Coinbox, Practice, Grimoire, Almanac) |
+| `CollapsibleSectionLabel(…).action("Add", systemImage: "plus") { … }` | Ledger `GroupHeader`, raw `DisclosureGroup`s (Practice) |
+| `FlowLayout { chips }`: chips that wrap | Sprig, Cauldron and Tend's own flow layouts |
+
+**Restyling, three layers, each over the one before:**
+
+1. The theme's `controls: ControlLook(shape:, density:, active:, resting:, indicator:, tableStripes:)` in
+   `Themes.swift`: `.capsule`, `.rounded` or `.square`; `.compact`, `.regular` or `.roomy`; on shows `.solid`,
+   `.soft`, `.outlined` or `.underline`; off is `.filled`, `.outlined` or `.plain`. Ask here for a change to an
+   app's theme, as with colors.
+2. A style for one kind of control, set high in the app or on one screen: `.menuChipStyle(_:)`,
+   `.dropdownStyle(_:)`, `.filterBarStyle(_:)`. Shared ones: `.themed` (the default), `.plain` (menu chip, no
+   ground), `.valueOnly` (dropdown), `.inline` (filter bar). An app's own style conforms to `MenuChipStyle` (or
+   `DropdownStyle`, `FilterBarStyle`) and draws the parts it is given; `.controlSurface(isActive:)` paints the
+   theme's ground for it. The control keeps its menu, its 44 pt target and what VoiceOver reads.
+3. `.controlLook { $0.density = .compact }` (or a whole `ControlLook`) on one view, for one toolbar.
+
+Moving over: replace the app's own chip-with-menu, filter row, sort menu and selection bar with these, delete the
+app's copies, and look at the screen in both appearances.

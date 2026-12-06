@@ -25,10 +25,14 @@ public struct SectionLabel: View {
 /// A section label you tap to fold its group away: the label and count with a chevron at the end that turns down
 /// when the group is open. `CollapsibleSectionLabel("Done", count: 12, isExpanded: $showDone)`, then
 /// `if showDone { RowGroup { … } }`.
+///
+/// `.action("Add to Todo", systemImage: "plus") { … }` puts an icon button at the end, beside the chevron: a group
+/// header's "+".
 public struct CollapsibleSectionLabel: View {
     let title: String
     let count: Int?
     @Binding var isExpanded: Bool
+    private var trailingAction: (label: String, systemImage: String, action: () -> Void)?
 
     public init(_ title: String, count: Int? = nil, isExpanded: Binding<Bool>) {
         self.title = title
@@ -36,7 +40,31 @@ public struct CollapsibleSectionLabel: View {
         _isExpanded = isExpanded
     }
 
+    /// An icon button at the end of the label, outside the part that folds: `label` is what VoiceOver reads.
+    public func action(_ label: String, systemImage: String, perform action: @escaping () -> Void) -> Self {
+        var copy = self
+        copy.trailingAction = (label, systemImage, action)
+        return copy
+    }
+
     public var body: some View {
+        HStack(spacing: Space.xs) {
+            toggle
+            if let trailingAction {
+                Button(action: trailingAction.action) {
+                    Image(systemName: trailingAction.systemImage)
+                        .textRole(.footnote, weight: .semibold)
+                        .foregroundStyle(ThemeColor.accent)
+                        .frame(minWidth: Target.minimum, minHeight: Target.minimum)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.pressable)
+                .accessibilityLabel(trailingAction.label)
+            }
+        }
+    }
+
+    private var toggle: some View {
         Button { withAnimation(Motion.standard) { isExpanded.toggle() } } label: {
             HStack(spacing: Space.s) {
                 SectionLabel(title, count: count)

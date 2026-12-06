@@ -11,16 +11,24 @@ import SwiftUI
 ///
 /// ```swift
 /// SegmentedPill("Status", selection: $status, options: Status.allCases) { $0.label }
+/// SegmentedPill("Layout", selection: $layout, options: [.list, .grid]) { $0.name }.segmentImage(iconOnly: true) { $0.symbol }
 /// ```
+/// The track takes the theme's control shape (`ControlLook.shape`). Six or more options scroll sideways, each segment
+/// as wide as its label. `.controlSize(.small)` is the toolbar size: the look's control height, no 44 pt minimum.
 public struct SegmentedPill<Value: Hashable>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.controlLook) private var look
+    @Environment(\.controlSize) private var controlSize
+    @Namespace private var thumbSpace
     let title: String
     @Binding var selection: Value
     let options: [Value]
     let label: (Value) -> String
+    private var image: ((Value) -> String)?
+    private var iconOnly = false
 
-    /// `options` must hold two to five values (`SegmentedPill.optionCount`); `label` names each one.
+    /// `options` must hold two to twelve values (`SegmentedPill.optionCount`); `label` names each one.
     public init(_ title: String, selection: Binding<Value>, options: [Value], label: @escaping (Value) -> String) {
         assert(Self.optionCount.contains(options.count), "SegmentedPill takes \(Self.optionCount) options, not \(options.count)")
         self.title = title
@@ -29,11 +37,73 @@ public struct SegmentedPill<Value: Hashable>: View {
         self.label = label
     }
 
+    /// A symbol in each segment. `iconOnly` draws the symbol alone; the label is still what VoiceOver reads.
+    public func segmentImage(iconOnly: Bool = false, _ image: @escaping (Value) -> String) -> Self {
+        var copy = self
+        copy.image = image
+        copy.iconOnly = iconOnly
+        return copy
+    }
+
+    /// Up to this many options share the track equally; more scroll.
+    public static var equalCount: Int { 5 }
+
+    private var isToolbar: Bool { ButtonMetrics.isSmall(controlSize) }
+    private var segmentHeight: CGFloat {
+        (isToolbar ? look.height : Target.minimum) - 2 * SegmentedPillMetrics.inset
+    }
+
+    private var trackShape: ControlShape { ControlShape(look.shape) }
+
     public var body: some View {
+        Group {
+            if options.count > Self.equalCount { scrolling } else { equal }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(title)
+        .sensoryFeedback(.selection, trigger: selection)
+    }
+
+    private var thumb: some View {
+        trackShape
+            .fill(ThemeColor.accent.soft(.mark))
+            .overlay { trackShape.strokeBorder(isEnabled ? ThemeColor.accent : ThemeColor.faint, lineWidth: 1) }
+    }
+
+    /// Six or more options: segments as wide as their labels in a row that scrolls, the thumb moving between them.
+    private var scrolling: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal) {
+                HStack(spacing: 0) {
+                    ForEach(Array(options.enumerated()), id: \.offset) { offset, option in
+                        segment(option, selected: option == selection)
+                            .padding(.horizontal, Space.xs)
+                            .frame(minWidth: segmentHeight * 1.6)
+                            .fixedSize()
+                            .background {
+                                if option == selection { thumb.matchedGeometryEffect(id: "thumb", in: thumbSpace) }
+                            }
+                            .id(offset)
+                    }
+                }
+                .padding(SegmentedPillMetrics.inset)
+                .animation(reduceMotion ? nil : Motion.standard, value: selection)
+            }
+            .scrollIndicators(.hidden)
+            .background(ThemeColor.field, in: trackShape)
+            .clipShape(trackShape)
+            .onChange(of: selection) {
+                guard let index = options.firstIndex(of: selection) else { return }
+                withAnimation(Motion.resolved(Motion.standard, reduceMotion: reduceMotion)) { proxy.scrollTo(index, anchor: .center) }
+            }
+        }
+    }
+
+    private var equal: some View {
         let index = options.firstIndex(of: selection)
         // Equal segments, so the thumb (one segment wide) sits exactly under the chosen label even when a long
         // label wraps at the accessibility sizes.
-        EqualSegments {
+        return EqualSegments {
             ForEach(Array(options.enumerated()), id: \.offset) { _, option in
                 segment(option, selected: option == selection)
             }
@@ -43,9 +113,7 @@ public struct SegmentedPill<Value: Hashable>: View {
             GeometryReader { geo in
                 if let index {
                     let width = SegmentedPillMetrics.thumbWidth(count: options.count, width: geo.size.width)
-                    Capsule(style: .circular)
-                        .fill(ThemeColor.accent.soft(.mark))
-                        .overlay { Capsule(style: .circular).strokeBorder(isEnabled ? ThemeColor.accent : ThemeColor.faint, lineWidth: 1) }
+                    thumb
                         .frame(width: width, height: max(0, geo.size.height - 2 * SegmentedPillMetrics.inset))
                         .offset(x: SegmentedPillMetrics.thumbOffset(index: index, count: options.count, width: geo.size.width),
                                 y: SegmentedPillMetrics.inset)
@@ -53,32 +121,33 @@ public struct SegmentedPill<Value: Hashable>: View {
                 }
             }
         }
-        .background(ThemeColor.field, in: Capsule(style: .circular))
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(title)
-        .sensoryFeedback(.selection, trigger: selection)
+        .background(ThemeColor.field, in: trackShape)
     }
 
     private func segment(_ option: Value, selected: Bool) -> some View {
         Button {
             selection = option
         } label: {
-            Text(label(option))
-                .textRole(.secondary, weight: selected ? .semibold : .regular)
+            HStack(spacing: Space.xs) {
+                if let image { Image(systemName: image(option)) }
+                if !iconOnly { Text(label(option)) }
+            }
+                .textRole(isToolbar ? .footnote : .secondary, weight: selected ? .semibold : .regular)
                 .foregroundStyle(!isEnabled ? ThemeColor.faint : selected ? ThemeColor.text : ThemeColor.dim)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .padding(.horizontal, Space.s)
                 .padding(.vertical, Space.xs)
-                .frame(maxWidth: .infinity, minHeight: Target.minimum - 2 * SegmentedPillMetrics.inset)
+                .frame(maxWidth: .infinity, minHeight: segmentHeight)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(label(option))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     /// How many options a pill takes.
-    public static var optionCount: ClosedRange<Int> { 2...5 }
+    public static var optionCount: ClosedRange<Int> { 2...12 }
 }
 
 /// Lays its children side by side at one width each, the track's width shared equally, all as tall as the tallest.

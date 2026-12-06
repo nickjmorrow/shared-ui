@@ -1,0 +1,199 @@
+import SwiftUI
+import Testing
+@testable import SharedUI
+
+/// The dropdowns, filters and table controls (0.7.0): the look a theme gives them, what they say, what they find,
+/// and that an app's own style is the one drawn.
+@MainActor
+struct ControlsTests {
+    var swatches: [(String, Swatch)] {
+        SharedTheme.all.flatMap { theme in [("\(theme.name) dark", theme.dark)] + (theme.light.map { [("\(theme.name) light", $0)] } ?? []) }
+    }
+
+    func size(_ view: some View, theme: SharedTheme = .midnightSun, width: CGFloat = 390) -> CGSize {
+        let root = view.sharedTheme(theme)
+        #if os(macOS)
+        return NSHostingController(rootView: root).sizeThatFits(in: CGSize(width: width, height: 10000))
+        #else
+        return UIHostingController(rootView: root).sizeThatFits(in: CGSize(width: width, height: 10000))
+        #endif
+    }
+
+    func laidOut(_ view: some View, theme: SharedTheme = .midnightSun, width: CGFloat = 390) {
+        let root = view.sharedTheme(theme)
+        #if os(macOS)
+        let host = NSHostingView(rootView: root)
+        host.frame = CGRect(x: 0, y: 0, width: width, height: 400)
+        host.layoutSubtreeIfNeeded()
+        #else
+        let host = UIHostingController(rootView: root)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: width, height: 400))
+        window.rootViewController = host
+        window.isHidden = false
+        host.view.layoutIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        #endif
+    }
+
+    // MARK: The look
+
+    @Test func eachActiveLookPaintsItsOwnWay() {
+        func look(_ active: ControlLook.Active, _ resting: ControlLook.Resting = .filled) -> ControlLook {
+            ControlLook(active: active, resting: resting)
+        }
+        #expect(ControlSurface.fill(isActive: true, isPressed: false, look: look(.solid)) == .accent)
+        #expect(ControlSurface.ink(isActive: true, look: look(.solid)) == .onAccent)
+        #expect(ControlSurface.ink(isActive: true, look: look(.soft)) == .accent)
+        #expect(ControlSurface.outline(isActive: true, look: look(.outlined)) == .accent)
+        #expect(ControlSurface.outline(isActive: true, look: look(.soft)) == nil)
+        #expect(ControlSurface.fill(isActive: true, isPressed: false, look: look(.underline)) == nil)
+        #expect(ControlSurface.fill(isActive: false, isPressed: false, look: look(.solid, .filled)) == .field)
+        #expect(ControlSurface.fill(isActive: false, isPressed: false, look: look(.solid, .outlined)) == nil)
+        #expect(ControlSurface.outline(isActive: false, look: look(.solid, .outlined)) == .line)
+        #expect(ControlSurface.fill(isActive: false, isPressed: true, look: look(.solid, .plain)) == .raised)
+        #expect(ControlSurface.ink(isActive: false, look: look(.solid)) == .text)
+    }
+
+    /// What a control's label is drawn in reads on what it sits on, in every theme: onAccent on the accent, the
+    /// accent (nudged by `softInk`) on its own tint over any ground, the text on the field.
+    @Test func controlLabelsReadInEveryTheme() {
+        for (name, swatch) in swatches {
+            #expect(swatch.onAccent.contrast(with: swatch.accent) >= 4.5, "\(name): solid control label")
+            for ground in [ColorRole.background, .bar, .card, .field] {
+                let tint = swatch.accent.blended(over: swatch[ground], opacity: SoftTint.mark.opacity)
+                let ink = swatch.softInk(swatch.accent, tint: .mark, over: [.background, .bar, .card, .field])
+                #expect(ink.contrast(with: tint) >= 4.5, "\(name): soft control label on its tint over \(ground)")
+            }
+            #expect(swatch.text.contrast(with: swatch.field) >= 4.5, "\(name): resting control label")
+        }
+    }
+
+    @Test func shapesRoundTheirOwnWay() {
+        #expect(ControlLook.Shape.capsule.radius(height: 32) == 16)
+        #expect(ControlLook.Shape.rounded.radius(height: 32) == Radius.control)
+        #expect(ControlLook.Shape.rounded.radius(height: 12) == 4)
+        for height: CGFloat in [22, 26, 28, 30, 32, 36] {
+            #expect(ControlLook.Shape.rounded.radius(height: height) <= height * 0.35, "a rounded control isn't a capsule at \(height)")
+        }
+        #expect(ControlLook.Shape.square.radius(height: 32) == Radius.xs)
+        #expect(ControlLook.Density.compact.height < ControlLook.Density.regular.height)
+        #expect(ControlLook.Density.regular.height < ControlLook.Density.roomy.height)
+    }
+
+    /// The proof that one design restyles: the two themes on the controls sheet differ in every part.
+    @Test func twoThemesDrawControlsDifferently() {
+        let stacks = SharedTheme.stacks.controls, sprig = SharedTheme.sprig.controls
+        #expect(stacks == .standard)
+        #expect(stacks.shape != sprig.shape && stacks.density != sprig.density && stacks.active != sprig.active)
+    }
+
+    @Test func aViewCanOverrideTheThemesLook() {
+        var values = EnvironmentValues()
+        values.sharedTheme = .sprig
+        #expect(values.controlLook.shape == .rounded)
+        values.controlLook = .standard
+        #expect(values.controlLook.shape == .capsule)
+        values.controlLookOverride = nil
+        values.sharedTheme = .stacks
+        #expect(values.controlLook == .standard)
+    }
+
+    // MARK: Menu chip and sort
+
+    @Test func aMenuChipSaysWhatIsChosen() {
+        let (value, more) = MenuChipSummary.of(["Poetry", "Fiction", "Essays"], in: ["Fiction", "Essays", "Poetry", "History"]) { $0 }
+        #expect(value == "Fiction" && more == 2)
+        #expect(MenuChipSummary.of(Set<String>(), in: ["Fiction"]) { $0 } == (nil, 0))
+        func config(_ value: String?, _ extra: Int, active: Bool) -> MenuChipStyleConfiguration {
+            MenuChipStyleConfiguration(title: "Genre", value: value, extraCount: extra, systemImage: nil, isActive: active,
+                                       indicator: nil, look: .standard)
+        }
+        #expect(config("Fiction", 2, active: true).summary == "Fiction +2")
+        #expect(config("Fiction", 0, active: true).summary == "Fiction")
+        #expect(config("Fiction", 2, active: false).summary == "Genre")
+        #expect(config(nil, 0, active: true).summary == "Genre")
+        #expect(SortMenu<String>.arrow(ascending: true) == "arrow.up" && SortMenu<String>.arrow(ascending: false) == "arrow.down")
+    }
+
+    /// An app's own `MenuChipStyle` is what draws the chip, and it is handed the chip's state.
+    @Test func anAppsMenuChipStyleIsTheOneDrawn() {
+        final class Seen { var configurations: [MenuChipStyleConfiguration] = [] }
+        struct Recording: MenuChipStyle {
+            let seen: Seen
+            func makeBody(configuration: Configuration) -> some View {
+                seen.configurations.append(configuration)
+                return Text(configuration.summary)
+            }
+        }
+        let seen = Seen()
+        laidOut(VStack {
+            MenuChip("Genre", value: "Fiction", extraCount: 1, isActive: true) { Button("Fiction") {} }
+        }.menuChipStyle(Recording(seen: seen)), theme: .sprig)
+        let last = seen.configurations.last
+        #expect(last?.summary == "Fiction +1")
+        #expect(last?.look.shape == .rounded, "the style is given the theme's look")
+    }
+
+    /// A chip is a whole target: 44 pt tall on iPhone, the Mac's control height there.
+    @Test func aMenuChipIsATarget() {
+        for theme in [SharedTheme.stacks, .sprig] {
+            let chip = size(MenuChip("Genre", isActive: false) { Button("Fiction") {} }, theme: theme)
+            #expect(chip.height >= FilterChip.hitHeight(.regular), "\(theme.name): \(chip.height)")
+        }
+    }
+
+    // MARK: Dropdown and long lists
+
+    @Test func aLongListFindsByNameAndDropsEmptyGroups() {
+        let source = OptionSource(sections: [OptionSection("Bills", options: ["Rent", "Utilities"]),
+                                             OptionSection("Everyday", options: ["Groceries", "Dining out", "Café"])],
+                                  label: { $0 })
+        #expect(source.filtered(by: "").count == 2)
+        let found = source.filtered(by: "cafe")
+        #expect(found.map(\.title) == ["Everyday"] && found.first?.options == ["Café"], "ignores case and accents")
+        #expect(source.filtered(by: "  rent ").first?.options == ["Rent"])
+        #expect(source.filtered(by: "zzz").isEmpty)
+        #expect(!source.isLong)
+        let long = OptionSource(sections: [OptionSection(options: Array(0...OptionSource<Int>.searchThreshold))], label: { "\($0)" })
+        #expect(long.isLong, "past the threshold a dropdown searches")
+    }
+
+    @Test func aDropdownUsesItsStyle() {
+        final class Seen { var value: String? }
+        struct Recording: DropdownStyle {
+            let seen: Seen
+            func makeBody(configuration: Configuration) -> some View {
+                seen.value = configuration.value
+                return Text(configuration.value)
+            }
+        }
+        let seen = Seen()
+        laidOut(Dropdown("Status", selection: .constant("Reading"), options: ["Want", "Reading", "Read"]) { $0.uppercased() }
+            .dropdownStyle(Recording(seen: seen)))
+        #expect(seen.value == "READING")
+    }
+
+    // MARK: Tables, segments and layout
+
+    @Test func aSelectionBarCounts() {
+        #expect(SelectionBar<EmptyView>.title(1) == "1 selected")
+        #expect(SelectionBar<EmptyView>.title(3) == "3 selected")
+        #if !os(macOS)
+        #expect(SelectionBar<EmptyView>.hit >= Target.minimum)
+        #endif
+    }
+
+    @Test func aSegmentedPillTakesUpToTwelveAndScrollsPastFive() {
+        #expect(SegmentedPill<Int>.optionCount.contains(6) && SegmentedPill<Int>.optionCount.contains(12))
+        #expect(SegmentedPill<Int>.equalCount == 5)
+    }
+
+    @Test func aFlowLayoutWraps() {
+        let flow = FlowLayout(spacing: 8, itemSpacing: 8)
+        let rows = flow.rows([CGSize(width: 50, height: 20), CGSize(width: 50, height: 30), CGSize(width: 50, height: 20)], width: 120)
+        #expect(rows.map(\.count) == [2, 1])
+        #expect(flow.rows([CGSize(width: 300, height: 20)], width: 120).first?.first?.size.width == 120, "a wide item gets the row")
+        let wrapped = size(FlowLayout { ForEach(0..<6) { _ in Color.clear.frame(width: 100, height: 20) } }, width: 230)
+        #expect(abs(wrapped.height - 76) < 0.5, "\(wrapped)")
+    }
+}

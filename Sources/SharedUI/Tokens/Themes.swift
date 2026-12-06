@@ -230,7 +230,10 @@ public extension SharedTheme {
             "topicLife": Extra(dark: RGB(0xE2855E), light: RGB(0xB34922)),
             "topicMaking": Extra(dark: RGB(0xD9B96A), light: RGB(0x8A6814)),
             "topicOther": Extra(dark: RGB(0x98989F), light: RGB(0x6B6B6E)),
-        ])
+        ],
+        // The system look's controls: rounded rectangles, compact, a soft outlined accent while on, as the controls
+        // sheet's second theme drew them (design/controls/a.html).
+        controls: ControlLook(shape: .rounded, density: .compact, active: .outlined, resting: .filled, indicator: .chevron))
 
     /// Tend: the system look (platform grounds, lines and text) with its Juice pick's colors (direction C, "One clear
     /// Keep", 5 Dec 2026): a leaf green accent, and its own status colors in both appearances. Every value as drawn

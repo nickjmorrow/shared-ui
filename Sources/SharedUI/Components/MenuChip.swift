@@ -1,0 +1,254 @@
+import SwiftUI
+
+#if !os(watchOS)
+// watchOS has no Menu or popover.
+
+/// What a menu chip's style is given to draw: the parts of its label and its state. The menu itself is the system's.
+public struct MenuChipStyleConfiguration {
+    /// What the chip filters by: "Genre", "Sort".
+    public let title: String
+    /// The first chosen value while the filter is in use ("Fiction"), else nil.
+    public let value: String?
+    /// How many more values are chosen beyond `value`: the "+2".
+    public let extraCount: Int
+    public let systemImage: String?
+    /// true while the filter narrows what is shown.
+    public let isActive: Bool
+    /// The symbol that says it opens a menu, from the look; nil for none.
+    public let indicator: String?
+    public let look: ControlLook
+
+    /// What the chip says: the title when off; when on, the value and "+N" ("Fiction +2"), or the title where no
+    /// value is given.
+    public var summary: String {
+        guard isActive, let value else { return title }
+        return extraCount > 0 ? "\(value) +\(extraCount)" : value
+    }
+}
+
+/// How a menu chip draws its label. Set one for a whole app or screen with `.menuChipStyle(_:)`; the chip keeps its
+/// menu, its tap area and what it says to VoiceOver whatever the style draws.
+@MainActor @preconcurrency
+public protocol MenuChipStyle {
+    associatedtype Body: View
+    typealias Configuration = MenuChipStyleConfiguration
+    @ViewBuilder func makeBody(configuration: Configuration) -> Body
+}
+
+/// The default: the summary and the indicator on the theme's control surface (`ControlLook`).
+public struct ThemedMenuChipStyle: MenuChipStyle {
+    public init() {}
+    public func makeBody(configuration: Configuration) -> some View {
+        MenuChipLabel(configuration: configuration)
+    }
+}
+
+/// Only the title and value in the accent with a chevron, no ground: a menu inside a toolbar or a sentence.
+public struct PlainMenuChipStyle: MenuChipStyle {
+    public init() {}
+    public func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: Space.xs) {
+            if let image = configuration.systemImage { Image(systemName: image).imageScale(.small) }
+            Text(configuration.summary).lineLimit(1)
+            if let indicator = configuration.indicator { Image(systemName: indicator).imageScale(.small).fontWeight(.semibold) }
+        }
+        .modifier(RoleFont(style: .subheadline, weight: .semibold))
+        .foregroundStyle(ThemeColor.accent)
+        .frame(minHeight: configuration.look.height)
+    }
+}
+
+public extension MenuChipStyle where Self == ThemedMenuChipStyle {
+    static var themed: ThemedMenuChipStyle { ThemedMenuChipStyle() }
+}
+
+public extension MenuChipStyle where Self == PlainMenuChipStyle {
+    static var plain: PlainMenuChipStyle { PlainMenuChipStyle() }
+}
+
+struct MenuChipLabel: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let configuration: MenuChipStyleConfiguration
+
+    var body: some View {
+        HStack(spacing: Space.xs) {
+            if let image = configuration.systemImage { Image(systemName: image).imageScale(.small) }
+            Text(configuration.summary)
+                .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                .monospacedDigit()
+            if let indicator = configuration.indicator {
+                Image(systemName: indicator).imageScale(.small).fontWeight(.semibold)
+            }
+        }
+        .modifier(RoleFont(style: .subheadline, weight: configuration.isActive ? .semibold : .regular))
+        .controlSurface(isActive: configuration.isActive)
+    }
+}
+
+/// A chip that opens a menu: a filter you narrow by ("Genre", "Within 30 min"), a sort, a status. Pick one value or
+/// several; the chip shows what is chosen ("Fiction +2") and lights up while it narrows what is shown. Put a row of
+/// them in a `FilterBar`. The look comes from the theme's `controls`, a `.menuChipStyle(_:)`, or both.
+///
+/// ```swift
+/// MenuChip("Genre", selection: $genres, options: Genre.allCases) { $0.name }        // several
+/// MenuChip("Within", selection: $minutes, options: [10, 20, 30]) { "\($0) min" }     // one, or none
+/// MenuChip("Status", value: status.name, isActive: status != .all) { …menu content… }
+/// ```
+public struct MenuChip<Content: View>: View {
+    @Environment(\.menuChipStyle) private var style
+    @Environment(\.controlLook) private var look
+    @Environment(\.controlSize) private var controlSize
+    let title: String
+    let value: String?
+    let extraCount: Int
+    let systemImage: String?
+    let isActive: Bool
+    var trailingImage: String?
+    let content: Content
+
+    /// A chip with a menu of your own. `value` is what it shows while `isActive`.
+    public init(_ title: String, systemImage: String? = nil, value: String? = nil, extraCount: Int = 0, isActive: Bool,
+                @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.systemImage = systemImage
+        self.value = value
+        self.extraCount = extraCount
+        self.isActive = isActive
+        self.content = content()
+    }
+
+    /// A chip with its own trailing symbol in place of the look's indicator: a sort's arrow.
+    init(_ title: String, systemImage: String?, isActive: Bool, trailingImage: String, @ViewBuilder content: () -> Content) {
+        self.init(title, systemImage: systemImage, isActive: isActive, content: content)
+        self.trailingImage = trailingImage
+    }
+
+    var configuration: MenuChipStyleConfiguration {
+        MenuChipStyleConfiguration(title: title, value: value, extraCount: extraCount, systemImage: systemImage,
+                                   isActive: isActive, indicator: trailingImage ?? look.indicator.systemImage, look: look)
+    }
+
+    public var body: some View {
+        Menu {
+            content
+        } label: {
+            Group {
+                if let style { style.makeBody(configuration) } else { MenuChipLabel(configuration: configuration) }
+            }
+                .frame(minHeight: FilterChip.hitHeight(controlSize))
+                .contentShape(Rectangle())
+        }
+        .menuStyle(.button)
+        .buttonStyle(.pressable)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(title)
+        .accessibilityValue(isActive ? configuration.summary : "Any")
+        .accessibilityAddTraits(isActive ? .isSelected : [])
+    }
+}
+
+/// The text a menu chip reads for a chosen set: the first chosen value in the order of `options`, and how many more.
+enum MenuChipSummary {
+    static func of<Value: Hashable>(_ chosen: Set<Value>, in options: [Value], label: (Value) -> String) -> (String?, Int) {
+        guard let first = options.first(where: chosen.contains) else { return (nil, 0) }
+        return (label(first), chosen.count - 1)
+    }
+}
+
+public extension MenuChip where Content == MenuChipOptions {
+    /// Choose any number of `options`. The menu stays open while you tick (where the platform allows) and ends with
+    /// "Clear" once something is chosen.
+    init<Value: Hashable>(_ title: String, systemImage: String? = nil, selection: Binding<Set<Value>>, options: [Value],
+                          label: @escaping (Value) -> String) {
+        let (value, extra) = MenuChipSummary.of(selection.wrappedValue, in: options, label: label)
+        self.init(title, systemImage: systemImage, value: value, extraCount: extra, isActive: !selection.wrappedValue.isEmpty) {
+            MenuChipOptions(items: options.map { option in
+                MenuChipOptions.Item(id: AnyHashable(option), label: label(option),
+                                     isOn: selection.wrappedValue.contains(option)) {
+                    selection.wrappedValue.formSymmetricDifference([option])
+                }
+            }, keepsOpen: true, clear: selection.wrappedValue.isEmpty ? nil : { selection.wrappedValue = [] })
+        }
+    }
+
+    /// Choose one of `options`, or none: `nil` is "any" and the chip is off. `noneLabel` names the item that clears it.
+    init<Value: Hashable>(_ title: String, systemImage: String? = nil, selection: Binding<Value?>, options: [Value],
+                          noneLabel: String = "Any", label: @escaping (Value) -> String) {
+        let current = selection.wrappedValue
+        self.init(title, systemImage: systemImage, value: current.map(label), isActive: current != nil) {
+            MenuChipOptions(items: [MenuChipOptions.Item(id: AnyHashable("none"), label: noneLabel, isOn: current == nil) {
+                selection.wrappedValue = nil
+            }] + options.map { option in
+                MenuChipOptions.Item(id: AnyHashable(option), label: label(option), isOn: current == option) {
+                    selection.wrappedValue = option
+                }
+            }, keepsOpen: false, clear: nil)
+        }
+    }
+
+    /// Choose one of `options`, always one: the chip is on whenever the choice isn't `resting` (a sort, a range with a
+    /// default). The chip shows the choice, never the title, once it is on.
+    init<Value: Hashable>(_ title: String, systemImage: String? = nil, selection: Binding<Value>, options: [Value],
+                          resting: Value? = nil, label: @escaping (Value) -> String) {
+        let current = selection.wrappedValue
+        let active = resting.map { $0 != current } ?? false
+        self.init(title, systemImage: systemImage, value: label(current), isActive: active) {
+            MenuChipOptions(items: options.map { option in
+                MenuChipOptions.Item(id: AnyHashable(option), label: label(option), isOn: current == option) {
+                    selection.wrappedValue = option
+                }
+            }, keepsOpen: false, clear: nil)
+        }
+    }
+}
+
+/// A menu's options with real checkmarks, as a menu chip draws them.
+public struct MenuChipOptions: View {
+    struct Item: Identifiable {
+        let id: AnyHashable
+        let label: String
+        let isOn: Bool
+        let action: () -> Void
+    }
+
+    let items: [Item]
+    let keepsOpen: Bool
+    let clear: (() -> Void)?
+
+    public var body: some View {
+        ForEach(items) { item in
+            Button(action: item.action) {
+                if item.isOn { Label(item.label, systemImage: "checkmark") } else { Text(item.label) }
+            }
+            #if os(iOS)
+            .menuActionDismissBehavior(keepsOpen ? .disabled : .automatic)
+            #endif
+            .accessibilityAddTraits(item.isOn ? .isSelected : [])
+        }
+        if let clear {
+            Divider()
+            Button("Clear", role: .destructive, action: clear)
+        }
+    }
+}
+
+struct AnyMenuChipStyle: @unchecked Sendable {
+    private let make: @MainActor (MenuChipStyleConfiguration) -> AnyView
+    @MainActor init<Style: MenuChipStyle>(_ style: Style) { make = { AnyView(style.makeBody(configuration: $0)) } }
+    @MainActor func makeBody(_ configuration: MenuChipStyleConfiguration) -> AnyView { make(configuration) }
+}
+
+extension EnvironmentValues {
+    @Entry var menuChipStyle: AnyMenuChipStyle?
+}
+
+public extension View {
+    /// Draws every `MenuChip` (and `SortMenu` chip) below with `style`.
+    func menuChipStyle<Style: MenuChipStyle>(_ style: Style) -> some View {
+        environment(\.menuChipStyle, AnyMenuChipStyle(style))
+    }
+}
+#endif

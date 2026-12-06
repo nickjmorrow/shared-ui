@@ -25,13 +25,14 @@ public struct FilterChip: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.sharedTheme) private var theme
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.controlLook) private var controlLook
     let title: String
     let systemImage: String?
     let trailingSystemImage: String?
     let detail: String?
     let isOn: Bool
     let look: Look
-    let outline: Outline
+    let outline: Outline?
     let strikesWhenOff: Bool
     let action: @MainActor () -> Void
     private var longPress: (label: String, action: @MainActor () -> Void)?
@@ -41,7 +42,7 @@ public struct FilterChip: View {
     /// search term a tap removes, "chevron.down" on a chip that opens a menu. `strikesWhenOff` strikes the title
     /// through and dims it when off, for a chip that hides things.
     public init(_ title: String, systemImage: String? = nil, trailingSystemImage: String? = nil, detail: String? = nil,
-                isOn: Bool, look: Look = .solid, outline: Outline = .capsule, strikesWhenOff: Bool = false,
+                isOn: Bool, look: Look = .solid, outline: Outline? = nil, strikesWhenOff: Bool = false,
                 action: @escaping @MainActor () -> Void) {
         self.title = title
         self.systemImage = systemImage
@@ -143,11 +144,19 @@ public struct FilterChip: View {
         return tintColor.map { AnyShapeStyle($0.color) } ?? AnyShapeStyle(ThemeColor.accent)
     }
 
+    /// The outline: the one asked for, else the theme's control shape (`ControlLook.shape`).
     private var shape: AnyShape {
         // A wrapped title in a capsule loses its corners, so big text gets a rounded rectangle.
-        outline == .rounded || typeSize.isAccessibilitySize
-            ? AnyShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous)) : AnyShape(Capsule(style: .circular))
+        if typeSize.isAccessibilitySize { return AnyShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous)) }
+        switch outline {
+        case .capsule: return AnyShape(Capsule(style: .circular))
+        case .rounded: return AnyShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+        case nil: return AnyShape(ControlShape(controlLook.shape))
+        }
     }
+
+    /// The drawn height: the theme's control height, or the small size's.
+    private var drawnHeight: CGFloat { ButtonMetrics.isSmall(controlSize) ? Self.height(controlSize) : controlLook.height }
 
     private var label: some View {
         HStack(spacing: Space.xs) {
@@ -163,7 +172,7 @@ public struct FilterChip: View {
         .foregroundStyle(labelStyle)
         .padding(.horizontal, Space.m)
         .padding(.vertical, Space.xs)
-        .frame(minHeight: Self.height(controlSize))
+        .frame(minHeight: drawnHeight)
         .background(isClear ? AnyShapeStyle(.clear) : fill, in: shape)
         .overlay { if look == .outlined { shape.stroke(border, lineWidth: 1) } }
         .frame(minHeight: Self.hitHeight(controlSize))

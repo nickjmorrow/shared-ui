@@ -68,12 +68,13 @@ public extension SharedTheme {
     /// the window's, so a dark screen of cards needs the edge to show them (Hecate).
     static func system(name: String, dark: Accent, light: Accent, titleDesign: TitleDesign = .standard,
                        figureDesign: TitleDesign = .standard, extras: [String: Extra] = [:],
-                       cardStyle: CardStyle = .flat) -> SharedTheme {
+                       cardStyle: CardStyle = .flat, controls: ControlLook = .standard) -> SharedTheme {
         var darkSwatch = systemDark, lightSwatch = systemLight
         (darkSwatch.accent, darkSwatch.accentBright, darkSwatch.onAccent) = (dark.accent, dark.bright, dark.onAccent)
         (lightSwatch.accent, lightSwatch.accentBright, lightSwatch.onAccent) = (light.accent, light.bright, light.onAccent)
         return SharedTheme(name: name, dark: darkSwatch, light: lightSwatch, titleDesign: titleDesign,
-                           figureDesign: figureDesign, extras: extras, systemRoles: platformRoles, cardStyle: cardStyle)
+                           figureDesign: figureDesign, extras: extras, systemRoles: platformRoles, cardStyle: cardStyle,
+                           controls: controls)
     }
 
     /// iOS's standard dark values for the platform roles, with secondary and faint text strengthened to pass the

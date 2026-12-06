@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shared SwiftUI Design System — Stacks &amp; Sprig Component Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   BASE RESET & SHARED DESIGN SYSTEM TOKENS
+   ========================================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* Spacing scale (pt): 2, 4, 8, 12, 16, 24, 32 only */
+  --sp-2: 2px;
+  --sp-4: 4px;
+  --sp-8: 8px;
+  --sp-12: 12px;
+  --sp-16: 16px;
+  --sp-24: 24px;
+  --sp-32: 32px;
+
+  /* Radii (pt): 2, 4, 6, 10, 12, 20 */
+  --rad-2: 2px;
+  --rad-4: 4px;
+  --rad-6: 6px;
+  --rad-10: 10px;
+  --rad-12: 12px;
+  --rad-20: 20px;
+
+  /* Motion: quick, never bouncy */
+  --dur-press: 150ms;
+  --dur-std: 280ms;
+  --ease-std: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+  /* Fonts */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --font-serif: "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
+}
+
+html, body {
+  min-height: 100%;
+  background: #0F0A07;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================
+   THEME A: STACKS (Dark Reading App)
+   ========================================================= */
+.theme-stacks {
+  --color-background: #0F0A07;
+  --color-bar: #130D08;
+  --color-card: #171009;
+  --color-field: #1D150C;
+  --color-raised: #231A10;
+  --color-line: #35281A;
+  --color-text: #BEA27A;
+  --color-dim: #927F5E;
+  --color-faint: #6D5E4C;
+  --color-accent: #C98A35;
+  --color-accentBright: #D49A4A;
+  --color-onAccent: #0F0A07;
+  --color-done: #9DB07A;
+  --color-danger: #E0806A;
+
+  /* Theme-specific geometry & surface tokens */
+  --font-title: var(--font-serif);
+  --chip-radius: var(--rad-20);
+  --control-radius: var(--rad-20);
+  --chip-inactive-bg: transparent;
+  --chip-inactive-border: var(--color-line);
+  --chip-active-bg: var(--color-accent);
+  --chip-active-border: var(--color-accent);
+  --chip-active-text: var(--color-onAccent);
+  --seg-thumb-bg: rgba(201, 138, 53, 0.18);
+  --seg-thumb-border: var(--color-accent);
+  --menu-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  --row-alt-bg: rgba(35, 26, 16, 0.45);
+  --row-sel-bg: rgba(201, 138, 53, 0.18);
+  --density-pad-y: 8px;
+  --density-pad-x: 12px;
+  --table-row-h: 38px;
+}
+
+/* =========================================================
+   THEME B: SPRIG (Light System-Look App)
+   ========================================================= */
+.theme-sprig {
+  --color-background: #FFFFFF;
+  --color-bar: #F6F6F6;
+  --color-card: #F2F2F7;
+  --color-field: #EEEEF0;
+  --color-raised: #E5E5EA;
+  --color-line: #C6C6C8;
+  --color-text: #000000;
+  --color-dim: #6B6B6E;
+  --color-faint: #8E8E93;
+  --color-accent: #1F6F62;
+  --color-accentBright: #14594E;
+  --color-onAccent: #FFFFFF;
+  --color-done: #207E39;
+  --color-danger: #D70015;
+
+  /* Theme-specific geometry & surface tokens */
+  --font-title: var(--font-sans);
+  --chip-radius: var(--rad-10);
+  --control-radius: var(--rad-10);
+  --chip-inactive-bg: var(--color-field);
+  --chip-inactive-border: var(--color-line);
+  --chip-active-bg: rgba(31, 111, 98, 0.12);
+  --chip-active-border: rgba(31, 111, 98, 0.35);
+  --chip-active-text: var(--color-accent);
+  --seg-thumb-bg: rgba(31, 111, 98, 0.18);
+  --seg-thumb-border: var(--color-accent);
+  --menu-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  --row-alt-bg: rgba(242, 242, 247, 0.7);
+  --row-sel-bg: rgba(31, 111, 98, 0.14);
+  --density-pad-y: 6px;
+  --density-pad-x: 10px;
+  --table-row-h: 34px;
+}
+
+/* =========================================================
+   SIDE-BY-SIDE SHEET LAYOUT
+   ========================================================= */
+.sheet-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1440px;
+  margin: 0 auto;
+  min-height: 100vh;
+}
+
+.theme-column {
+  background: var(--color-background);
+  color: var(--color-text);
+  padding: var(--sp-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-24);
+  min-width: 0;
+}
+
+.theme-sprig {
+  border-left: 1px solid var(--color-line);
+}
+
+/* =========================================================
+   TYPOGRAPHY ROLES
+   ========================================================= */
+.sheet-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-12);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.sheet-title {
+  font-family: var(--font-title);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--color-text);
+}
+
+.sheet-subtitle {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-dim);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-12);
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-8);
+}
+
+/* SectionLabel (existing component) */
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-dim);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-8);
+}
+
+.section-label .count {
+  color: var(--color-faint);
+  font-weight: 600;
+}
+
+.component-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.sub-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-dim);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  margin-bottom: var(--sp-4);
+}
+
+.state-caption {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--color-dim);
+}
+
+/* =========================================================
+   SWATCHES (COLOR ROLES)
+   ========================================================= */
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-8);
+}
+
+.swatch-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+  min-width: 0;
+}
+
+.swatch-box {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--rad-4);
+  border: 1px solid var(--color-line);
+  flex-shrink: 0;
+  transform: scale(1);
+  transition: transform 200ms var(--ease-std);
+}
+
+.swatch-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.swatch-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.swatch-hex {
+  font-size: 11px;
+  color: var(--color-dim);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* =========================================================
+   CARDS & SURFACES
+   ========================================================= */
+.card {
+  background: var(--color-card);
+  border-radius: var(--rad-12);
+  padding: var(--sp-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-12);
+}
+
+.card-tight {
+  background: var(--color-card);
+  border-radius: var(--rad-12);
+  padding: var(--sp-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+}
+
+.platform-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-12);
+  align-items: start;
+}
+
+.platform-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-dim);
+  margin-bottom: var(--sp-8);
+}
+
+/* =========================================================
+   ICONS
+   ========================================================= */
+.ico {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.ico-sm {
+  width: 12px;
+  height: 12px;
+}
+
+.ico-lg {
+  width: 16px;
+  height: 16px;
+}
+
+/* =========================================================
+   1. PULL-DOWN FILTER CHIP (FilterChip / PullDownFilterChip)
+   ========================================================= */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-8);
+}
+
+/* 44pt tap target wrapper on iPhone for 32pt chip */
+.hit-44 {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.filter-chip {
+  height: 32px;
+  padding: 0 var(--sp-12);
+  border-radius: var(--chip-radius);
+  border: 1px solid var(--chip-inactive-border);
+  background: var(--chip-inactive-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: background var(--dur-press) var(--ease-std),
+              border-color var(--dur-press) var(--ease-std),
+              color var(--dur-press) var(--ease-std),
+              transform var(--dur-press) var(--ease-std);
+}
+
+.filter-chip.mac {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.filter-chip:hover {
+  background: var(--color-raised);
+}
+
+.filter-chip:active,
+.filter-chip.is-pressed {
+  background: var(--color-raised);
+  transform: scale(0.98);
+}
+
+.filter-chip.is-active {
+  background: var(--chip-active-bg);
+  border-color: var(--chip-active-border);
+  color: var(--chip-active-text);
+}
+
+.filter-chip.is-active:hover {
+  filter: brightness(1.06);
+}
+
+.filter-chip .chevron {
+  transition: transform 180ms var(--ease-std);
+}
+
+.filter-chip.is-open .chevron {
+  transform: rotate(180deg);
+}
+
+/* Popover / Pull-down Menu */
+.menu-surface {
+  background: var(--color-raised);
+  border: 1px solid var(--color-line);
+  border-radius: var(--rad-10);
+  box-shadow: var(--menu-shadow);
+  padding: var(--sp-4);
+  min-width: 184px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-8);
+  padding: var(--density-pad-y) var(--density-pad-x);
+  border-radius: var(--rad-6);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-press) var(--ease-std);
+}
+
+.menu-item.mac {
+  font-size: 12px;
+  padding: 5px 8px;
+}
+
+.menu-item:hover,
+.menu-item.is-focused {
+  background: var(--color-field);
+}
+
+.menu-item.is-selected {
+  font-weight: 600;
+}
+
+.menu-item-left {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-8);
+}
+
+.menu-check {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-accent);
+}
+
+.menu-divider {
+  height: 1px;
+  background: var(--color-line);
+  margin: var(--sp-4) var(--sp-4);
+}
+
+.keycap {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-dim);
+  background: var(--color-field);
+  border: 1px solid var(--color-line);
+  border-radius: var(--rad-4);
+  padding: 1px 5px;
+  line-height: 1.3;
+  font-family: var(--font-sans);
+}
+
+/* =========================================================
+   2. FILTER BAR (FilterBar)
+   ========================================================= */
+.filter-bar-shell {
+  background: var(--color-bar);
+  border: 1px solid var(--color-line);
+  border-radius: var(--rad-12);
+  padding: var(--sp-8) var(--sp-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+}
+
+.filter-bar-track {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+  min-width: 0;
+}
+
+.filter-bar-scroll {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 0;
+  padding-right: var(--sp-8);
+  mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+}
+
+.filter-bar-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-bar-pinned {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+  flex-shrink: 0;
+  padding-left: var(--sp-8);
+  border-left: 1px solid var(--color-line);
+}
+
+.filter-bar-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--color-dim);
+}
+
+.text-btn {
+  background: transparent;
+  border: none;
+  color: var(--color-accent);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: var(--rad-4);
+  transition: opacity var(--dur-press) var(--ease-std);
+}
+
+.text-btn:hover {
+  opacity: 0.8;
+}
+
+/* =========================================================
+   3. DROPDOWN (DropdownMenu & PickerRow)
+   ========================================================= */
+.dropdown-btn {
+  height: 36px;
+  padding: 0 var(--sp-12);
+  border-radius: var(--rad-10);
+  border: 1px solid var(--color-line);
+  background: var(--color-field);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-12);
+  cursor: pointer;
+  min-width: 196px;
+  transition: background var(--dur-press) var(--ease-std), transform var(--dur-press) var(--ease-std);
+}
+
+.dropdown-btn.mac {
+  height: 28px;
+  font-size: 12px;
+  min-width: 176px;
+}
+
+.dropdown-btn:hover,
+.dropdown-btn.is-pressed {
+  background: var(--color-raised);
+}
+
+.dropdown-btn:active {
+  transform: scale(0.98);
+}
+
+.dropdown-label {
+  color: var(--color-dim);
+  font-weight: 400;
+}
+
+.dropdown-val {
+  color: var(--color-accent);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+/* PickerRow inside Settings Card */
+.settings-card {
+  background: var(--color-card);
+  border-radius: var(--rad-12);
+  border: 1px solid var(--color-line);
+  overflow: hidden;
+}
+
+.picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: var(--sp-8) var(--sp-16);
+  border-bottom: 1px solid var(--color-line);
+  cursor: pointer;
+  transition: background var(--dur-press) var(--ease-std);
+}
+
+.picker-row:last-child {
+  border-bottom: none;
+}
+
+.picker-row:hover {
+  background: var(--color-raised);
+}
+
+.picker-row-title {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--color-text);
+}
+
+.picker-row-val {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+/* =========================================================
+   4. SEARCHABLE OPTION LIST (SearchField + Sheet / Popover)
+   ========================================================= */
+.search-field {
+  height: 36px;
+  background: var(--color-field);
+  border: 1px solid var(--color-line);
+  border-radius: var(--rad-10);
+  padding: 0 var(--sp-12);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+  color: var(--color-dim);
+}
+
+.search-field.mac {
+  height: 28px;
+  padding: 0 var(--sp-8);
+}
+
+.search-field input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  width: 100%;
+}
+
+.search-field.mac input {
+  font-size: 12px;
+}
+
+.search-field input::placeholder {
+  color: var(--color-dim);
+}
+
+.option-popover {
+  background: var(--color-raised);
+  border: 1px solid var(--color-line);
+  border-radius: var(--rad-12);
+  box-shadow: var(--menu-shadow);
+  padding: var(--sp-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+}
+
+.option-sheet {
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: var(--rad-20);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet-grabber {
+  width: 36px;
+  height: 4px;
+  border-radius: var(--rad-2);
+  background: var(--color-faint);
+  margin: var(--sp-8) auto var(--sp-4);
+}
+
+.sheet-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-4) var(--sp-16) var(--sp-12);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.sheet-topbar-title {
+  font-family: var(--font-title);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.option-sheet-body {
+  padding: var(--sp-12) var(--sp-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+}
+
+.option-list {
+  max-height: 196px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.option-group-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-dim);
+  padding: var(--sp-8) var(--sp-8) var(--sp-2);
+}
+
+.option-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--density-pad-y) var(--sp-8);
+  border-radius: var(--rad-6);
+  font-size: 13px;
+  color: var(--color-text);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  transition: background var(--dur-press) var(--ease-std);
+}
+
+.option-row:hover {
+  background: var(--color-field);
+}
+
+.option-row.is-selected {
+  background: var(--row-sel-bg);
+  font-weight: 600;
+}
+
+/* =========================================================
+   5. SORT MENU (SortMenu)
+   ========================================================= */
+.sort-control {
+  height: 32px;
+  padding: 0 var(--sp-12);
+  border-radius: var(--control-radius);
+  border: 1px solid var(--color-line);
+  background: var(--color-field);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--dur-press) var(--ease-std), transform var(--dur-press) var(--ease-std);
+}
+
+.sort-control.mac {
+  height: 28px;
+  font-size: 12px;
+  padding: 0 10px;
+}
+
+.sort-control.is-active {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.sort-control:hover {
+  background: var(--color-raised);
+}
+
+.sort-control:active {
+  transform: scale(0.98);
+}
+
+/* =========================================================
+   6. TABLE CONTROLS (MAC) (DataTable & TableSelectionBar)
+   ========================================================= */
+.table-shell {
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: var(--rad-12);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.data-table thead {
+  background: var(--color-bar);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.data-table th {
+  text-align: left;
+  padding: var(--sp-8) var(--sp-12);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-dim);
+  user-select: none;
+  cursor: pointer;
+}
+
+.data-table th.is-sorted {
+  color: var(--color-text);
+}
+
+.data-table th.num,
+.data-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table tbody tr {
+  height: var(--table-row-h);
+  border-bottom: 1px solid var(--color-line);
+  cursor: pointer;
+  transition: background var(--dur-press) var(--ease-std);
+}
+
+.data-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.data-table tbody tr:nth-child(even) {
+  background: var(--row-alt-bg);
+}
+
+.data-table tbody tr:hover {
+  background: var(--color-raised);
+}
+
+.data-table tbody tr.is-selected {
+  background: var(--row-sel-bg);
+}
+
+.data-table td {
+  padding: 0 var(--sp-12);
+  color: var(--color-text);
+}
+
+.data-table td.dim {
+  color: var(--color-dim);
+}
+
+.table-check {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--rad-4);
+  border: 1px solid var(--color-line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-field);
+  color: var(--color-onAccent);
+}
+
+.is-selected .table-check {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* TableSelectionBar */
+.selection-bar {
+  background: var(--color-accent);
+  color: var(--color-onAccent);
+  padding: var(--sp-8) var(--sp-12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-8);
+  font-size: 12px;
+  font-weight: 600;
+  flex-wrap: wrap;
+}
+
+.selection-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-12);
+}
+
+.sel-action-btn {
+  background: transparent;
+  border: none;
+  color: var(--color-onAccent);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: 2px 4px;
+  border-radius: var(--rad-4);
+}
+
+.sel-action-btn:hover {
+  opacity: 0.8;
+}
+
+.table-footer {
+  background: var(--color-bar);
+  border-top: 1px solid var(--color-line);
+  padding: var(--sp-8) var(--sp-12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--color-dim);
+}
+
+/* EmptyState (existing component) */
+.empty-state {
+  background: var(--color-bar);
+  border: 1px dashed var(--color-line);
+  border-radius: var(--rad-12);
+  padding: var(--sp-24) var(--sp-16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--sp-8);
+}
+
+.empty-state-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.empty-state-sub {
+  font-size: 13px;
+  color: var(--color-dim);
+}
+
+/* Secondary button (existing component) */
+.btn-secondary {
+  height: 32px;
+  padding: 0 var(--sp-16);
+  border-radius: var(--control-radius);
+  border: 1px solid var(--color-line);
+  background: var(--color-raised);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  transition: background var(--dur-press) var(--ease-std), transform var(--dur-press) var(--ease-std);
+}
+
+.btn-secondary:hover {
+  border-color: var(--color-accent);
+}
+
+.btn-secondary:active {
+  transform: scale(0.98);
+}
+
+/* Primary button (signature synchronized press) */
+.btn-primary {
+  height: 36px;
+  padding: 0 var(--sp-16);
+  border-radius: var(--control-radius);
+  border: none;
+  background: var(--color-accent);
+  color: var(--color-onAccent);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-8);
+  transition: background var(--dur-press) var(--ease-std), transform var(--dur-press) var(--ease-std);
+}
+
+.btn-primary:hover,
+.btn-primary.is-synced-press {
+  background: var(--color-accentBright);
+}
+
+.btn-primary:active,
+.btn-primary.is-synced-press {
+  transform: scale(0.98);
+}
+
+/* =========================================================
+   7. SEGMENTED CONTROL (SegmentedPill)
+   ========================================================= */
+.segmented-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background: var(--color-field);
+  border: 1px solid var(--color-line);
+  border-radius: var(--rad-10);
+  padding: var(--sp-2);
+  gap: var(--sp-2);
+}
+
+.segmented-scroll-wrap {
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+  border-radius: var(--rad-10);
+}
+
+.segmented-scroll-wrap::-webkit-scrollbar {
+  display: none;
+}
+
+.seg-btn {
+  position: relative;
+  height: 32px;
+  padding: 0 var(--sp-12);
+  border-radius: var(--rad-6);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-dim);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  white-space: nowrap;
+  transition: background var(--dur-std) var(--ease-std),
+              border-color var(--dur-std) var(--ease-std),
+              color var(--dur-press) var(--ease-std);
+}
+
+.seg-btn.icon-only {
+  width: 40px;
+  padding: 0;
+}
+
+.seg-btn.mac {
+  height: 26px;
+  font-size: 12px;
+  padding: 0 10px;
+}
+
+.seg-btn.mac.icon-only {
+  width: 32px;
+}
+
+/* Existing SegmentedPill spec: sliding thumb of accent at 18% with 1pt accent outline */
+.seg-btn.is-active {
+  background: var(--seg-thumb-bg);
+  border-color: var(--seg-thumb-border);
+  color: var(--color-text);
+}
+
+/* =========================================================
+   SPACING & RADIUS TOKENS FOOTER
+   ========================================================= */
+.token-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-12);
+}
+
+.token-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.token-sq {
+  background: var(--color-accent);
+  border-radius: var(--rad-2);
+}
+
+.token-rad {
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--color-accent);
+  background: var(--color-field);
+}
+
+.token-cap {
+  font-size: 11px;
+  color: var(--color-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 980px) {
+  .sheet-grid {
+    grid-template-columns: 1fr;
+  }
+  .theme-sprig {
+    border-left: none;
+    border-top: 1px solid var(--color-line);
+  }
+}
+
+@media (max-width: 560px) {
+  .platform-split {
+    grid-template-columns: 1fr;
+  }
+  .swatch-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<main class="sheet-grid" id="sheetGrid">
+  <!-- Rendered identically for both Theme A (Stacks) and Theme B (Sprig) -->
+</main>
+
+<!-- Reusable SVG sprite symbols (uniform 24x24, 1.75 stroke) -->
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-chev-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="6 9 12 15 18 9"/>
+  </symbol>
+  <symbol id="i-chev-updown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="7 9 12 4 17 9"/>
+    <polyline points="7 15 12 20 17 15"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="5 12 10 17 19 7"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="11" r="7"/>
+    <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+  </symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="5" x2="12" y2="19"/>
+    <polyline points="6 13 12 19 18 13"/>
+  </symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="19" x2="12" y2="5"/>
+    <polyline points="6 11 12 5 18 11"/>
+  </symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="8" y1="6" x2="20" y2="6"/>
+    <line x1="8" y1="12" x2="20" y2="12"/>
+    <line x1="8" y1="18" x2="20" y2="18"/>
+    <circle cx="4" cy="6" r="1"/>
+    <circle cx="4" cy="12" r="1"/>
+    <circle cx="4" cy="18" r="1"/>
+  </symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="4" width="6" height="6" rx="1"/>
+    <rect x="14" y="4" width="6" height="6" rx="1"/>
+    <rect x="4" y="14" width="6" height="6" rx="1"/>
+    <rect x="14" y="14" width="6" height="6" rx="1"/>
+  </symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9"/>
+    <polyline points="12 7 12 12 15 14"/>
+  </symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2V5z"/>
+    <line x1="8" y1="7" x2="14" y2="7"/>
+  </symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="12 3 15 9 21 10 16.5 14.5 17.5 21 12 18 6.5 21 7.5 14.5 3 10 9 9 12 3"/>
+  </symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="6" y="5" width="4" height="14" rx="1"/>
+    <rect x="14" y="5" width="4" height="14" rx="1"/>
+  </symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="4 6 20 6"/>
+    <path d="M6 6l1 14h10l1-14"/>
+    <path d="M9 6V4h6v2"/>
+  </symbol>
+</svg>
+
+<script>
+(function () {
+  const THEMES = [
+    {
+      id: "stacks",
+      className: "theme-stacks",
+      name: "Stacks",
+      subtitle: "dark · titles in system serif · capsule chips · regular density",
+      swatches: [
+        ["background", "#0F0A07"], ["bar", "#130D08"], ["card", "#171009"], ["field", "#1D150C"],
+        ["raised", "#231A10"], ["line", "#35281A"], ["text", "#BEA27A"], ["dim", "#927F5E"],
+        ["accent", "#C98A35"], ["onAccent", "#0F0A07"], ["done", "#9DB07A"], ["danger", "#E0806A"]
+      ]
+    },
+    {
+      id: "sprig",
+      className: "theme-sprig",
+      name: "Sprig",
+      subtitle: "light · system sans · radius 10 controls · compact density",
+      swatches: [
+        ["background", "#FFFFFF"], ["bar", "#F6F6F6"], ["card", "#F2F2F7"], ["field", "#EEEEF0"],
+        ["raised", "#E5E5EA"], ["line", "#C6C6C8"], ["text", "#000000"], ["dim", "#6B6B6E"],
+        ["accent", "#1F6F62"], ["onAccent", "#FFFFFF"], ["done", "#207E39"], ["danger", "#D70015"]
+      ]
+    }
+  ];
+
+  const CATEGORIES_40 = [
+    "Groceries", "Dining out", "Rent", "Utilities", "Transport", "Subscriptions", "Healthcare", "Books",
+    "Coffee & Tea", "Home Goods", "Clothing", "Travel", "Flights", "Hotels", "Fitness", "Pharmacy",
+    "Internet", "Phone", "Insurance", "Taxes", "Savings", "Investments", "Gifts", "Donations",
+    "Entertainment", "Cinema", "Concerts", "Music", "Software", "Hardware", "Office Supplies", "Education",
+    "Pets", "Childcare", "Personal Care", "Laundry", "Parking", "Tolls", "Maintenance", "Miscellaneous"
+  ];
+
+  const SUGGESTED_CATS = ["Dining out", "Groceries", "Transport"];
+
+  const TABLE_ROWS = [
+    { id: 1, title: "The Glass Orchard", cat: "Fiction", when: "Today", amount: "$18.50", selected: true },
+    { id: 2, title: "Salt & Sourdough", cat: "Cooking", when: "Today", amount: "$28.00", selected: true },
+    { id: 3, title: "Northern Rail Atlas", cat: "History", when: "Yesterday", amount: "$34.00", selected: true },
+    { id: 4, title: "Field Notes on Moss", cat: "Science", when: "Mon", amount: "$22.00", selected: false },
+    { id: 5, title: "Quiet Cities", cat: "Essays", when: "Last week", amount: "$16.00", selected: false }
+  ];
+
+  function ico(id, cls = "ico") {
+    return `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+  }
+
+  function renderThemeColumn(t) {
+    const swatchesHTML = t.swatches.map(([role, hex]) => `
+      <div class="swatch-item">
+        <span class="swatch-box" style="background: var(--color-${role})"></span>
+        <div class="swatch-meta">
+          <span class="swatch-name">${role}</span>
+          <span class="swatch-hex">${hex}</span>
+        </div>
+      </div>
+    `).join("");
+
+    const catRows = (list, selected) => list.map(cat => `
+      <button type="button" class="option-row ${cat === selected ? 'is-selected' : ''}" data-cat="${cat}">
+        <span>${cat}</span>
+        <span class="menu-check">${cat === selected ? ico("i-check", "ico-sm") : ""}</span>
+      </button>
+    `).join("");
+
+    const tableRowsHTML = TABLE_ROWS.map(r => `
+      <tr class="${r.selected ? 'is-selected' : ''}" data-row-id="${r.id}">
+        <td style="width:28px"><span class="table-check">${r.selected ? ico("i-check", "ico-sm") : ""}</span></td>
+        <td><strong>${r.title}</strong></td>
+        <td class="dim">${r.cat}</td>
+        <td class="dim">${r.when}</td>
+        <td class="num">${r.amount}</td>
+      </tr>
+    `).join("");
+
+    return `
+    <section class="theme-column ${t.className}" data-theme="${t.id}" aria-label="${t.name} theme component sheet">
+      <!-- HEADER -->
+      <header class="sheet-header">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <h1 class="sheet-title">${t.name}</h1>
+            <p class="sheet-subtitle">${t.subtitle}</p>
+          </div>
+          <button type="button" class="btn-primary js-sync-primary">Primary action</button>
+        </div>
+      </header>
+
+      <!-- COLOR ROLES -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-label">Color roles <span class="count">12</span></span>
+          <span class="component-name">--color-&lt;role&gt;</span>
+        </div>
+        <div class="swatch-grid">${swatchesHTML}</div>
+      </div>
+
+      <!-- 1. PULL-DOWN FILTER CHIP -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-label">1. Pull-down filter chip</span>
+          <span class="component-name">PullDownFilterChip : FilterChip</span>
+        </div>
+        <div class="card">
+          <div class="platform-split">
+            <div>
+              <div class="platform-badge">iPhone · 32 pt chip / 44 pt tap target</div>
+              <div class="chip-row">
+                <div class="hit-44">
+                  <button type="button" class="filter-chip js-toggle-chip">Genre ${ico("i-chev-down", "ico-sm chevron")}</button>
+                </div>
+                <div class="hit-44">
+                  <button type="button" class="filter-chip is-pressed is-open">Genre ${ico("i-chev-down", "ico-sm chevron")}</button>
+                </div>
+                <div class="hit-44">
+                  <button type="button" class="filter-chip is-active js-toggle-chip">Fiction +2 ${ico("i-chev-down", "ico-sm chevron")}</button>
+                </div>
+              </div>
+              <div class="state-caption" style="margin-top:4px;">Resting · Pressed/Open · Active (multi-select)</div>
+            </div>
+            <div>
+              <div class="platform-badge">Mac · 28 pt compact</div>
+              <div class="chip-row" style="min-height:44px;">
+                <button type="button" class="filter-chip mac js-toggle-chip">Genre ${ico("i-chev-down", "ico-sm chevron")}</button>
+                <button type="button" class="filter-chip mac is-active js-toggle-chip">Fiction +2 ${ico("i-chev-down", "ico-sm chevron")}</button>
+                <button type="button" class="filter-chip mac is-active js-toggle-chip">Within 30 min ${ico("i-chev-down", "ico-sm chevron")}</button>
+              </div>
+              <div class="state-caption" style="margin-top:4px;">Resting · Multi-select · Single-select</div>
+            </div>
+          </div>
+
+          <!-- Open Menus: Multi-select & Single-select -->
+          <div class="platform-split" style="margin-top:4px;">
+            <div>
+              <div class="sub-label">Open menu · Multi-select</div>
+              <div class="menu-surface js-multi-menu">
+                <button type="button" class="menu-item is-selected"><span class="menu-item-left"><span class="menu-check">${ico("i-check", "ico-sm")}</span>Fiction</span><span class="state-caption">14</span></button>
+                <button type="button" class="menu-item"><span class="menu-item-left"><span class="menu-check"></span>Non-fiction</span><span class="state-caption">9</span></button>
+                <button type="button" class="menu-item is-selected"><span class="menu-item-left"><span class="menu-check">${ico("i-check", "ico-sm")}</span>Poetry</span><span class="state-caption">4</span></button>
+                <button type="button" class="menu-item is-selected"><span class="menu-item-left"><span class="menu-check">${ico("i-check", "ico-sm")}</span>Biography</span><span class="state-caption">6</span></button>
+              </div>
+            </div>
+            <div>
+              <div class="sub-label">Open menu · Single-select</div>
+              <div class="menu-surface js-single-menu">
+                <button type="button" class="menu-item"><span class="menu-item-left"><span class="menu-check"></span>Any time</span></button>
+                <button type="button" class="menu-item"><span class="menu-item-left"><span class="menu-check"></span>Within 15 min</span></button>
+                <button type="button" class="menu-item is-selected"><span class="menu-item-left"><span class="menu-check">${ico("i-check", "ico-sm")}</span>Within 30 min</span></button>
+                <button type="button" class="menu-item"><span class="menu-item-left"><span class="menu-check"></span>Within an hour</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. FILTER BAR -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-label">2. Filter bar</span>
+          <span class="component-name">FilterBar</span>
+        </div>
+        <div class="card-tight">
+          <div class="sub-label">Resting · No active filters</div>
+          <div class="filter-bar-shell">
+            <div class="filter-bar-track">
+              <div class="filter-bar-scroll">
+                <button type="button" class="filter-chip js-toggle-chip">Genre ${ico("i-chev-down", "ico-sm")}</button>
+                <button type="button" class="filter-chip js-toggle-chip">Length ${ico("i-chev-down", "ico-sm")}</button>
+                <button type="button" class="filter-chip js-toggle-chip">Status ${ico("i-chev-down", "ico-sm")}</button>
+                <button type="button" class="filter-chip js-toggle-chip">Format ${ico("i-chev-down", "ico-sm")}</button>
+                <button type="button" class="filter-chip js-toggle-chip">Year ${ico("i-chev-down", "ico-sm")}</button>
+              </div>
+              <div class="filter-bar-pinned">
+                <button type="button" class="sort-control">Sort ${ico("i-arrow-down", "ico-sm")}</button>
+              </div>
+            </div>
+            <div class="filter-bar-meta">
+              <span>48 shown</span>
+              <span class="state-caption">Pinned trailing sort</span>
+            </div>
+          </div>
+
+          <div class="sub-label" style="margin-top:8px;">Active · Clear appears + filtered count</div>
+          <div class="filter-bar-shell">
+            <div class="filter-bar-track">
+              <div class="filter-bar-scroll">
+                <button type="button" class="filter-chip is-active js-toggle-chip">Fiction +2 ${ico("i-chev-down", "ico-sm")}</button>
+                <button type="button" class="filter-chip is-active js-toggle-chip">Within 30 min ${ico("i-chev-down", "ico-sm")}</button>
+                <button type="button" class="filter-chip js-toggle-chip">Status ${ico("i-chev-down", "ico-sm")}</button>
+                <button type="button" class="filter-chip js-toggle-chip">Format ${ico("i-chev-down", "ico-sm")}</button>
+              </div>
+              <div class="filter-bar-pinned">
+                <button type="button" class="sort-control is-active">Recent ${ico("i-arrow-down", "ico-sm")}</button>
+              </div>
+            </div>
+            <div class="filter-bar-meta">
+              <span><strong>12 shown</strong></span>
+              <button type="button" class="text-btn js-clear-bar">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. DROPDOWN -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-label">3. Dropdown &amp; PickerRow</span>
+          <span class="component-name">DropdownMenu · PickerRow</span>
+        </div>
+        <div class="card">
+          <div class="platform-split">
+            <div>
+              <div class="platform-badge">Standalone · Resting &amp; Pressed</div>
+              <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start;">
+                <button type="button" class="dropdown-btn">
+                  <span class="dropdown-label">Status</span>
+                  <span class="dropdown-val">In progress ${ico("i-chev-down", "ico-sm")}</span>
+                </button>
+                <button type="button" class="dropdown-btn mac is-pressed">
+                  <span class="dropdown-label">Status</span>
+                  <span class="dropdown-val">In progress ${ico("i-chev-down", "ico-sm")}</span>
+                </button>
+              </div>
+            </div>
+            <div>
+              <div class="platform-badge">Mac open menu · Glyphs &amp; key caps</div>
+              <div class="menu-surface js-single-menu">
+                <button type="button" class="menu-item mac"><span class="menu-item-left">${ico("i-book", "ico-sm")}Want to read</span><span class="keycap">1</span></button>
+                <button type="button" class="menu-item mac is-selected"><span class="menu-item-left">${ico("i-clock", "ico-sm")}In progress</span><span class="keycap">2</span></button>
+                <button type="button" class="menu-item mac"><span class="menu-item-left">${ico("i-star", "ico-sm")}Finished</span><span class="keycap">3</span></button>
+                <button type="button" class="menu-item mac"><span class="menu-item-left">${ico("i-pause", "ico-sm")}Paused</span><span class="keycap">4</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-label" style="margin-top:4px;">In a settings Card (PickerRow)</div>
+          <div class="settings-card">
+            <div class="picker-row">
+              <span class="picker-row-title">Status</span>
+              <span class="picker-row-val">In progress ${ico("i-chev-updown", "ico-sm")}</span>
+            </div>
+            <div class="picker-row">
+              <span class="picker-row-title">Default shelf</span>
+              <span class="picker-row-val">Library ${ico("i-chev-updown", "ico-sm")}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. SEARCHABLE OPTION LIST (40 CATEGORIES) -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-label">4. Searchable option list <span class="count">40</span></span>
+          <span class="component-name">SearchableOptionPopover · SearchableOptionSheet</span>
+        </div>
+        <div class="platform-split">
+          <!-- Mac Popover -->
+          <div>
+            <div class="platform-badge">Mac · Popover</div>
+            <div class="option-popover js-option-container">
+              <div class="search-field mac">
+                ${ico("i-search", "ico-sm")}
+                <input type="text" class="js-cat-search" placeholder="Search 40 categories…" aria-label="Search categories on Mac">
+              </div>
+              <div class="option-list js-cat-list">
+                <div class="option-group-label">Suggested</div>
+                ${catRows(SUGGESTED_CATS, "Rent")}
+                <div class="option-group-label">All categories (40)</div>
+                ${catRows(CATEGORIES_40, "Rent")}
+              </div>
+            </div>
+          </div>
+          <!-- iPhone Sheet -->
+          <div>
+            <div class="platform-badge">iPhone · Sheet</div>
+            <div class="option-sheet js-option-container">
+              <div class="sheet-grabber"></div>
+              <div class="sheet-topbar">
+                <span class="text-btn" style="color:var(--color-dim);font-weight:400;">Cancel</span>
+                <span class="sheet-topbar-title">Category</span>
+                <span class="text-btn">Done</span>
+              </div>
+              <div class="option-sheet-body">
+                <div class="search-field">
+                  ${ico("i-search", "ico-sm")}
+                  <input type="text" class="js-cat-search" placeholder="Search 40 categories…" aria-label="Search categories on iPhone">
+                </div>
+                <div class="option-list js-cat-list">
+                  <div class="option-group-label">Suggested</div>
+                  ${catRows(SUGGESTED_CATS, "Rent")}
+                  <div class="option-group-label">All categories (40)</div>
+                  ${catRows(CATEGORIES_40, "Rent")}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. SORT MENU -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-label">5. Sort menu</span>
+          <span class="component-name">SortMenu</span>
+        </div>
+        <div class="card">
+          <div class="platform-split">
+            <div>
+              <div class="platform-badge">Resting · Active</div>
+              <div class="chip-row">
+                <button type="button" class="sort-control">Sort ${ico("i-chev-down", "ico-sm")}</button>
+                <button type="button" class="sort-control is-active">Recently added ${ico("i-arrow-down", "ico-sm")}</button>
+              </div>
+            </div>
+            <div>
+              <div class="platform-badge">Open sort menu · Field + direction</div>
+              <div class="menu-surface js-single-menu">
+                <button type="button" class="menu-item mac is-selected"><span class="menu-item-left"><span class="menu-check">${ico("i-check", "ico-sm")}</span>Recently added</span>${ico("i-arrow-down", "ico-sm")}</button>
+                <button type="button" class="menu-item mac"><span class="menu-item-left"><span class="menu-check"></span>Title</span></button>
+                <button type="button" class="menu-item mac"><span class="menu-item-left"><span class="menu-check"></span>Author</span></button>
+                <button type="button" class="menu-item mac"><span class="menu-item-left"><span class="menu-check"></span>Amount</span></button>
+                <div class="menu-divider"></div>
+                <button type="button" class="menu-item mac"><span class="menu-item-left"><span class="menu-check"></span>Ascending</span>${ico("i-arrow-up", "ico-sm")}</button>
+                <button type="button" class="menu-item mac is-selected"><span class="menu-item-left"><span class="menu-check">${ico("i-check", "ico-sm")}</span>Descending</span>${ico("i-arrow-down", "ico-sm")}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. TABLE CONTROLS (MAC) -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-label">6. Table controls (Mac)</span>
+          <span class="component-name">DataTable · TableSelectionBar · EmptyState</span>
+        </div>
+        <div class="table-shell js-table-shell">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:28px"></th>
+                <th>Title</th>
+                <th>Category</th>
+                <th class="is-sorted">When ${ico("i-arrow-up", "ico-sm")}</th>
+                <th class="num">Amount</th>
+              </tr>
+            </thead>
+            <tbody>${tableRowsHTML}</tbody>
+          </table>
+          <div class="selection-bar js-selection-bar">
+            <span class="js-sel-count">3 selected</span>
+            <div class="selection-actions">
+              <button type="button" class="sel-action-btn">Approve</button>
+              <button type="button" class="sel-action-btn">Categorize ${ico("i-chev-down", "ico-sm")}</button>
+              <button type="button" class="sel-action-btn">${ico("i-trash", "ico-sm")} Delete</button>
+            </div>
+          </div>
+          <div class="table-footer">
+            <span>5 rows · Updated just now</span>
+            <span>Click rows to toggle selection</span>
+          </div>
+        </div>
+
+        <!-- EmptyState -->
+        <div class="empty-state">
+          <div class="empty-state-title">Nothing matches these filters</div>
+          <div class="empty-state-sub">Try clearing one or more active filters to see all items.</div>
+          <button type="button" class="btn-secondary" style="margin-top:4px;">Clear filters</button>
+        </div>
+      </div>
+
+      <!-- 7. SEGMENTED CONTROL -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-label">7. Segmented control</span>
+          <span class="component-name">SegmentedPill · ScrollableSegmentedPill</span>
+        </div>
+        <div class="card">
+          <div class="platform-split">
+            <div>
+              <div class="platform-badge">Icons only · iPhone &amp; Mac</div>
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div class="segmented-track js-seg-group" role="tablist">
+                  <button type="button" class="seg-btn icon-only is-active" aria-label="List view">${ico("i-list", "ico")}</button>
+                  <button type="button" class="seg-btn icon-only" aria-label="Grid view">${ico("i-grid", "ico")}</button>
+                </div>
+                <div class="segmented-track js-seg-group" role="tablist">
+                  <button type="button" class="seg-btn mac icon-only is-active" aria-label="List view Mac">${ico("i-list", "ico-sm")}</button>
+                  <button type="button" class="seg-btn mac icon-only" aria-label="Grid view Mac">${ico("i-grid", "ico-sm")}</button>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="platform-badge">6 scrollable text options</div>
+              <div class="segmented-scroll-wrap">
+                <div class="segmented-track js-seg-group" role="tablist">
+                  <button type="button" class="seg-btn is-active">All</button>
+                  <button type="button" class="seg-btn">Reading</button>
+                  <button type="button" class="seg-btn">Want to read</button>
+                  <button type="button" class="seg-btn">Finished</button>
+                  <button type="button" class="seg-btn">Paused</button>
+                  <button type="button" class="seg-btn">Gave up</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SPACING & RADIUS TOKENS -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-label">Spacing &amp; radius tokens</span>
+          <span class="component-name">Shared scale (pt)</span>
+        </div>
+        <div class="card-tight">
+          <div class="token-row">
+            ${[2, 4, 8, 12, 16, 24, 32].map(v => `
+              <div class="token-item">
+                <div class="token-sq" style="width:${v}px;height:${v}px;"></div>
+                <span class="token-cap">${v}</span>
+              </div>
+            `).join("")}
+            <div style="width:1px;height:24px;background:var(--color-line);margin:0 4px;"></div>
+            ${[2, 4, 6, 10, 12, 20].map(r => `
+              <div class="token-item">
+                <div class="token-rad" style="border-radius:${r}px;"></div>
+                <span class="token-cap">r${r}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+    </section>
+    `;
+  }
+
+  const grid = document.getElementById("sheetGrid");
+  grid.innerHTML = THEMES.map(renderThemeColumn).join("");
+
+  // Interactive: FilterChip toggle
+  grid.addEventListener("click", (e) => {
+    const chip = e.target.closest(".js-toggle-chip");
+    if (chip) {
+      chip.classList.toggle("is-active");
+      return;
+    }
+
+    // Multi-select menu item toggle
+    const multiItem = e.target.closest(".js-multi-menu .menu-item");
+    if (multiItem) {
+      multiItem.classList.toggle("is-selected");
+      const check = multiItem.querySelector(".menu-check");
+      if (check) {
+        check.innerHTML = multiItem.classList.contains("is-selected") ? ico("i-check", "ico-sm") : "";
+      }
+      return;
+    }
+
+    // Single-select menu item toggle
+    const singleItem = e.target.closest(".js-single-menu .menu-item");
+    if (singleItem) {
+      const menu = singleItem.closest(".js-single-menu");
+      menu.querySelectorAll(".menu-item").forEach(btn => {
+        btn.classList.remove("is-selected");
+        const c = btn.querySelector(".menu-check");
+        if (c) c.innerHTML = "";
+      });
+      singleItem.classList.add("is-selected");
+      const c = singleItem.querySelector(".menu-check");
+      if (c) c.innerHTML = ico("i-check", "ico-sm");
+      return;
+    }
+
+    // Segmented control switch
+    const segBtn = e.target.closest(".js-seg-group .seg-btn");
+    if (segBtn) {
+      const group = segBtn.closest(".js-seg-group");
+      group.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("is-active"));
+      segBtn.classList.add("is-active");
+      return;
+    }
+
+    // Searchable option list selection
+    const optRow = e.target.closest(".option-row");
+    if (optRow) {
+      const list = optRow.closest(".js-cat-list");
+      list.querySelectorAll(".option-row").forEach(r => {
+        r.classList.remove("is-selected");
+        r.querySelector(".menu-check").innerHTML = "";
+      });
+      optRow.classList.add("is-selected");
+      optRow.querySelector(".menu-check").innerHTML = ico("i-check", "ico-sm");
+      return;
+    }
+
+    // Table row selection toggle
+    const tr = e.target.closest(".js-table-shell tbody tr");
+    if (tr) {
+      tr.classList.toggle("is-selected");
+      const chk = tr.querySelector(".table-check");
+      chk.innerHTML = tr.classList.contains("is-selected") ? ico("i-check", "ico-sm") : "";
+      const shell = tr.closest(".js-table-shell");
+      const count = shell.querySelectorAll("tbody tr.is-selected").length;
+      const bar = shell.querySelector(".js-selection-bar");
+      const countEl = shell.querySelector(".js-sel-count");
+      if (count === 0) {
+        bar.style.display = "none";
+      } else {
+        bar.style.display = "flex";
+        countEl.textContent = `${count} selected`;
+      }
+      return;
+    }
+
+    // Signature synchronized primary button press across both themes
+    const primaryBtn = e.target.closest(".js-sync-primary");
+    if (primaryBtn) {
+      const allPrimary = document.querySelectorAll(".js-sync-primary");
+      allPrimary.forEach(b => b.classList.add("is-synced-press"));
+      setTimeout(() => allPrimary.forEach(b => b.classList.remove("is-synced-press")), 160);
+    }
+  });
+
+  // Live search filtering for the 40-category searchable option lists
+  grid.addEventListener("input", (e) => {
+    const input = e.target.closest(".js-cat-search");
+    if (!input) return;
+    const q = input.value.trim().toLowerCase();
+    const container = input.closest(".js-option-container");
+    container.querySelectorAll(".option-row").forEach(row => {
+      const name = row.getAttribute("data-cat").toLowerCase();
+      row.style.display = name.includes(q) ? "flex" : "none";
+    });
+  });
+})();
+</script>
+</body>
+</html>

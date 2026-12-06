@@ -339,7 +339,7 @@ struct PillScrubberAndToastTests {
         #expect(last == width - SegmentedPillMetrics.inset)
         #expect(SegmentedPillMetrics.thumbOffset(index: 9, count: 4, width: width) == SegmentedPillMetrics.thumbOffset(index: 3, count: 4, width: width))
         #expect(SegmentedPillMetrics.thumbWidth(count: 0, width: width) == 0)
-        #expect(SegmentedPill<Int>.optionCount == 2...5)
+        #expect(SegmentedPill<Int>.optionCount == 2...12)
     }
 
     @Test func aScrubberMapsTouchesAndStepsInsideTheBar() {

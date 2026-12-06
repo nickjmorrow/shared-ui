@@ -218,11 +218,14 @@ public struct SharedTheme: Sendable, Hashable {
     public var glass: Glass?
     /// The screen ground in dark mode in place of the flat background color: a gradient and an accent glow.
     public var ambient: Ambient?
+    /// How the theme draws menu chips, dropdowns, the filter bar, sort menus, segmented controls and table chrome.
+    public var controls: ControlLook
 
     public init(name: String, dark: Swatch, light: Swatch? = nil, titleDesign: TitleDesign = .standard,
                 figureDesign: TitleDesign = .standard, extras: [String: Extra] = [:], titleFace: TitleFace? = nil,
                 systemRoles: Set<ColorRole> = [], cardStyle: CardStyle = .flat, lightCardStyle: CardStyle? = nil,
-                band: BandTint? = nil, lightBand: BandTint? = nil, glass: Glass? = nil, ambient: Ambient? = nil) {
+                band: BandTint? = nil, lightBand: BandTint? = nil, glass: Glass? = nil, ambient: Ambient? = nil,
+                controls: ControlLook = .standard) {
         self.name = name
         self.dark = dark
         self.light = light
@@ -237,6 +240,7 @@ public struct SharedTheme: Sendable, Hashable {
         self.lightBand = lightBand
         self.glass = glass
         self.ambient = ambient
+        self.controls = controls
     }
 
     /// What `ThemeOverlay.band` draws in an appearance: the theme's own tint, or its line color at 45%.
