@@ -250,6 +250,13 @@ public extension SharedTheme {
         return theme
     }()
 
+    /// Hecate: the system look with a deep violet accent (the agent-orchestration app; its own request, 6 Dec 2026).
+    /// Light `#6B4FBF`, dark `#A893F0`; no extras yet.
+    static let hecate = SharedTheme.system(
+        name: "Hecate",
+        dark: Accent(RGB(0xA893F0), bright: RGB(0xBCABF5), on: RGB(0x140B2E)),
+        light: Accent(RGB(0x6B4FBF), bright: RGB(0x7C62CC), on: RGB(0xFFFFFF)))
+
     /// Haunt: the system look with a bluish indigo accent (accentBright the softer violet of its Juice pick, Nocturne). Light is the app's indigo a shade darker (`#5C5EDB` is 4.4:1
     /// on a field); the dark value is new and lighter, because that indigo is 3.3:1 on a dark card. Extras: the list colors (sun for want, teal for
     /// been, sky for none), darker in light so they read on a card as text; sunFill, the yellow that stays yellow in
@@ -348,5 +355,5 @@ public extension SharedTheme {
     static let stacksCloths = ["clothOxblood", "clothTobacco", "clothMoss", "clothTeal", "clothPlum", "clothUmber"]
 
     /// Every theme above, for tests and previews.
-    static let all: [SharedTheme] = [.midnightSun, .forge, .coinbox, .ledger, .grimoire, .practice, .almanac, .omen, .sprig, .tend, .haunt, .cauldron, .stacks]
+    static let all: [SharedTheme] = [.midnightSun, .forge, .coinbox, .ledger, .grimoire, .practice, .almanac, .omen, .sprig, .tend, .haunt, .cauldron, .stacks, .hecate]
 }

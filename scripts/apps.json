@@ -5,6 +5,7 @@
   {"id": "forge", "dir": "forge"},
   {"id": "grimoire", "dir": "grimoire"},
   {"id": "haunt", "dir": "haunt"},
+  {"id": "hecate", "dir": "hecate", "hold": "its chat is building the first version and bumps it itself"},
   {"id": "hoard", "dir": "hoard-apple", "note": "not on SharedUI: the Apple apps are an Xcode project (a Swiftfin fork); the web app can take docs/reference/tokens.css"},
   {"id": "ledger", "dir": "ledger"},
   {"id": "omen", "dir": "omen"},

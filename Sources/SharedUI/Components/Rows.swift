@@ -290,6 +290,8 @@ public struct ThemedToggleStyle: ToggleStyle {
 
     public static let width: CGFloat = 48
     public static let height: CGFloat = 28
+    /// The knob's gap to the track's edge: a 22 pt knob in a 28 pt track.
+    public static let knobInset: CGFloat = 3
 }
 
 private struct ThemedToggle: View {
@@ -306,7 +308,7 @@ private struct ThemedToggle: View {
                     .fill(on ? ThemeColor.accent : ThemeColor.field)
                     .overlay { Capsule(style: .continuous).strokeBorder(on ? ThemeColor.accent : ThemeColor.line, lineWidth: 1) }
                     .overlay(alignment: on ? .trailing : .leading) {
-                        Circle().fill(on ? ThemeColor.onAccent : ThemeColor.dim).padding(Space.xs - 1)
+                        Circle().fill(on ? ThemeColor.onAccent : ThemeColor.dim).padding(ThemedToggleStyle.knobInset)
                     }
                     .frame(width: ThemedToggleStyle.width, height: ThemedToggleStyle.height)
                     .opacity(isEnabled ? 1 : 0.5)

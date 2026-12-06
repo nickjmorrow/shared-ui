@@ -256,11 +256,19 @@ public struct SheetHeader: View {
             Text(title).textRole(.headline).foregroundStyle(ThemeColor.text).lineLimit(1).padding(.horizontal, Target.minimum * 2)
                 .accessibilityAddTraits(.isHeader)
             HStack {
-                Button("Cancel", action: onCancel).textRole(.callout).foregroundStyle(ThemeColor.dim)
+                Button(action: onCancel) {
+                    Text("Cancel").textRole(.callout).foregroundStyle(ThemeColor.dim)
+                        .frame(minWidth: Target.minimum, minHeight: Target.minimum, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
                 Spacer()
-                Button(doneTitle, action: onDone).textRole(.callout, weight: .semibold)
-                    .foregroundStyle(doneDisabled ? ThemeColor.faint : ThemeColor.accent)
-                    .disabled(doneDisabled)
+                Button(action: onDone) {
+                    Text(doneTitle).textRole(.callout, weight: .semibold)
+                        .foregroundStyle(doneDisabled ? ThemeColor.faint : ThemeColor.accent)
+                        .frame(minWidth: Target.minimum, minHeight: Target.minimum, alignment: .trailing)
+                        .contentShape(Rectangle())
+                }
+                .disabled(doneDisabled)
             }
             .buttonStyle(.plain)
         }

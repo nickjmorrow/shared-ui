@@ -33,7 +33,7 @@ One writer at a time on this repo: app chats never commit here; they ask, and th
 | `<theme>.png` | The tokens and components drawn in that theme | Pass its URL in `images`: `https://raw.githubusercontent.com/nickjmorrow/shared-ui/main/docs/reference/<theme>.png` |
 | `<theme>.html`, `tokens.css` | The same as HTML and CSS custom properties (`--color-accent`, `--space-l`, `--radius-card`, `.chip`, `.card`…) | For you to read and to compare a mockup against; Juice can't take it |
 
-Themes: `almanac`, `cauldron`, `coinbox`, `forge`, `grimoire`, `haunt`, `ledger`, `midnight-sun`, `omen`, `practice`, `sprig`, `stacks`, `tend`.
+Themes: `almanac`, `cauldron`, `coinbox`, `forge`, `grimoire`, `haunt`, `ledger`, `midnight-sun`, `omen`, `practice`, `sprig`, `stacks`, `tend`, `hecate`.
 
 `scripts/check` fails when these files differ from the code, so they are always current on `main`.
 

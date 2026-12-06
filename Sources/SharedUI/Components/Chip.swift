@@ -27,8 +27,9 @@ public struct Chip: View {
         case large
 
         var style: Font.TextStyle { self == .regular ? .caption : .body }
-        var horizontal: CGFloat { self == .regular ? Space.s : Space.m }
-        var vertical: CGFloat { self == .regular ? Space.xxs : Space.xs }
+        /// Roomier since 0.6.1, as both overhaul sheets drew them: `Space.m` at the sides, `Space.xs` above and below.
+        var horizontal: CGFloat { Space.m }
+        var vertical: CGFloat { Space.xs }
     }
 
     private enum Paint { case tone(Tone), custom(Color) }

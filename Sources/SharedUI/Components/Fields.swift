@@ -168,7 +168,10 @@ public struct StepperControl: View {
                 .textRole(.callout, weight: .semibold)
                 .foregroundStyle(enabled ? AnyShapeStyle(ThemeColor.accent.onField) : AnyShapeStyle(ThemeColor.faint))
                 .frame(width: StepperControl.segment, height: Target.minimum)
+                // A 44 pt wide tap area: the extra reaches over the divider and the control's edge.
+                .padding(.horizontal, (Target.minimum - StepperControl.segment) / 2)
                 .contentShape(Rectangle())
+                .padding(.horizontal, -(Target.minimum - StepperControl.segment) / 2)
         }
         .buttonStyle(.pressable)
         .disabled(!enabled)
