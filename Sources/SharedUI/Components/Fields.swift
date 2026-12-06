@@ -60,6 +60,8 @@ public struct SearchField: View {
         HStack(spacing: Space.s) {
             Image(systemName: "magnifyingglass").foregroundStyle(ThemeColor.dim).accessibilityHidden(true)
             TextField(prompt, text: $text, prompt: Text(prompt).foregroundStyle(ThemeColor.dim))
+                // Set on the field itself: on the Mac the surface's style alone left the text sitting high (Grimoire).
+                .textFieldStyle(.plain)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
             if !text.isEmpty {
