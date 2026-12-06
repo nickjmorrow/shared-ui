@@ -34,12 +34,21 @@ public struct FlowLayout: Layout {
         return rows.filter { !$0.isEmpty }
     }
 
+    private func span(_ row: [(index: Int, size: CGSize)]) -> CGFloat {
+        let widths: CGFloat = row.map(\.size.width).reduce(0, +)
+        return widths + itemSpacing * CGFloat(max(row.count - 1, 0))
+    }
+
     public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
         let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
         let width = proposal.width ?? sizes.reduce(0) { $0 + $1.width + itemSpacing }
         let rows = rows(sizes, width: width)
-        let height = rows.map { $0.map(\.size.height).max() ?? 0 }.reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
-        let used = rows.map { $0.map(\.size.width).reduce(0, +) + itemSpacing * CGFloat($0.count - 1) }.max() ?? 0
+        // Typed steps: as one expression, the CI runner's compiler gives up type-checking it.
+        let rowHeights: [CGFloat] = rows.map { row in row.map(\.size.height).max() ?? 0 }
+        let gaps: CGFloat = spacing * CGFloat(max(rows.count - 1, 0))
+        let height: CGFloat = rowHeights.reduce(0, +) + gaps
+        let rowWidths: [CGFloat] = rows.map { row in span(row) }
+        let used: CGFloat = rowWidths.max() ?? 0
         return CGSize(width: proposal.width ?? used, height: height)
     }
 
@@ -47,8 +56,8 @@ public struct FlowLayout: Layout {
         let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
         var y = bounds.minY
         for row in rows(sizes, width: bounds.width) {
-            let rowWidth = row.map(\.size.width).reduce(0, +) + itemSpacing * CGFloat(row.count - 1)
-            let rowHeight = row.map(\.size.height).max() ?? 0
+            let rowWidth: CGFloat = span(row)
+            let rowHeight: CGFloat = row.map(\.size.height).max() ?? 0
             var x = switch alignment {
             case .center: bounds.minX + (bounds.width - rowWidth) / 2
             case .trailing: bounds.maxX - rowWidth

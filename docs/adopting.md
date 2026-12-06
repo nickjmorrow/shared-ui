@@ -1156,3 +1156,9 @@ Moving over (Ledger): `.separatorAtRowStart()` in place of the alignment guide o
 the Parent list need no change: on iPhone they now open in a fitted sheet with Done (the `close` closure still
 closes it from the picker's own buttons). Keep `DuePopover`'s `.frame(width: 280)` and the Parent list's frame for
 the Mac popover; the sheet centres them.
+
+## Moving from 0.7.3 to 0.7.4
+
+A build fix, no API change. `FlowLayout` (in Shared UI since 0.7.0) summed its rows in one expression that GitHub's
+macOS runner can't type-check in time, so an app's CI failed to build Shared UI from 0.7.0 to 0.7.3 even though Xcode on
+a Mac built it. The sums are now typed steps. Moving over: bump `from:` to 0.7.4 and update `Package.resolved`.
