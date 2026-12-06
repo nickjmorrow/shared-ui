@@ -250,6 +250,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.6.7 | Any app on the Mac with a themed toggle, outlined chip, segmented pill or capsule button; others can skip | none |
 | 0.6.8 | Any app taking the overhaul (no button today draws the fixed outline); others can skip | none |
 | 0.6.9 | Apps with `.rowsInList()` forms or a `Notice`; take it on your next bump | none |
+| 0.6.10 | Apps with a `Notice` that has an action; take it on your next bump | none |
 
 ## Values that differ from the apps' originals
 
@@ -1021,3 +1022,9 @@ No API change. From Almanac:
   sample-data banner over the calendar) no longer shows it through. Drop any card background you put under one.
 - `SearchField` sets the plain text field style on its own field, so on the Mac its text no longer sits high
   (Grimoire). Drop any `.textFieldStyle(.plain)` you added.
+
+## Moving from 0.6.9 to 0.6.10
+
+No API change. A `Notice` with an action puts it at the end of the text's line when there is room (a Mac window),
+and under the message when there isn't (a phone, or text that wraps), so a wide notice is no longer a tall box with
+its action alone on a line (Tend).

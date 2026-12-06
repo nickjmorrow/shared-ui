@@ -56,16 +56,16 @@ public struct Notice: View {
                 .textRole(.callout, weight: .semibold)
                 .foregroundStyle(NoticeInk(role: tone.role, tone: tone.role))
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: Space.xxs) {
-                Text(title).textRole(.footnote, weight: .semibold).foregroundStyle(NoticeInk(role: .text, tone: tone.role))
-                if let message { Text(message).textRole(.footnote).foregroundStyle(NoticeInk(role: .dim, tone: tone.role)) }
-                if let actionTitle, let action {
-                    Button(actionTitle, action: action)
-                        .textRole(.footnote, weight: .semibold)
-                        .foregroundStyle(NoticeInk(role: .accent, tone: tone.role))
-                        .buttonStyle(.plain)
-                        .frame(minHeight: Target.minimum, alignment: .leading)
-                        .contentShape(Rectangle())
+            // Wide (a Mac window): the action sits at the end of the text's line. Narrow: under the message.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .center, spacing: Space.m) {
+                    words
+                    Spacer(minLength: 0)
+                    actionButton
+                }
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    words
+                    actionButton
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -86,6 +86,26 @@ public struct Notice: View {
         .background(ThemeColor.card, in: shape)
         .overlay { shape.strokeBorder(ThemeColor(tone.role).opacity(Notice.outlineOpacity), lineWidth: 1).allowsHitTesting(false) }
         .accessibilityElement(children: .combine)
+    }
+}
+
+private extension Notice {
+    var words: some View {
+        VStack(alignment: .leading, spacing: Space.xxs) {
+            Text(title).textRole(.footnote, weight: .semibold).foregroundStyle(NoticeInk(role: .text, tone: tone.role))
+            if let message { Text(message).textRole(.footnote).foregroundStyle(NoticeInk(role: .dim, tone: tone.role)) }
+        }
+    }
+
+    @ViewBuilder var actionButton: some View {
+        if let actionTitle, let action {
+            Button(actionTitle, action: action)
+                .textRole(.footnote, weight: .semibold)
+                .foregroundStyle(NoticeInk(role: .accent, tone: tone.role))
+                .buttonStyle(.plain)
+                .frame(minHeight: Target.minimum, alignment: .leading)
+                .contentShape(Rectangle())
+        }
     }
 }
 

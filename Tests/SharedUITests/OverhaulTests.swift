@@ -202,6 +202,17 @@ struct OverhaulTests {
         }
     }
 
+    /// On a wide screen a notice's action sits beside its text, not on a line of its own (Tend's Mac notices);
+    /// on a phone-width notice with longer text it goes under the message.
+    @Test func aWideNoticeKeepsItsActionOnTheLine() {
+        let plain = size(Notice("Job failed", message: "The lessons job stopped at 3:10."), width: 700).height
+        let withAction = size(Notice("Job failed", message: "The lessons job stopped at 3:10.", actionTitle: "Ask Claude to fix") {}, width: 700).height
+        #expect(withAction < plain + Space.l, "\(withAction) vs \(plain)")
+        let long = "The lessons job stopped at 3:10 because the hub was unreachable for longer than its retry window."
+        let narrow = size(Notice("Job failed", message: long, actionTitle: "Ask Claude to fix") {}, width: 320).height
+        #expect(narrow >= size(Notice("Job failed", message: long), width: 320).height + Target.minimum - 1)
+    }
+
     @Test func aRingIsItsSize() {
         #expect(size(ProgressRing(0.5)) == CGSize(width: ProgressRingMetrics.size, height: ProgressRingMetrics.size))
     }
