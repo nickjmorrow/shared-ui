@@ -317,7 +317,8 @@ struct RowFrame<Content: View>: View {
         HStack(spacing: Space.m) { content }
             .padding(.vertical, inList ? 0 : Space.m)
             .padding(.horizontal, inList ? 0 : Space.l)
-            .frame(maxWidth: .infinity, minHeight: Target.minimum, alignment: .leading)
+            // In a list the list sets the row height (44 pt with its own insets), so the row adds none of its own.
+            .frame(maxWidth: .infinity, minHeight: inList ? nil : Target.minimum, alignment: .leading)
             .background(isSelected ? AnyShapeStyle(ThemeColor.raised) : AnyShapeStyle(Color.clear))
             .contentShape(Rectangle())
     }
@@ -374,6 +375,7 @@ public struct ThemedToggleStyle: ToggleStyle {
 
 private struct ThemedToggle: View {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.rowsInList) private var inList
     let configuration: ToggleStyleConfiguration
 
     var body: some View {
@@ -392,7 +394,7 @@ private struct ThemedToggle: View {
                     .opacity(isEnabled ? 1 : 0.5)
                     .animation(Motion.standard, value: on)
             }
-            .frame(minHeight: Target.minimum)
+            .frame(minHeight: inList ? nil : Target.minimum)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

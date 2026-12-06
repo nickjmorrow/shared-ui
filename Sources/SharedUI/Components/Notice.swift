@@ -81,7 +81,9 @@ public struct Notice: View {
             }
         }
         .padding(Space.m)
+        // The tint over the card color, so a notice floated over other content stays opaque (Almanac).
         .background(ThemeColor(tone.role).soft(.callout), in: shape)
+        .background(ThemeColor.card, in: shape)
         .overlay { shape.strokeBorder(ThemeColor(tone.role).opacity(Notice.outlineOpacity), lineWidth: 1).allowsHitTesting(false) }
         .accessibilityElement(children: .combine)
     }

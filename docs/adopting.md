@@ -249,6 +249,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.6.6 | Hecate (its cards' edge); others can skip | none |
 | 0.6.7 | Any app on the Mac with a themed toggle, outlined chip, segmented pill or capsule button; others can skip | none |
 | 0.6.8 | Any app taking the overhaul (no button today draws the fixed outline); others can skip | none |
+| 0.6.9 | Apps with `.rowsInList()` forms or a `Notice`; take it on your next bump | none |
 
 ## Values that differ from the apps' originals
 
@@ -1009,3 +1010,14 @@ No API change. A capsule button that drew an outline would have drawn a rounded 
 it now outlines the capsule. No public style reaches that case today (only `.primary` takes `capsule:`, and only a
 destructive non-primary button is outlined), so nothing on screen changes. The capsule test is stricter: every capsule is circular unless
 the same line only fills it.
+
+## Moving from 0.6.8 to 0.6.9
+
+No API change. From Almanac:
+- In a `.rowsInList()` Form or List, rows no longer add their own 44 pt minimum height on top of the list's insets.
+  `ToggleRow` and `DateRow` were about 20 pt taller than the form's own rows; now they match. Outside a list rows
+  are still at least 44 pt.
+- A `Notice` is opaque: its tint sits on the card color, so a notice floated over other content (Almanac's
+  sample-data banner over the calendar) no longer shows it through. Drop any card background you put under one.
+- `SearchField` sets the plain text field style on its own field, so on the Mac its text no longer sits high
+  (Grimoire). Drop any `.textFieldStyle(.plain)` you added.

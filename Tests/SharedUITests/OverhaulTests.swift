@@ -139,7 +139,10 @@ struct OverhaulTests {
 
     /// In a Form, rows leave the padding to the form: the row loses exactly its own padding on each side.
     @Test func rowsInAListDropTheirPadding() {
-        #expect(size(ListRow("Title").rowsInList()).height == Target.minimum)
+        // The list sets the height: a row adds no 44 pt of its own, which would stack on the list's insets.
+        #expect(size(ListRow("Title").rowsInList()).height < Target.minimum)
+        #expect(size(ToggleRow("Title", isOn: .constant(true)).rowsInList()).height < Target.minimum)
+        #expect(size(ToggleRow("Title", isOn: .constant(true))).height >= Target.minimum)
         let own = size(ListRow("Title", subtitle: "A line under it").fixedSize())
         let inList = size(ListRow("Title", subtitle: "A line under it").rowsInList().fixedSize())
         #expect(own.width - inList.width == 2 * Space.l, "\(own) vs \(inList)")
