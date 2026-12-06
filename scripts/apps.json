@@ -11,5 +11,5 @@
   {"id": "practice", "dir": "practice"},
   {"id": "sprig", "dir": "sprig"},
   {"id": "stacks", "dir": "stacks"},
-  {"id": "tend", "dir": "tend", "hold": "a history rewrite waits for a force push; its chat bumps it after"}
+  {"id": "tend", "dir": "tend"}
 ]
