@@ -255,6 +255,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.7.5 | Tend, Sprig, Almanac, Cauldron, Practice (their gaps); any app with a themed `DisclosureGroup` or `CollapsibleSectionLabel` gets the new chevron | all others |
 | 0.7.6 | Cauldron (and any app on `.checkBoxStyle(.done)`) | all others |
 | 0.7.7 | Cauldron (to draw design B's ring and tick) | all others |
+| 0.7.8 | Hecate (look A's colors on the Mac) | all others |
 
 ## Values that differ from the apps' originals
 
@@ -1269,3 +1270,11 @@ The default 18 pt `CheckBox` (a table's selection column) and `CheckCircle` stil
 `line`, which is under 3:1 on a card in every theme. Changing that changes every app's look, so it
 waits for a decision.
 
+## Moving from 0.7.7 to 0.7.8
+
+Hecate's theme gains its extras: the Mac's look A (its Juice pick, drawn dark only), copied 1:1 from the drawing.
+The grounds and lines are surfaces (`aWindow`, `aSidebar`, `aBubble`, `aInput`, `aTaskCard`, `aRule` and the like);
+the greys and the four status colors (`aInk` down to `aMuted`, then `aWorking`, `aWaiting`, `aDone`, `aFailed`) are
+text and reach 3:1 on a card in both appearances. Nothing else changes, so every other app can skip it.
+
+Moving over (Hecate): bump `from:` to 0.7.8 and read look A's colors as `ThemeExtra("a…")`.

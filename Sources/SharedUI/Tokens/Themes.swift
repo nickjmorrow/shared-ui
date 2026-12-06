@@ -254,11 +254,48 @@ public extension SharedTheme {
     }()
 
     /// Hecate: the system look with a deep violet accent (the agent-orchestration app; its own request, 6 Dec 2026).
-    /// Light `#6B4FBF`, dark `#A893F0`; no extras yet.
+    /// Light `#6B4FBF`, dark `#A893F0`. Extras: the Mac's look A (its Juice pick, 6 Dec 2026, drawn dark only), copied
+    /// 1:1 from the drawing: the grounds and lines as surfaces, and its greys and four status colors as text. Their
+    /// light values are only there to read on a light card; the Mac window draws dark.
     static let hecate = SharedTheme.system(
         name: "Hecate",
         dark: Accent(RGB(0xA893F0), bright: RGB(0xBCABF5), on: RGB(0x140B2E)),
         light: Accent(RGB(0x6B4FBF), bright: RGB(0x7C62CC), on: RGB(0xFFFFFF)),
+        extras: [
+            // Grounds and lines: what things sit on.
+            "aWindow": Extra(dark: RGB(0x0B0E0D), isSurface: true),
+            "aSidebar": Extra(dark: RGB(0x1B1D1E), isSurface: true),
+            "aNewButton": Extra(dark: RGB(0x191B1B), isSurface: true),
+            "aBubble": Extra(dark: RGB(0x1C1D1E), isSurface: true),
+            "aInput": Extra(dark: RGB(0x1C1E1D), isSurface: true),
+            "aPressed": Extra(dark: RGB(0x252827), isSurface: true),
+            "aActiveRow": Extra(dark: RGB(0x000000), isSurface: true),
+            "aHoverRow": Extra(dark: RGB(0xFFFFFF), isSurface: true, opacity: 0.04),
+            "aTaskCard": Extra(dark: RGB(0x111312), isSurface: true),
+            "aTaskCardBorder": Extra(dark: RGB(0x1E201F), isSurface: true),
+            "aHeaderRule": Extra(dark: RGB(0x161817), isSurface: true),
+            "aRule": Extra(dark: RGB(0x242424), isSurface: true),
+            "aInputBorder": Extra(dark: RGB(0x242625), isSurface: true),
+            "aInputFocus": Extra(dark: RGB(0x383B3A), isSurface: true),
+            "aDenyBorder": Extra(dark: RGB(0x3A3D3C), isSurface: true),
+            "aStopBorder": Extra(dark: RGB(0x2E302F), isSurface: true),
+            "aStopPressed": Extra(dark: RGB(0x555857), isSurface: true),
+            "aWhite": Extra(dark: RGB(0xFFFFFF), isSurface: true),
+            // Text and marks, lightest to dimmest, then the status colors.
+            "aInk": Extra(dark: RGB(0xEEEEEE), light: RGB(0x1A1A1A)),
+            "aRowText": Extra(dark: RGB(0xC4C4C4), light: RGB(0x333333)),
+            "aSecondary": Extra(dark: RGB(0x999999), light: RGB(0x595959)),
+            "aLabel": Extra(dark: RGB(0x929292), light: RGB(0x5C5C5C)),
+            "aHeader": Extra(dark: RGB(0x8E8E8E), light: RGB(0x5E5E5E)),
+            "aCosts": Extra(dark: RGB(0x8A8A8A), light: RGB(0x606060)),
+            "aPlaceholder": Extra(dark: RGB(0x858585), light: RGB(0x646464)),
+            "aTime": Extra(dark: RGB(0x7B7B7B), light: RGB(0x6A6A6A)),
+            "aMuted": Extra(dark: RGB(0x777777), light: RGB(0x6E6E6E)),
+            "aWorking": Extra(dark: RGB(0x0098D6), light: RGB(0x0072A3)),
+            "aWaiting": Extra(dark: RGB(0xD4A72C), light: RGB(0x8A6400)),
+            "aDone": Extra(dark: RGB(0x00875A)),
+            "aFailed": Extra(dark: RGB(0xD63039)),
+        ],
         cardStyle: .outlined)
 
     /// Haunt: the system look with a bluish indigo accent (accentBright the softer violet of its Juice pick, Nocturne). Light is the app's indigo a shade darker (`#5C5EDB` is 4.4:1

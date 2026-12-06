@@ -17,6 +17,7 @@ Open, propose freely:
 Current Hecate values, as the starting point:
 - Dark: background #000000, bar #000000, card #1C1C1E, field #2C2C2E, raised #363638, line #38383A, text #FFFFFF, dim #939399, faint #696969, accent #A893F0, accentBright #BCABF5, onAccent #140B2E, done #30D158, danger #FF453A, warning #FF9F0A, info #0A84FF, record #FFD60A
 - Light: background #FFFFFF, bar #FFFFFF, card #F2F2F7, field #EEEEF0, raised #E5E5EA, line #C6C6C8, text #000000, dim #6B6B6E, faint #8A8A8A, accent #6B4FBF, accentBright #7C62CC, onAccent #FFFFFF, done #207E39, danger #D70015, warning #B45100, info #0040DD, record #916600
+- Extra colors: aActiveRow #000000, aBubble #1C1D1E, aCosts #8A8A8A, aDenyBorder #3A3D3C, aDone #00875A, aFailed #D63039, aHeader #8E8E8E, aHeaderRule #161817, aHoverRow #FFFFFF, aInk #EEEEEE, aInput #1C1E1D, aInputBorder #242625, aInputFocus #383B3A, aLabel #929292, aMuted #777777, aNewButton #191B1B, aPlaceholder #858585, aPressed #252827, aRowText #C4C4C4, aRule #242424, aSecondary #999999, aSidebar #1B1D1E, aStopBorder #2E302F, aStopPressed #555857, aTaskCard #111312, aTaskCardBorder #1E201F, aTime #7B7B7B, aWaiting #D4A72C, aWhite #FFFFFF, aWindow #0B0E0D, aWorking #0098D6
 - Title face: system sans. Figure face: system sans.
 - This app keeps the platform's own grounds and text colors (the values above are close stand-ins); only its accent and status colors are its own.
 
