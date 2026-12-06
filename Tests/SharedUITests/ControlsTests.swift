@@ -58,7 +58,8 @@ struct ControlsTests {
     /// accent (nudged by `softInk`) on its own tint over any ground, the text on the field.
     @Test func controlLabelsReadInEveryTheme() {
         for (name, swatch) in swatches {
-            #expect(swatch.onAccent.contrast(with: swatch.accent) >= 4.5, "\(name): solid control label")
+            // A solid control, a SelectionBar's text and a CheckBox's tick: onAccent on the accent.
+            #expect(swatch.onAccent.contrast(with: swatch.accent) >= 4.5, "\(name): onAccent on the accent")
             for ground in [ColorRole.background, .bar, .card, .field] {
                 let tint = swatch.accent.blended(over: swatch[ground], opacity: SoftTint.mark.opacity)
                 let ink = swatch.softInk(swatch.accent, tint: .mark, over: [.background, .bar, .card, .field])
@@ -174,6 +175,16 @@ struct ControlsTests {
     }
 
     // MARK: Tables, segments and layout
+
+    /// The themed disclosure style folds its content away and back.
+    @Test func aThemedDisclosureGroupFolds() {
+        let open = size(DisclosureGroup("Warm-up", isExpanded: .constant(true)) { Color.clear.frame(height: 100) }
+            .disclosureGroupStyle(.themed))
+        let closed = size(DisclosureGroup("Warm-up", isExpanded: .constant(false)) { Color.clear.frame(height: 100) }
+            .disclosureGroupStyle(.themed))
+        #expect(closed.height >= Target.minimum && closed.height < Target.minimum + 1)
+        #expect(open.height >= closed.height + 100)
+    }
 
     @Test func aSelectionBarCounts() {
         #expect(SelectionBar<EmptyView>.title(1) == "1 selected")

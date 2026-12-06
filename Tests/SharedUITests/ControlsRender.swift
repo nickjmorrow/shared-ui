@@ -111,7 +111,7 @@ struct ControlsRender {
                 }
             }
             .padding(Space.l)
-            .frame(width: 440)
+            .frame(width: 560)
             .background(ThemeColor.background)
         }
     }
@@ -174,10 +174,10 @@ struct ControlsRender {
 enum NSHostingSize {
     static func of(_ view: some View) -> CGSize {
         #if os(macOS)
-        let size = NSHostingController(rootView: view).sizeThatFits(in: CGSize(width: 440, height: 10000))
+        let size = NSHostingController(rootView: view).sizeThatFits(in: CGSize(width: 560, height: 10000))
         #else
-        let size = UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: 440, height: 10000))
+        let size = UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: 560, height: 10000))
         #endif
-        return CGSize(width: 440, height: ceil(size.height))
+        return CGSize(width: 560, height: ceil(size.height))
     }
 }

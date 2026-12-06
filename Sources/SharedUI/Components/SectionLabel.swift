@@ -92,3 +92,42 @@ public struct CollapsibleSectionLabel: View {
     .padding(Space.l)
     .sharedTheme(.midnightSun)
 }
+
+#if !os(watchOS)
+/// Draws a `DisclosureGroup` as the theme's collapsible group: its label in the section-label look (or the label you
+/// give it) with a chevron at the end that turns down when open, a 44 pt target, and the content under it. Set it
+/// once for the app or a screen: `.disclosureGroupStyle(.themed)`. Not on watchOS, which has no disclosure styles.
+public struct ThemedDisclosureGroupStyle: DisclosureGroupStyle {
+    public init() {}
+    public func makeBody(configuration: Configuration) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                withAnimation(Motion.standard) { configuration.isExpanded.toggle() }
+            } label: {
+                HStack(spacing: Space.s) {
+                    configuration.label
+                        .textRole(.callout, weight: .semibold)
+                        .foregroundStyle(ThemeColor.text)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .textRole(.caption, weight: .semibold)
+                        .foregroundStyle(ThemeColor.dim)
+                        .rotationEffect(.degrees(configuration.isExpanded ? 90 : 0))
+                }
+                .frame(minHeight: Target.minimum)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(configuration.isExpanded ? "Expanded" : "Collapsed")
+            if configuration.isExpanded {
+                configuration.content
+                    .transition(.opacity)
+            }
+        }
+    }
+}
+
+public extension DisclosureGroupStyle where Self == ThemedDisclosureGroupStyle {
+    static var themed: ThemedDisclosureGroupStyle { ThemedDisclosureGroupStyle() }
+}
+#endif

@@ -31,10 +31,12 @@ Dropdowns, filters and tables first, as asked; inside each group, by apps × rou
 4. **`OptionList`**: a searchable list in a popover (Mac, iPad) or sheet (iPhone) for long lists, used by `Dropdown`
    past a threshold. (3 apps)
 5. **`SortMenu`**: field plus direction, as a chip or a toolbar button; feeds a `Table`'s `sortOrder` too. (4 apps)
-6. **Table kit**: `.sharedTable()` styling for a SwiftUI `Table` (header type, row height, stripes, selection fill from
-   the theme), `SelectionBar` ("3 selected" + actions), `TableHeader` for list-built tables. (4 apps)
+6. **Table kit**: `.sharedTable()` for a SwiftUI `Table` (the card ground, the accent selection, stripes from the
+   theme; header type and row height stay the system's, which SwiftUI doesn't open to styling), `SelectionBar`
+   ("3 selected" + actions), `ColumnHeaderRow`/`ColumnHeader` and `TableFooter` for list-built tables, `CheckBox`.
+   (4 apps)
 7. **`SegmentedPill` 2**: icon segments, a toolbar size, scrolling past five options. (6 apps)
-8. **`CollapsibleSectionLabel` action slot** and a themed `DisclosureGroup` style. (4 apps)
+8. **`CollapsibleSectionLabel` action slot** and `.disclosureGroupStyle(.themed)`. (4 apps)
 9. **`FlowLayout`** for wrapping chips. (3 apps)
 
 Not taken: Ledger's due-date quick-pick popover and the month grid stay app-made for now (one or two apps each).
@@ -45,6 +47,11 @@ Behaviour and structure are shared; looks come from three layers, each overridin
 1. **Theme tokens**: a new `SharedTheme.controls` (`ControlLook`): shape (capsule, rounded, square), density
    (compact, regular, roomy), active look (solid, soft, outlined, underline), menu ink and chevron style.
 2. **Per-component style protocols**, like SwiftUI's `ButtonStyle`: `MenuChipStyle`, `FilterBarStyle`,
-   `DropdownStyle`, `TableStyle`. An app sets one with `.menuChipStyle(.myApp)` and draws the parts any way it likes
-   from a configuration (label, value, isActive, isPressed, isOpen) without forking the behaviour.
+   `DropdownStyle` (and SwiftUI's own `DisclosureGroupStyle`). An app sets one with `.menuChipStyle(.myApp)` and draws
+   the parts any way it likes from a configuration (title, value, isActive, the look) without forking the behaviour.
+   Tables have no style protocol: SwiftUI doesn't let a `Table`'s header or rows be restyled, so they take the
+   token, `.sharedTable()`, and the shared selection bar and headers.
+
+As built in 0.7.0: everything above. Not built: a `Table` style protocol (see 2), Ledger's due-date popover, the
+month grid.
 3. **Modifiers on one instance** for a single site.

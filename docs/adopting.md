@@ -1054,7 +1054,8 @@ with no `outline:` now takes the theme's control shape; every other theme's is s
 | `ColumnHeaderRow { ColumnHeader("Title", isSorted:, ascending:) { … } }` and `TableFooter("12 rows", note:)` over and under rows a list draws itself | Ledger's Mac list, which had no headers |
 | `CheckBox(isOn:, label:)`: a square check for a row's selection | the system `.checkbox` toggle (Coinbox), Cauldron's square check |
 | `SegmentedPill` takes `.segmentImage(iconOnly:) { symbol }`, `.controlSize(.small)` for a toolbar, and up to 12 options (more than five scroll) | a raw segmented `Picker` (Stacks and Ledger layout, Coinbox, Practice, Grimoire, Almanac) |
-| `CollapsibleSectionLabel(…).action("Add", systemImage: "plus") { … }` | Ledger `GroupHeader`, raw `DisclosureGroup`s (Practice) |
+| `CollapsibleSectionLabel(…).action("Add", systemImage: "plus") { … }` | Ledger `GroupHeader` |
+| `.disclosureGroupStyle(.themed)` on a screen or the app: every `DisclosureGroup` below draws as a themed collapsible group with a 44 pt header | raw `DisclosureGroup`s (Practice, Cauldron) |
 | `FlowLayout { chips }`: chips that wrap | Sprig, Cauldron and Tend's own flow layouts |
 
 **Restyling, three layers, each over the one before:**
@@ -1069,6 +1070,10 @@ with no `outline:` now takes the theme's control shape; every other theme's is s
    `DropdownStyle`, `FilterBarStyle`) and draws the parts it is given; `.controlSurface(isActive:)` paints the
    theme's ground for it. The control keeps its menu, its 44 pt target and what VoiceOver reads.
 3. `.controlLook { $0.density = .compact }` (or a whole `ControlLook`) on one view, for one toolbar.
+
+Not on watchOS: `MenuChip`, `FilterBar`, `SortMenu`, `Dropdown`, `OptionList`, `SelectionBar`, `.sharedTable()`
+and the themed disclosure style need menus, popovers or tables the Watch doesn't have. `ControlLook`, `FlowLayout`,
+`CheckBox` and the column headers build there.
 
 Moving over: replace the app's own chip-with-menu, filter row, sort menu and selection bar with these, delete the
 app's copies, and look at the screen in both appearances.
