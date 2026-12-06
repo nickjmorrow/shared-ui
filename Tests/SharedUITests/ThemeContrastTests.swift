@@ -348,8 +348,9 @@ struct SharedThemeTests {
         #expect(SharedTheme.grimoire.cardStyle(for: .light) == .outlined && SharedTheme.grimoire.cardStyle(for: .dark) == .outlined)
         #expect(SharedTheme.ledger.cardStyle(for: .dark) == .outlined)
         #expect(SharedTheme.cauldron.cardStyle(for: .dark) == .outlined)
+        #expect(SharedTheme.hecate.cardStyle(for: .dark) == .outlined && SharedTheme.hecate.cardStyle(for: .light) == .outlined)
         #expect(SharedTheme.forge.cardStyle(for: .dark) == .glass && SharedTheme.forge.cardStyle(for: .light) == .glass)
-        for theme in SharedTheme.all where !["Almanac", "Forge", "Grimoire", "Ledger", "Cauldron"].contains(theme.name) {
+        for theme in SharedTheme.all where !["Almanac", "Forge", "Grimoire", "Ledger", "Cauldron", "Hecate"].contains(theme.name) {
             #expect(theme.cardStyle(for: .light) == .flat && theme.cardStyle(for: .dark) == .flat, "\(theme.name)")
             #expect(theme.glass == nil && theme.ambient == nil, "\(theme.name)")
         }

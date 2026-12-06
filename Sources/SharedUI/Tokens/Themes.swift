@@ -255,7 +255,8 @@ public extension SharedTheme {
     static let hecate = SharedTheme.system(
         name: "Hecate",
         dark: Accent(RGB(0xA893F0), bright: RGB(0xBCABF5), on: RGB(0x140B2E)),
-        light: Accent(RGB(0x6B4FBF), bright: RGB(0x7C62CC), on: RGB(0xFFFFFF)))
+        light: Accent(RGB(0x6B4FBF), bright: RGB(0x7C62CC), on: RGB(0xFFFFFF)),
+        cardStyle: .outlined)
 
     /// Haunt: the system look with a bluish indigo accent (accentBright the softer violet of its Juice pick, Nocturne). Light is the app's indigo a shade darker (`#5C5EDB` is 4.4:1
     /// on a field); the dark value is new and lighter, because that indigo is 3.3:1 on a dark card. Extras: the list colors (sun for want, teal for

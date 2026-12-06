@@ -174,7 +174,7 @@ public struct SharedTheme: Sendable, Hashable {
 
     /// How a theme draws `Card`, `.cardSurface(…)` and their densities in one appearance.
     public enum CardStyle: Sendable, Hashable, CaseIterable {
-        /// A fill of the card color and nothing else: every dark theme.
+        /// A fill of the card color and nothing else: most dark themes.
         case flat
         /// The card color with a 1 pt outline in the line color and a faint shadow (the text color at 4%, 2 pt blur,
         /// 1 pt down): paper on a light ground, where a white card on ivory needs an edge.

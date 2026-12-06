@@ -246,6 +246,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.6.3 | Forge, Sprig, Tend, Ledger (the gaps they found); every app taking the overhaul | none |
 | 0.6.4 | Skip it: its new squeeze test failed on iOS | none |
 | 0.6.5 | Any app taking 0.6.3 or 0.6.4: take 0.6.5 instead | none |
+| 0.6.6 | Hecate (its cards' edge); others can skip | none |
 
 ## Values that differ from the apps' originals
 
@@ -986,3 +987,9 @@ the field outline's focus and error colors, `DateRow`'s range), and the `ListRow
 
 No API change: the squeeze test lays the row out in a window on iOS and passes there. Take 0.6.5 where you'd take
 0.6.3 or 0.6.4.
+
+## Moving from 0.6.5 to 0.6.6
+
+`SharedTheme.system(…, cardStyle:)`: a system theme can ask for outlined cards. `.hecate` does: on the Mac the
+system's dark card color sits almost on the window's, so its dark screens of cards lost them. Hecate can drop its
+`lookCard()` for `.cardSurface(.compact)` (or the density it uses). Other apps: nothing to do.
