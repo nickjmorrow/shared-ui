@@ -23,9 +23,14 @@ public struct DropdownStyleConfiguration {
     public let value: String
     /// The chosen value's symbol, when options have one.
     public let valueImage: String?
+    /// The chosen value's color, when options have one (`.optionColor`): draw `valueMark` to show both.
+    public let valueColor: Color?
     /// The symbol that says it opens a menu.
     public let indicator: String?
     public let look: ControlLook
+
+    /// The chosen value's symbol in its color, or its color as a dot: what the themed styles draw before the value.
+    public var valueMark: OptionMark { OptionMark(image: valueImage, color: valueColor) }
 }
 
 /// How a dropdown draws its button. Set one with `.dropdownStyle(_:)`; the dropdown keeps its menu or list, its
@@ -44,7 +49,7 @@ public struct ThemedDropdownStyle: DropdownStyle {
         HStack(spacing: Space.s) {
             Text(configuration.title).foregroundStyle(ThemeColor.dim)
             HStack(spacing: Space.xs) {
-                if let image = configuration.valueImage { Image(systemName: image).imageScale(.small) }
+                configuration.valueMark
                 Text(configuration.value).fontWeight(.semibold)
                 if let indicator = configuration.indicator { Image(systemName: indicator).imageScale(.small).fontWeight(.semibold) }
             }
@@ -61,7 +66,7 @@ public struct ValueOnlyDropdownStyle: DropdownStyle {
     public init() {}
     public func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: Space.xs) {
-            if let image = configuration.valueImage { Image(systemName: image).imageScale(.small) }
+            configuration.valueMark
             Text(configuration.value).fontWeight(.semibold).lineLimit(1)
             if let indicator = configuration.indicator { Image(systemName: indicator).imageScale(.small).fontWeight(.semibold) }
         }
@@ -85,16 +90,25 @@ public struct OptionSource<Value: Hashable> {
     public var sections: [OptionSection<Value>]
     public var label: (Value) -> String
     public var image: ((Value) -> String?)?
+    /// Each option's color: tints its symbol, or is drawn as a dot where it has none.
+    public var color: ((Value) -> Color?)?
     /// The search field's placeholder in the long list; nil is "Search".
     public var searchPrompt: String?
+    /// Items after the options: "Manage Labels…", "New category…". In a menu after a divider; in a long list in a bar
+    /// under it.
+    var footer: AnyView?
 
     public init(sections: [OptionSection<Value>], label: @escaping (Value) -> String, image: ((Value) -> String?)? = nil,
-                searchPrompt: String? = nil) {
+                color: ((Value) -> Color?)? = nil, searchPrompt: String? = nil) {
         self.sections = sections
         self.label = label
         self.image = image
+        self.color = color
         self.searchPrompt = searchPrompt
     }
+
+    /// The option's mark: its symbol, its color, both or neither.
+    public func mark(_ option: Value) -> OptionMark { OptionMark(image: image?(option), color: color?(option)) }
 
     /// What the search field says: the caller's words, else "Search". Never built from the title, which can't be
     /// counted or made plural ("Search 12 place").
@@ -130,6 +144,7 @@ public struct Dropdown<Value: Hashable>: View {
     @Environment(\.dropdownStyle) private var style
     @Environment(\.controlLook) private var look
     @Environment(\.controlSize) private var controlSize
+    @Environment(\.rowsInList) private var inList
     let title: String
     @Binding var selection: Value
     var source: OptionSource<Value>
@@ -155,6 +170,14 @@ public struct Dropdown<Value: Hashable>: View {
         return copy
     }
 
+    /// A color for each option: it tints the option's symbol, or shows as a dot where there is none (a label's
+    /// color). The chosen value shows it too.
+    public func optionColor(_ color: @escaping (Value) -> Color?) -> Self {
+        var copy = self
+        copy.source.color = color
+        return copy
+    }
+
     /// Opens the searchable list however few the options.
     public func searchable(_ searchable: Bool = true) -> Self {
         var copy = self
@@ -169,8 +192,16 @@ public struct Dropdown<Value: Hashable>: View {
         return copy
     }
 
+    /// Items after the options, such as `SettingsLink { Text("Manage Labels…") }` or `Button("New category…") { … }`.
+    public func menuFooter<Footer: View>(@ViewBuilder _ footer: () -> Footer) -> Self {
+        var copy = self
+        copy.source.footer = AnyView(footer())
+        return copy
+    }
+
     var configuration: DropdownStyleConfiguration {
         DropdownStyleConfiguration(title: title, value: source.label(selection), valueImage: source.image?(selection),
+                                   valueColor: source.color?(selection),
                                    indicator: (look.indicator == .none ? ControlLook.Indicator.none : .upDown).systemImage,
                                    look: look)
     }
@@ -179,7 +210,8 @@ public struct Dropdown<Value: Hashable>: View {
         Group {
             if let style { style.makeBody(configuration) } else { ThemedDropdownStyle().makeBody(configuration: configuration) }
         }
-        .frame(minHeight: FilterChip.hitHeight(controlSize))
+        // In a Form or List (`.rowsInList()`) the row is the target, so the dropdown adds no 44 pt of its own.
+        .frame(minHeight: FilterChip.hitHeight(controlSize, inList: inList))
         .contentShape(Rectangle())
     }
 
@@ -194,6 +226,10 @@ public struct Dropdown<Value: Hashable>: View {
             } else {
                 Menu {
                     OptionMenu(title: title, selection: $selection, source: source)
+                    if let footer = source.footer {
+                        Divider()
+                        footer
+                    }
                 } label: { label }
                     .menuStyle(.button)
                     .buttonStyle(.pressable)
@@ -219,11 +255,8 @@ struct OptionMenu<Value: Hashable>: View {
             ForEach(source.sections) { section in
                 Section(section.title ?? "") {
                     ForEach(section.options, id: \.self) { option in
-                        if let image = source.image?(option) {
-                            Label(source.label(option), systemImage: image).tag(option)
-                        } else {
-                            Text(source.label(option)).tag(option)
-                        }
+                        MenuOptionLabel(title: source.label(option), image: source.image?(option), color: source.color?(option))
+                            .tag(option)
                     }
                 }
             }
@@ -232,27 +265,48 @@ struct OptionMenu<Value: Hashable>: View {
     }
 }
 
-/// A long list of options to search and pick one from: a search field, the options under their headings, and a
-/// checkmark on the current one. Picking closes it. A `Dropdown` or `PickerRow` with a long list opens one; present
-/// it yourself in a popover or sheet for a picker of your own.
+/// A long list of options to search and pick from: a search field, the options under their headings, and a
+/// checkmark on each chosen one. With one value, picking closes it; with a set, each tap ticks or unticks and Done
+/// closes it. A `Dropdown`, `PickerRow` or `MultiPickerRow` with a long list opens one; present it yourself in a
+/// popover or sheet for a picker of your own.
 public struct OptionList<Value: Hashable>: View {
     @Environment(\.dismiss) private var dismiss
     let title: String
-    @Binding var selection: Value
     let source: OptionSource<Value>
+    let isChosen: (Value) -> Bool
+    let pick: (Value) -> Void
+    /// One value: picking closes the list. A set: it stays open.
+    let closesOnPick: Bool
     @State private var query = ""
 
-    /// `searchPrompt` is the search field's placeholder ("Search 40 categories"); nil is "Search".
+    /// Pick one. `searchPrompt` is the search field's placeholder ("Search 40 categories"); nil is "Search".
     public init(_ title: String, selection: Binding<Value>, sections: [OptionSection<Value>], searchPrompt: String? = nil,
-                label: @escaping (Value) -> String, image: ((Value) -> String?)? = nil) {
+                label: @escaping (Value) -> String, image: ((Value) -> String?)? = nil, color: ((Value) -> Color?)? = nil) {
         self.init(title, selection: selection,
-                  source: OptionSource(sections: sections, label: label, image: image, searchPrompt: searchPrompt))
+                  source: OptionSource(sections: sections, label: label, image: image, color: color, searchPrompt: searchPrompt))
+    }
+
+    /// Pick any number: each tap ticks or unticks an option, and the list stays open.
+    public init(_ title: String, selection: Binding<Set<Value>>, sections: [OptionSection<Value>], searchPrompt: String? = nil,
+                label: @escaping (Value) -> String, image: ((Value) -> String?)? = nil, color: ((Value) -> Color?)? = nil) {
+        self.init(title, selection: selection,
+                  source: OptionSource(sections: sections, label: label, image: image, color: color, searchPrompt: searchPrompt))
     }
 
     init(_ title: String, selection: Binding<Value>, source: OptionSource<Value>) {
         self.title = title
-        _selection = selection
         self.source = source
+        isChosen = { $0 == selection.wrappedValue }
+        pick = { selection.wrappedValue = $0 }
+        closesOnPick = true
+    }
+
+    init(_ title: String, selection: Binding<Set<Value>>, source: OptionSource<Value>) {
+        self.title = title
+        self.source = source
+        isChosen = { selection.wrappedValue.contains($0) }
+        pick = { selection.wrappedValue.formSymmetricDifference([$0]) }
+        closesOnPick = false
     }
 
     public var body: some View {
@@ -289,6 +343,18 @@ public struct OptionList<Value: Hashable>: View {
                 }
                 .padding(.bottom, Space.s)
             }
+            if let footer = source.footer {
+                HStack(spacing: Space.l) {
+                    footer
+                    Spacer(minLength: 0)
+                }
+                .buttonStyle(.pressable)
+                .textRole(.callout, weight: .semibold)
+                .foregroundStyle(ThemeColor.accent)
+                .padding(.horizontal, Space.l)
+                .frame(minHeight: OptionList.rowHeight)
+                .overlay(alignment: .top) { Rectangle().fill(ThemeColor.line).frame(height: 1) }
+            }
         }
         .background(ThemeColor.bar)
         #if os(macOS)
@@ -300,14 +366,15 @@ public struct OptionList<Value: Hashable>: View {
     }
 
     private func row(_ option: Value) -> some View {
-        let chosen = option == selection
+        let chosen = isChosen(option)
+        let mark = source.mark(option)
         return Button {
-            selection = option
-            dismiss()
+            pick(option)
+            if closesOnPick { dismiss() }
         } label: {
             HStack(spacing: Space.s) {
-                if let image = source.image?(option) {
-                    Image(systemName: image).foregroundStyle(ThemeColor.dim).frame(width: 20)
+                if !mark.isEmpty {
+                    mark.foregroundStyle(ThemeColor.dim).frame(width: 20)
                 }
                 Text(source.label(option))
                     .textRole(.callout, weight: chosen ? .semibold : .regular)

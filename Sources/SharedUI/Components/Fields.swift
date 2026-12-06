@@ -236,8 +236,10 @@ public struct DateRow: View {
 
 /// A row that picks one value: the title at the start, the chosen value in the accent with an up-and-down chevron at
 /// the end. A short list opens a menu with real checkmarks; a long one (more than 15 options, `sections`, or
-/// `.searchable()`) opens a searchable `OptionList`. `.optionImage` puts a symbol before each option and the value;
-/// `.keyHint("S")` draws a key cap after the title on the Mac, for a row a key opens.
+/// `.searchable()`) opens a searchable `OptionList`. `.optionImage` puts a symbol before each option and the value,
+/// `.optionColor` tints it or draws a dot; `.keyHint("S")` draws a key cap after the title on the Mac, for a row a
+/// key opens; `.menuFooter { … }` adds items after the options. For several values use `MultiPickerRow`; for a
+/// picker of the app's own (a calendar) use `PopoverRow`.
 public struct PickerRow<Value: Hashable>: View {
     let title: String
     var source: OptionSource<Value>
@@ -265,6 +267,13 @@ public struct PickerRow<Value: Hashable>: View {
         return copy
     }
 
+    /// A color for each option: it tints the option's symbol, or shows as a dot where there is none (a label's color).
+    public func optionColor(_ color: @escaping (Value) -> Color?) -> Self {
+        var copy = self
+        copy.source.color = color
+        return copy
+    }
+
     /// Opens the searchable list however few the options.
     public func searchable(_ searchable: Bool = true) -> Self {
         var copy = self
@@ -287,22 +296,15 @@ public struct PickerRow<Value: Hashable>: View {
         return copy
     }
 
+    /// Items after the options, such as `SettingsLink { Text("Manage Labels…") }`.
+    public func menuFooter<Footer: View>(@ViewBuilder _ footer: () -> Footer) -> Self {
+        var copy = self
+        copy.source.footer = AnyView(footer())
+        return copy
+    }
+
     private var rowLabel: some View {
-        RowFrame(isSelected: false) {
-            HStack(spacing: Space.s) {
-                RowText(title: title, subtitle: nil)
-                #if os(macOS)
-                if let keyHint { KeyCap(keyHint) }
-                #endif
-            }
-            Spacer(minLength: Space.s)
-            HStack(spacing: Space.xs) {
-                if let image = source.image?(selection) { Image(systemName: image).imageScale(.small) }
-                Text(source.label(selection)).textRole(.callout, weight: .semibold)
-                Image(systemName: "chevron.up.chevron.down").textRole(.caption, weight: .semibold)
-            }
-            .foregroundStyle(ThemeColor.accent)
-        }
+        ValueRowLabel(title: title, keyHint: keyHint, value: source.label(selection), mark: source.mark(selection))
     }
 
     public var body: some View {
@@ -313,6 +315,10 @@ public struct PickerRow<Value: Hashable>: View {
             } else {
                 Menu {
                     OptionMenu(title: title, selection: $selection, source: source)
+                    if let footer = source.footer {
+                        Divider()
+                        footer
+                    }
                 } label: { rowLabel }
             }
         }
@@ -321,6 +327,224 @@ public struct PickerRow<Value: Hashable>: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(title)
         .accessibilityValue(source.label(selection))
+    }
+}
+
+/// A row that picks any number of values: "Labels  Bug +2 ⌃⌄", or "None" in the faint color when nothing is picked.
+/// The menu ticks options and stays open where the platform allows; a long list opens a searchable `OptionList` that
+/// ticks too. It takes the same `.optionImage`, `.optionColor`, `.searchable()`, `.searchPrompt`, `.keyHint` and
+/// `.menuFooter` as `PickerRow`.
+///
+/// ```swift
+/// MultiPickerRow("Labels", selection: $labelIDs, options: labels.map(\.id)) { model.label($0)?.name ?? "" }
+///     .optionColor { model.label($0)?.color }
+///     .menuFooter { SettingsLink { Text("Manage Labels…") } }
+/// ```
+public struct MultiPickerRow<Value: Hashable>: View {
+    let title: String
+    let noneLabel: String
+    var source: OptionSource<Value>
+    var searchable = false
+    var keyHint: String?
+    @Binding var selection: Set<Value>
+    @State private var isPresented = false
+
+    /// `noneLabel` is what the row says when nothing is picked.
+    public init(_ title: String, selection: Binding<Set<Value>>, options: [Value], noneLabel: String = "None",
+                name: @escaping (Value) -> String) {
+        self.init(title, selection: selection, sections: [OptionSection(options: options)], noneLabel: noneLabel, name: name)
+    }
+
+    public init(_ title: String, selection: Binding<Set<Value>>, sections: [OptionSection<Value>], noneLabel: String = "None",
+                name: @escaping (Value) -> String) {
+        self.title = title
+        self.noneLabel = noneLabel
+        _selection = selection
+        source = OptionSource(sections: sections, label: name)
+    }
+
+    public func optionImage(_ image: @escaping (Value) -> String?) -> Self {
+        var copy = self
+        copy.source.image = image
+        return copy
+    }
+
+    public func optionColor(_ color: @escaping (Value) -> Color?) -> Self {
+        var copy = self
+        copy.source.color = color
+        return copy
+    }
+
+    public func searchable(_ searchable: Bool = true) -> Self {
+        var copy = self
+        copy.searchable = searchable
+        return copy
+    }
+
+    public func searchPrompt(_ prompt: String) -> Self {
+        var copy = self
+        copy.source.searchPrompt = prompt
+        return copy
+    }
+
+    public func keyHint(_ key: String?) -> Self {
+        var copy = self
+        copy.keyHint = key
+        return copy
+    }
+
+    public func menuFooter<Footer: View>(@ViewBuilder _ footer: () -> Footer) -> Self {
+        var copy = self
+        copy.source.footer = AnyView(footer())
+        return copy
+    }
+
+    /// The chosen options in the list's order.
+    var chosen: [Value] { source.all.filter(selection.contains) }
+
+    /// What the row shows: "None", "Bug", "Bug +2".
+    var summary: String {
+        let (first, extra) = MenuChipSummary.of(selection, in: source.all, label: source.label)
+        guard let first else { return noneLabel }
+        return extra > 0 ? "\(first) +\(extra)" : first
+    }
+
+    /// One chosen option shows its mark; several show none (a row of dots says less than the names).
+    var mark: OptionMark? { chosen.count == 1 ? source.mark(chosen[0]) : nil }
+
+    private var rowLabel: some View {
+        ValueRowLabel(title: title, keyHint: keyHint, value: summary, mark: mark, isEmpty: selection.isEmpty)
+    }
+
+    public var body: some View {
+        Group {
+            if searchable || source.isLong {
+                Button { isPresented = true } label: { rowLabel }
+                    .popover(isPresented: $isPresented) { OptionList(title, selection: $selection, source: source) }
+            } else {
+                Menu {
+                    ForEach(source.sections) { section in
+                        Section(section.title ?? "") {
+                            ForEach(section.options, id: \.self) { option in
+                                Toggle(isOn: Binding { selection.contains(option) } set: { _ in
+                                    selection.formSymmetricDifference([option])
+                                }) {
+                                    MenuOptionLabel(title: source.label(option), image: source.image?(option), color: source.color?(option))
+                                }
+                                #if os(iOS)
+                                .menuActionDismissBehavior(.disabled)
+                                #endif
+                            }
+                        }
+                    }
+                    if let footer = source.footer {
+                        Divider()
+                        footer
+                    }
+                } label: { rowLabel }
+            }
+        }
+        .buttonStyle(.pressable)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(title)
+        .accessibilityValue(selection.isEmpty ? noneLabel : chosen.map(source.label).formatted(.list(type: .and)))
+    }
+}
+
+/// A row that opens a picker of the app's own: a calendar with quick dates, a list of issues to pick a parent from.
+/// It looks like a `PickerRow` (the value in the accent with an up-and-down chevron, "None" in the faint color when
+/// there is no value) and opens `content` in a popover on the Mac and iPad, a sheet on iPhone. Pass `isPresented` to
+/// open it from a key as well; `.keyHint("D")` draws the key's cap on the Mac.
+///
+/// ```swift
+/// PopoverRow("Due date", value: issue.dueDate.map(Format.due)) { DuePopover(issue: issue) }
+///     .valueTint(isOverdue ? ThemeColor.danger : nil)
+///     .keyHint("D")
+/// ```
+public struct PopoverRow<Content: View>: View {
+    let title: String
+    let value: String?
+    let placeholder: String
+    var tint: ThemeColor?
+    var image: String?
+    var keyHint: String?
+    let external: Binding<Bool>?
+    let content: Content
+    @State private var isOpen = false
+
+    /// `value` nil shows `placeholder` in the faint color.
+    public init(_ title: String, value: String?, placeholder: String = "None", isPresented: Binding<Bool>? = nil,
+                @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.value = value
+        self.placeholder = placeholder
+        external = isPresented
+        self.content = content()
+    }
+
+    /// The value's color in place of the accent: the danger color for an overdue date. nil keeps the accent.
+    public func valueTint(_ tint: ThemeColor?) -> Self {
+        var copy = self
+        copy.tint = tint
+        return copy
+    }
+
+    /// A symbol before the value.
+    public func valueImage(_ image: String?) -> Self {
+        var copy = self
+        copy.image = image
+        return copy
+    }
+
+    public func keyHint(_ key: String?) -> Self {
+        var copy = self
+        copy.keyHint = key
+        return copy
+    }
+
+    var presented: Binding<Bool> { external ?? $isOpen }
+
+    public var body: some View {
+        Button { presented.wrappedValue = true } label: {
+            ValueRowLabel(title: title, keyHint: keyHint, value: value ?? placeholder, mark: OptionMark(image: image, color: nil),
+                          isEmpty: value == nil, tint: tint)
+        }
+        .buttonStyle(.pressable)
+        .popover(isPresented: presented) { content }
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(title)
+        .accessibilityValue(value ?? placeholder)
+    }
+}
+
+/// The label PickerRow, MultiPickerRow and PopoverRow share: the title (and a key cap on the Mac), then the value
+/// with its mark and the up-and-down chevron in the accent, or the empty value in the faint color.
+struct ValueRowLabel: View {
+    let title: String
+    let keyHint: String?
+    let value: String
+    var mark: OptionMark?
+    var isEmpty = false
+    var tint: ThemeColor?
+
+    var body: some View {
+        RowFrame(isSelected: false) {
+            HStack(spacing: Space.s) {
+                RowText(title: title, subtitle: nil)
+                #if os(macOS)
+                if let keyHint { KeyCap(keyHint) }
+                #endif
+            }
+            Spacer(minLength: Space.s)
+            HStack(spacing: Space.xs) {
+                if let mark, !mark.isEmpty, !isEmpty { mark }
+                Text(value).textRole(.callout, weight: isEmpty ? .regular : .semibold).lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down").textRole(.caption, weight: .semibold)
+            }
+            .foregroundStyle(isEmpty ? ThemeColor.faint : (tint ?? ThemeColor.accent))
+        }
     }
 }
 

@@ -95,6 +95,12 @@ public struct FilterChip: View {
     /// How tall the tap area is: Apple's 44 pt where fingers tap, the drawn height on the Mac. The chip takes this
     /// much room in a layout, so on iPhone a bar of chips is 44 pt tall with 6 pt of clear space above and below
     /// the drawn 32: take that off the bar's own vertical padding.
+    /// A control's least height in a row of a `Form` or `List` (`.rowsInList()`): none, since the row is the target and
+    /// a 44 pt control would make the row taller than the form's own. Elsewhere, `hitHeight(_:)`.
+    static func hitHeight(_ controlSize: ControlSize, inList: Bool) -> CGFloat? {
+        inList ? nil : hitHeight(controlSize)
+    }
+
     public static func hitHeight(_ controlSize: ControlSize) -> CGFloat {
         #if os(macOS)
         height(controlSize)

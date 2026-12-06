@@ -26,6 +26,7 @@ public struct ListRow<Leading: View, Trailing: View>: View {
     var overline: Text?
     var isDone = false
     var titleLines = 2
+    var keyHint: String?
 
     public init(_ title: String, subtitle: String? = nil, value: String? = nil, chevron: Bool = false, isSelected: Bool = false,
                 @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing) {
@@ -42,6 +43,9 @@ public struct ListRow<Leading: View, Trailing: View>: View {
         RowFrame(isSelected: isSelected) {
             leading
             RowText(title: title, subtitle: subtitle, isDone: isDone, overline: overline, titleLines: titleLines)
+            #if os(macOS)
+            if let keyHint { KeyCap(keyHint) }
+            #endif
             Spacer(minLength: Space.s)
             if let value {
                 Text(value).textRole(.figureSecondary).foregroundStyle(ThemeColor.dim).lineLimit(1).fixedSize()
@@ -73,6 +77,14 @@ public struct ListRow<Leading: View, Trailing: View>: View {
     public func done(_ isDone: Bool = true) -> Self {
         var row = self
         row.isDone = isDone
+        return row
+    }
+
+    /// A key cap after the title on the Mac ("L" for Labels), for a row the app opens with that key. Drawn only; the
+    /// app binds the key.
+    public func keyHint(_ key: String?) -> Self {
+        var row = self
+        row.keyHint = key
         return row
     }
 

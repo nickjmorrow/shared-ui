@@ -106,7 +106,7 @@ struct ControlsTests {
         #expect(value == "Fiction" && more == 2)
         #expect(MenuChipSummary.of(Set<String>(), in: ["Fiction"]) { $0 } == (nil, 0))
         func config(_ value: String?, _ extra: Int, active: Bool) -> MenuChipStyleConfiguration {
-            MenuChipStyleConfiguration(title: "Genre", value: value, extraCount: extra, systemImage: nil, isActive: active,
+            MenuChipStyleConfiguration(title: "Genre", value: value, extraCount: extra, systemImage: nil, valueColor: nil, isActive: active,
                                        indicator: nil, look: .standard)
         }
         #expect(config("Fiction", 2, active: true).summary == "Fiction +2")
@@ -236,5 +236,97 @@ struct ControlsTests {
         #expect(flow.rows([CGSize(width: 300, height: 20)], width: 120).first?.first?.size.width == 120, "a wide item gets the row")
         let wrapped = size(FlowLayout { ForEach(0..<6) { _ in Color.clear.frame(width: 100, height: 20) } }, width: 230)
         #expect(abs(wrapped.height - 76) < 0.5, "\(wrapped)")
+    }
+
+    // MARK: 0.7.2, from Ledger's adoption
+
+    /// Options carry a color: a dot alone (a label's color) or a tint on their symbol, in dropdowns, picker rows,
+    /// option lists and menu chips, and the chosen value shows it.
+    @Test func optionsCarryAColor() {
+        let color = ["Red": Color.red, "Blue": Color.blue]
+        let dropdown = Dropdown("Colour", selection: .constant("Red"), options: ["Red", "Blue"]) { $0 }.optionColor { color[$0] }
+        #expect(dropdown.configuration.valueColor == .red)
+        #expect(dropdown.configuration.valueMark.image == nil && dropdown.configuration.valueMark.color == .red, "a dot alone")
+        let row = PickerRow("Colour", selection: .constant("Blue"), options: ["Red", "Blue"]) { $0 }
+            .optionImage { _ in "tag.fill" }.optionColor { color[$0] }
+        #expect(row.source.mark("Blue").image == "tag.fill" && row.source.mark("Blue").color == .blue, "a tinted symbol")
+        #expect(OptionMark(image: nil, color: nil).isEmpty)
+        // A menu shows a symbol in the label color, so a colored mark goes in as a bitmap.
+        #expect(MenuMark.bitmap(image: nil, color: .red, scheme: .light, scale: 2) != nil)
+        #expect(MenuMark.bitmap(image: "flag.fill", color: .red, scheme: .dark, scale: 2) != nil)
+
+        let chip = MenuChip("Label", selection: .constant(Set(["Red"])), options: ["Red", "Blue"]) { $0 }
+            .optionColor { (name: String) in color[name] }
+        #expect(chip.content.items.map(\.color) == [.red, .blue])
+        #expect(chip.configuration.valueColor == .red && chip.configuration.mark.color == .red)
+        let tinted = MenuChip("Label", selection: .constant(String?.some("Blue")), options: ["Red", "Blue"]) { $0 }
+            .optionImage { (_: String) in "tag" }.optionColor { (name: String) in color[name] }
+        #expect(tinted.configuration.mark.image == "tag" && tinted.configuration.mark.color == .blue)
+        #expect(tinted.content.items.first?.color == nil, "Any has no color")
+        let own = MenuChip("Label", systemImage: "tag", selection: .constant(Set(["Red"])), options: ["Red"]) { $0 }
+            .optionColor { (name: String) in color[name] }
+        #expect(own.configuration.valueColor == nil, "the chip's own symbol keeps its color")
+        let two = MenuChip("Label", selection: .constant(Set(["Red", "Blue"])), options: ["Red", "Blue"]) { $0 }
+            .optionColor { (name: String) in color[name] }
+        #expect(two.configuration.valueColor == nil, "several chosen: no one color")
+    }
+
+    /// A row picks several values: "None" when empty, the first in the list's order and "+N", one chosen value's
+    /// mark, and a long list that ticks and stays open.
+    @Test func aRowPicksSeveralValues() {
+        let options = ["Bug", "Feature", "Docs"]
+        let none = MultiPickerRow("Labels", selection: .constant(Set<String>()), options: options) { $0 }
+        #expect(none.summary == "None" && none.mark == nil)
+        let one = MultiPickerRow("Labels", selection: .constant(Set(["Feature"])), options: options) { $0 }
+            .optionColor { $0 == "Feature" ? .green : nil }
+        #expect(one.summary == "Feature" && one.mark?.color == .green)
+        let three = MultiPickerRow("Labels", selection: .constant(Set(["Docs", "Bug", "Feature"])), options: options,
+                                   noneLabel: "No labels") { $0 }
+        #expect(three.summary == "Bug +2" && three.mark == nil)
+        #expect(three.chosen == ["Bug", "Feature", "Docs"], "the list's order, not the set's")
+        #expect(MultiPickerRow("Labels", selection: .constant(Set<String>()), options: options, noneLabel: "No labels") { $0 }
+            .summary == "No labels")
+
+        var picked: Set = ["Bug"]
+        let binding = Binding { picked } set: { picked = $0 }
+        let list = OptionList("Labels", selection: binding, sections: [OptionSection(options: options)]) { $0 }
+        #expect(!list.closesOnPick && list.isChosen("Bug") && !list.isChosen("Docs"))
+        list.pick("Docs")
+        list.pick("Bug")
+        #expect(picked == ["Docs"], "each pick ticks or unticks")
+        let single = OptionList("Label", selection: .constant("Bug"), sections: [OptionSection(options: options)]) { $0 }
+        #expect(single.closesOnPick && single.isChosen("Bug"))
+    }
+
+    /// Items after the options ("Manage Labels…") on every option picker.
+    @Test func optionPickersTakeItemsAfterTheOptions() {
+        let chip = MenuChip("Label", selection: .constant(Set<String>()), options: ["Bug"]) { $0 }
+            .menuFooter { Button("Manage Labels…") {} }
+        #expect(chip.content.footer != nil && chip.content.items.count == 1)
+        #expect(MenuChip("Label", selection: .constant(Set<String>()), options: ["Bug"]) { $0 }.content.footer == nil)
+        #expect(Dropdown("Label", selection: .constant("Bug"), options: ["Bug"]) { $0 }.menuFooter { Text("New…") }.source.footer != nil)
+        #expect(PickerRow("Label", selection: .constant("Bug"), options: ["Bug"]) { $0 }.menuFooter { Text("New…") }.source.footer != nil)
+        #expect(MultiPickerRow("Labels", selection: .constant(Set<String>()), options: ["Bug"]) { $0 }
+            .menuFooter { Text("New…") }.source.footer != nil)
+    }
+
+    /// A row opens the app's own picker, from a tap or from the app's key, and rows draw a key cap.
+    @Test func aRowOpensTheAppsOwnPicker() {
+        var open = false
+        let row = PopoverRow("Due date", value: nil, isPresented: Binding { open } set: { open = $0 }) { Text("Calendar") }
+            .keyHint("D").valueTint(ThemeColor.danger)
+        #expect(row.keyHint == "D" && row.tint == ThemeColor.danger && row.placeholder == "None")
+        row.presented.wrappedValue = true
+        #expect(open, "the app's binding opens it, so its key can")
+        #expect(ListRow("Labels").keyHint("L").keyHint == "L")
+    }
+
+    /// In a Form or List a dropdown or menu chip adds no 44 pt of its own (Ledger's Settings rows on iPhone).
+    @Test func controlsInAListAddNoHeight() {
+        #expect(FilterChip.hitHeight(.regular, inList: true) == nil)
+        #expect(FilterChip.hitHeight(.regular, inList: false) == FilterChip.hitHeight(.regular))
+        #if os(iOS)
+        #expect(FilterChip.hitHeight(.small, inList: false) == Target.minimum)
+        #endif
     }
 }

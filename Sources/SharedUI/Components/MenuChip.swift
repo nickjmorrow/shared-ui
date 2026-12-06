@@ -12,11 +12,16 @@ public struct MenuChipStyleConfiguration {
     /// How many more values are chosen beyond `value`: the "+2".
     public let extraCount: Int
     public let systemImage: String?
+    /// The chosen option's color, when one is chosen and options have one (`.optionColor`). Draw `mark` to show it.
+    public let valueColor: Color?
     /// true while the filter narrows what is shown.
     public let isActive: Bool
     /// The symbol that says it opens a menu, from the look; nil for none.
     public let indicator: String?
     public let look: ControlLook
+
+    /// The symbol, in the chosen option's color when there is one, or that color as a dot.
+    public var mark: OptionMark { OptionMark(image: systemImage, color: valueColor) }
 
     /// What the chip says: the title when off; when on, the value and "+N" ("Fiction +2"), or the title where no
     /// value is given.
@@ -48,7 +53,7 @@ public struct PlainMenuChipStyle: MenuChipStyle {
     public init() {}
     public func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: Space.xs) {
-            if let image = configuration.systemImage { Image(systemName: image).imageScale(.small) }
+            configuration.mark
             Text(configuration.summary).lineLimit(1)
             if let indicator = configuration.indicator { Image(systemName: indicator).imageScale(.small).fontWeight(.semibold) }
         }
@@ -72,7 +77,7 @@ struct MenuChipLabel: View {
 
     var body: some View {
         HStack(spacing: Space.xs) {
-            if let image = configuration.systemImage { Image(systemName: image).imageScale(.small) }
+            configuration.mark
             Text(configuration.summary)
                 .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                 .monospacedDigit()
@@ -98,10 +103,14 @@ public struct MenuChip<Content: View>: View {
     @Environment(\.menuChipStyle) private var style
     @Environment(\.controlLook) private var look
     @Environment(\.controlSize) private var controlSize
+    @Environment(\.rowsInList) private var inList
     let title: String
     let value: String?
     let extraCount: Int
     var systemImage: String?
+    /// The symbol came from the chosen option (`.optionImage`), so `.optionColor` may tint it.
+    var imageFromOption = false
+    var valueColor: Color?
     let isActive: Bool
     var trailingImage: String?
     var content: Content
@@ -125,7 +134,7 @@ public struct MenuChip<Content: View>: View {
 
     var configuration: MenuChipStyleConfiguration {
         MenuChipStyleConfiguration(title: title, value: value, extraCount: extraCount, systemImage: systemImage,
-                                   isActive: isActive, indicator: trailingImage ?? look.indicator.systemImage, look: look)
+                                   valueColor: valueColor, isActive: isActive, indicator: trailingImage ?? look.indicator.systemImage, look: look)
     }
 
     public var body: some View {
@@ -135,7 +144,7 @@ public struct MenuChip<Content: View>: View {
             Group {
                 if let style { style.makeBody(configuration) } else { MenuChipLabel(configuration: configuration) }
             }
-                .frame(minHeight: FilterChip.hitHeight(controlSize))
+                .frame(minHeight: FilterChip.hitHeight(controlSize, inList: inList))
                 .contentShape(Rectangle())
         }
         .menuStyle(.button)
@@ -212,7 +221,26 @@ public extension MenuChip where Content == MenuChipOptions {
     func optionImage<Value: Hashable>(_ image: @escaping (Value) -> String?) -> Self {
         var copy = self
         copy.content = content.withImages(image)
-        if copy.systemImage == nil, isActive { copy.systemImage = copy.content.chosenImage }
+        if copy.systemImage == nil, isActive, let chosen = copy.content.chosenImage {
+            copy.systemImage = chosen
+            copy.imageFromOption = true
+        }
+        return copy
+    }
+
+    /// A color for each option in the menu: it tints the option's symbol, or shows as a dot where there is none (a
+    /// label's color). The chip shows the chosen option's color too, unless it has a symbol of its own.
+    func optionColor<Value: Hashable>(_ color: @escaping (Value) -> Color?) -> Self {
+        var copy = self
+        copy.content = content.withColors(color)
+        if isActive, systemImage == nil || imageFromOption { copy.valueColor = copy.content.chosenColor }
+        return copy
+    }
+
+    /// Items after the options and "Clear", such as `SettingsLink { Text("Manage Labels…") }`.
+    func menuFooter<Footer: View>(@ViewBuilder _ footer: () -> Footer) -> Self {
+        var copy = self
+        copy.content.footer = AnyView(footer())
         return copy
     }
 }
@@ -225,6 +253,7 @@ public struct MenuChipOptions: View {
         var value: AnyHashable?
         let label: String
         var image: String?
+        var color: Color?
         let isOn: Bool
         let action: () -> Void
     }
@@ -232,13 +261,14 @@ public struct MenuChipOptions: View {
     var items: [Item]
     let keepsOpen: Bool
     let clear: (() -> Void)?
+    var footer: AnyView?
 
     public var body: some View {
         ForEach(items) { item in
-            if let image = item.image {
-                // A toggle draws the menu's own checkmark beside the option's symbol; a button's label has room for one.
+            if item.image != nil || item.color != nil {
+                // A toggle draws the menu's own checkmark beside the option's mark; a button's label has room for one.
                 Toggle(isOn: Binding(get: { item.isOn }, set: { _ in item.action() })) {
-                    Label(item.label, systemImage: image)
+                    MenuOptionLabel(title: item.label, image: item.image, color: item.color)
                 }
                 #if os(iOS)
                 .menuActionDismissBehavior(keepsOpen ? .disabled : .automatic)
@@ -257,6 +287,27 @@ public struct MenuChipOptions: View {
             Divider()
             Button("Clear", role: .destructive, action: clear)
         }
+        if let footer {
+            Divider()
+            footer
+        }
+    }
+
+    /// The items with `color` on each option (not on "Any").
+    func withColors<Value: Hashable>(_ color: (Value) -> Color?) -> MenuChipOptions {
+        var copy = self
+        copy.items = items.map { item in
+            var item = item
+            if let value = item.value?.base as? Value { item.color = color(value) }
+            return item
+        }
+        return copy
+    }
+
+    /// The color of the one chosen option, when exactly one is chosen and it has a color.
+    var chosenColor: Color? {
+        let chosen = items.filter { $0.isOn && $0.value != nil }
+        return chosen.count == 1 ? chosen[0].color : nil
     }
 
     /// The items with `image`'s symbol on each option (not on "Any").

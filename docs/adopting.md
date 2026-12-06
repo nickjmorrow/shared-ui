@@ -1089,3 +1089,25 @@ Two fixes Haunt found while adopting 0.7.0.
 
 Moving over: give each long list a `.searchPrompt` that names its things, and move symbols for a filter's options
 onto `.optionImage`. Where Swift can't tell the option's type, name it: `.optionImage { (kind: Kind) in kind.symbol }`.
+
+## Moving from 0.7.1 to 0.7.2
+
+Five gaps Ledger found while adopting 0.7.0, made as general parts (Coinbox's category pickers and Stacks will want
+the same).
+
+| New in 0.7.2 | Replaces |
+| --- | --- |
+| `.optionColor { $0.color }` on `Dropdown`, `PickerRow`, `MultiPickerRow` and `MenuChip` (and `color:` on `OptionList`): a dot in the option's color, or its symbol tinted when it has `.optionImage` too. The chosen value shows it. `OptionMark(image:color:)` draws the same mark in a style of your own (`configuration.valueMark` / `.mark`) | a colour dot of the app's own beside a value-only dropdown (Ledger's label colour) |
+| `MultiPickerRow("Labels", selection: $ids, options:, noneLabel: "None") { name }`: a row that picks several, "Bug +2" or a faint "None", the menu ticking and staying open, a long list ticking too. Takes `.optionImage`, `.optionColor`, `.searchable()`, `.searchPrompt`, `.keyHint`, `.menuFooter` | a `ListRow` holding a `MenuChip` forced `isActive: true` under `.plain` (Ledger's Labels) |
+| `.menuFooter { SettingsLink { Text("Manage Labels…") } }` on `MenuChip`'s option initialisers, `Dropdown`, `PickerRow` and `MultiPickerRow`: items after the options (and after "Clear"), behind a divider; in a long list, a bar under it | the custom-menu `MenuChip` initialiser with hand-built `Toggle`s, kept only for the extra item |
+| `PopoverRow("Due date", value: date.map(format), placeholder: "None", isPresented: $dueOpen) { DuePopover(…) }`: a picker row that opens the app's own popover (a sheet on iPhone). `.valueTint(ThemeColor.danger)`, `.valueImage(_:)`, `.keyHint("D")`; pass `isPresented` so the app's key opens it too | a `Button` wrapping a `ListRow` with a `.popover` (Ledger's Due date and Parent) |
+| `ListRow(…).keyHint("L")`: the key cap after the title on the Mac, as `PickerRow` has | nothing; the cap was lost |
+| A `Dropdown` or `MenuChip` in a `.rowsInList()` `Form` or `List` adds no 44 pt of its own on iPhone: the row is the target | tall Form rows (Ledger's Settings label list). Put `.rowsInList()` on the `Form` |
+
+`OptionList` also takes `selection: Binding<Set<Value>>` for several, and `color:`. `MenuChipStyleConfiguration`
+and `DropdownStyleConfiguration` gained `valueColor`; a style of your own that ignores it still builds.
+
+Moving over (Ledger): Labels on the issue page → `MultiPickerRow` with `.optionColor` and `.menuFooter`; the Label
+filter chip → `MenuChip(…, selection: set, options:)` with `.optionColor` and `.menuFooter`; Due date and Parent →
+`PopoverRow` with `isPresented:` and `.keyHint`; the label colour `Dropdown` → `.optionColor`, dropping the own dot;
+`.rowsInList()` on the Settings `Form`.

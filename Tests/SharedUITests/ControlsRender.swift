@@ -21,6 +21,8 @@ struct ControlsRender {
         @State private var range = "Week"
         @State private var picked: Set<String> = ["The Glass Orchard", "Salt & Sourdough"]
         @State private var expanded = true
+        @State private var tags: Set<String> = ["Fiction", "Essays"]
+        @State private var color = "Teal"
         let books = [("The Glass Orchard", "Fiction", "$18.50"), ("Salt & Sourdough", "Cooking", "$28.00"),
                      ("Northern Rail Atlas", "History", "$34.00"), ("Field Notes on Moss", "Science", "$22.00")]
         let categories = [OptionSection("Bills", options: ["Rent", "Utilities", "Phone"]),
@@ -53,11 +55,20 @@ struct ControlsRender {
                     Dropdown("Status", selection: $status, options: ["Want to read", "In progress", "Finished"]) { $0 }
                         .optionImage { $0 == "Finished" ? "checkmark.circle" : "circle.dashed" }
                     Dropdown("Category", selection: $category, sections: categories) { $0 }.searchable()
+                    Dropdown("Colour", selection: $color, options: ["Teal", "Amber", "Rose"]) { $0 }
+                        .optionColor { ["Teal": Color.teal, "Amber": .orange, "Rose": .pink][$0] }
+                        .dropdownStyle(.valueOnly)
                 }
                 RowGroup {
                     PickerRow("Status", selection: $status, options: ["Want to read", "In progress", "Finished"]) { $0 }
                         .keyHint("S")
                     PickerRow("Category", selection: $category, sections: categories) { $0 }.searchable()
+                    MultiPickerRow("Tags", selection: $tags, options: ["Fiction", "Essays", "Poetry"]) { $0 }
+                        .optionColor { $0 == "Fiction" ? .teal : .orange }.keyHint("L")
+                    MultiPickerRow("Shelves", selection: .constant(Set<String>()), options: ["Reading"]) { $0 }
+                    PopoverRow("Due date", value: "Yesterday") { Text("Calendar") }.valueTint(ThemeColor.danger).keyHint("D")
+                    PopoverRow("Parent", value: nil) { Text("Issues") }
+                    ListRow("Notes", value: "3").keyHint("N")
                 }
 
                 SectionLabel("Segments")
