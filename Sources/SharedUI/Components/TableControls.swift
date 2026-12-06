@@ -292,10 +292,10 @@ public struct ThemedCheckBoxStyle: CheckBoxStyle {
 
     /// `tick` is the tick's color on the fill: nil is `onAccent`, `ThemeColor.onDone` on the done color.
     /// `emptyWhenOff` draws an unticked box as its ring alone, with nothing behind it, as a to-do's box is.
-    /// `ring` is the unticked outline's color: `line` by default; `dim` reads at 3:1 against a card in every theme,
-    /// where `line` doesn't. `tickScale` is the tick's share of the box when it is sized to it (half by default).
+    /// `ring` is the unticked outline's color: `dim` by default, which reads at 3:1 against a card in every theme
+    /// (`line` doesn't, so pass it only for a fainter box). `tickScale` is the tick's share of the box when it is sized to it (half by default).
     public init(fill: ThemeColor = ThemeColor.accent, tick: OnStatus? = nil, size: CGFloat = CheckBox.size,
-                cornerRadius: CGFloat = Radius.xs, emptyWhenOff: Bool = false, ring: ThemeColor = ThemeColor.line,
+                cornerRadius: CGFloat = Radius.xs, emptyWhenOff: Bool = false, ring: ThemeColor = ThemeColor.dim,
                 tickScale: CGFloat = 0.5) {
         self.fill = fill
         self.tick = tick
@@ -353,9 +353,9 @@ public extension CheckBoxStyle where Self == ThemedCheckBoxStyle {
     /// A to-do's tick: `CheckCircle`'s size and ring, an empty box until ticked, then the done fill and tick
     /// fading in, in a square box (`Radius.small` corners).
     static var done: ThemedCheckBoxStyle { done(size: CheckCircle.size) }
-    /// A to-do's tick at another size (a Mac list's 20 pt), ring color (`ThemeColor.dim` for an outline that reads
-    /// at 3:1) or tick share (`14.0 / 22` for a bolder tick).
-    static func done(size: CGFloat = CheckCircle.size, ring: ThemeColor = ThemeColor.line,
+    /// A to-do's tick at another size (a Mac list's 20 pt), ring color (`ThemeColor.dim` by default, an outline that
+    /// reads at 3:1) or tick share (`14.0 / 22` for a bolder tick).
+    static func done(size: CGFloat = CheckCircle.size, ring: ThemeColor = ThemeColor.dim,
                      tickScale: CGFloat = 0.5) -> ThemedCheckBoxStyle {
         ThemedCheckBoxStyle(fill: ThemeColor.done, tick: ThemeColor.onDone, size: size, cornerRadius: Radius.small,
                             emptyWhenOff: true, ring: ring, tickScale: tickScale)

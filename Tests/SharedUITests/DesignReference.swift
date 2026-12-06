@@ -190,7 +190,7 @@ enum DesignReference {
         .row .chevron { color: var(--color-faint); }
         .row.done .title { color: var(--color-dim); text-decoration: line-through; }
         .card.rows.inset-lines > .row + .row { border-top: 0; background-image: linear-gradient(var(--color-line), var(--color-line)); background-size: calc(100% - var(--space-l)) 1px; background-position: right top; background-repeat: no-repeat; }
-        .check-circle { display: inline-flex; align-items: center; justify-content: center; width: \(px(CheckCircle.size)); height: \(px(CheckCircle.size)); border-radius: 50%; box-shadow: inset 0 0 0 \(px(CheckCircle.ringWidth)) var(--color-line); font-size: \(px(Font.TextStyle.caption.phoneSize)); font-weight: 700; color: transparent; }
+        .check-circle { display: inline-flex; align-items: center; justify-content: center; width: \(px(CheckCircle.size)); height: \(px(CheckCircle.size)); border-radius: 50%; box-shadow: inset 0 0 0 \(px(CheckCircle.ringWidth)) var(--color-dim); font-size: \(px(Font.TextStyle.caption.phoneSize)); font-weight: 700; color: transparent; }
         .check-circle.on { background: var(--color-done); box-shadow: none; color: var(--color-on-done); }
         .toggle { margin-left: auto; width: \(px(ThemedToggleStyle.width)); height: \(px(ThemedToggleStyle.height)); border-radius: 999px; background: var(--field-fill, var(--color-field)); box-shadow: inset 0 0 0 1px var(--color-line); position: relative; }
         .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--color-dim); }

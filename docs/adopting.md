@@ -256,6 +256,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.7.6 | Cauldron (and any app on `.checkBoxStyle(.done)`) | all others |
 | 0.7.7 | Cauldron (to draw design B's ring and tick) | all others |
 | 0.7.8 | Hecate (look A's colors on the Mac) | all others |
+| 0.7.9 | Cauldron, Coinbox, Forge, Practice, Sprig, and any app with a `CheckBox`, `CheckRow` or `CheckCircle` (clearer unticked outlines) | all others |
 
 ## Values that differ from the apps' originals
 
@@ -1267,8 +1268,7 @@ Moving over (Cauldron): bump `from:` to 0.7.7 and give each of its six `.checkBo
   in proportion (12.7 pt), not design B's 14.
 
 The default 18 pt `CheckBox` (a table's selection column) and `CheckCircle` still draw their unticked outline in
-`line`, which is under 3:1 on a card in every theme. Changing that changes every app's look, so it
-waits for a decision.
+`line`, which is under 3:1 on a card in every theme. 0.7.9 makes `dim` the default for all of them.
 
 ## Moving from 0.7.7 to 0.7.8
 
@@ -1278,3 +1278,23 @@ the greys and the four status colors (`aInk` down to `aMuted`, then `aWorking`, 
 text and reach 3:1 on a card in both appearances. Nothing else changes, so every other app can skip it.
 
 Moving over (Hecate): bump `from:` to 0.7.8 and read look A's colors as `ThemeExtra("a…")`.
+
+## Moving from 0.7.8 to 0.7.9
+
+Every unticked tick box and to-do circle now draws its outline in `ThemeColor.dim`, not `line`: the default 18 pt
+`CheckBox`, `.checkBoxStyle(.done)` and `.done(size:)`, `ThemedCheckBoxStyle`, and `CheckCircle` (so `CheckRow`).
+`dim` reads at 3:1 or more against a card and against the field color in every built-in theme (a test checks both);
+`line` read at 1.21 to 1.63:1 on a card, under the 3:1 a control's outline needs. The design reference's
+`.check-circle` follows. Ticked boxes and circles look the same as before, and nothing else changes.
+
+A box that should stay faint passes `ring: ThemeColor.line` to `.done(…)` or `ThemedCheckBoxStyle`. `CheckCircle`
+takes no ring; a circle that must stay faint is drawn by the app.
+
+Moving over:
+
+- Cauldron: bump `from:` to 0.7.9. `ring: ThemeColor.dim` in `Shared/Theme.swift` is now the default and can go
+  (`.done(size: size, tickScale: 14.0 / 22)`); it draws the same either way.
+- Coinbox, Forge, Practice, Sprig: bump `from:` to 0.7.9. No code change; their unticked boxes and circles get the
+  clearer outline.
+- Every other app: take it on your next bump. Any app that draws a `CheckBox`, `CheckRow` or `CheckCircle` gets the
+  clearer outline then.

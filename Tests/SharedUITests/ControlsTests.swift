@@ -530,14 +530,17 @@ struct ControlsTests {
         // A to-do's box is empty until ticked, as Cauldron's design B draws it; the default box keeps the field color.
         #expect(ThemedCheckBoxStyle.done.emptyWhenOff && ThemedCheckBoxStyle.done(size: 20).emptyWhenOff)
         #expect(!ThemedCheckBoxStyle().emptyWhenOff)
-        // Cauldron's design B: a dim ring that reads at 3:1 and a 14-of-22 tick; the defaults stay as they were.
-        let designB = ThemedCheckBoxStyle.done(ring: ThemeColor.dim, tickScale: 14.0 / 22)
+        // Cauldron's design B: a 14-of-22 tick. Since 0.7.9 every box's unticked ring is dim, which reads at 3:1.
+        let designB = ThemedCheckBoxStyle.done(tickScale: 14.0 / 22)
         #expect(designB.ring == ThemeColor.dim && designB.tickScale == 14.0 / 22 && designB.size == CheckCircle.size)
-        #expect(ThemedCheckBoxStyle.done.ring == ThemeColor.line && ThemedCheckBoxStyle.done.tickScale == 0.5)
-        #expect(ThemedCheckBoxStyle().ring == ThemeColor.line && !ThemedCheckBoxStyle().tickIsSizedToBox)
+        #expect(ThemedCheckBoxStyle.done.ring == ThemeColor.dim && ThemedCheckBoxStyle.done.tickScale == 0.5)
+        #expect(ThemedCheckBoxStyle().ring == ThemeColor.dim && !ThemedCheckBoxStyle().tickIsSizedToBox)
+        #expect(ThemedCheckBoxStyle(ring: ThemeColor.line).ring == ThemeColor.line)
+        // The ring sits on a card (a to-do's circle, an empty done box) or on the field color (the default box).
         for theme in SharedTheme.all {
             for swatch in [theme.dark] + (theme.light.map { [$0] } ?? []) {
                 #expect(swatch[.dim].contrast(with: swatch[.card]) >= 3, "\(theme.name): a dim ring reads on a card")
+                #expect(swatch[.dim].contrast(with: swatch[.field]) >= 3, "\(theme.name): a dim ring reads on a field")
             }
         }
     }

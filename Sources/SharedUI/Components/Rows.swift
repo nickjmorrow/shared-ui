@@ -186,8 +186,8 @@ public struct CheckRow: View {
     }
 }
 
-/// The round mark at the start of a to-do: a 22 pt ring in the line color, filled with the done color and a check
-/// once it's done. Draw it inside a button (`CheckRow` does); on its own it is a picture, not a control.
+/// The round mark at the start of a to-do: a 22 pt ring in the dim color (3:1 on a card), filled with the done color
+/// and a check once it's done. Draw it inside a button (`CheckRow` does); on its own it is a picture, not a control.
 public struct CheckCircle: View {
     let isDone: Bool
     @ScaledMetric(relativeTo: .body) private var size = CheckCircle.size
@@ -196,7 +196,7 @@ public struct CheckCircle: View {
 
     public var body: some View {
         ZStack {
-            Circle().strokeBorder(ThemeColor.line, lineWidth: CheckCircle.ringWidth).opacity(isDone ? 0 : 1)
+            Circle().strokeBorder(ThemeColor.dim, lineWidth: CheckCircle.ringWidth).opacity(isDone ? 0 : 1)
             Circle().fill(ThemeColor.done).opacity(isDone ? 1 : 0)
             Image(systemName: "checkmark")
                 .textRole(.caption, weight: .bold)
