@@ -1128,3 +1128,27 @@ filter chip → `MenuChip(…, selection: set, options:)` with `.optionColor` an
 `PopoverRow` with `isPresented:` and `.keyHint`; the label colour `Dropdown` → `.optionColor`, dropping the own dot;
 `.rowsInList()` on the Settings `Form`. Stacks: drop `.fixedSize()` on the layout pill and the `#available` branch;
 use `ControlToolbarItem`.
+
+## Moving from 0.7.2 to 0.7.3
+
+Ledger's Settings label rows on iPhone (a text field, a small value-only dropdown and a delete button in a
+`.rowsInList()` form) and its popover rows. Each was drawn before the fix with `scripts/form-probe`, a small iPhone
+app that reads where a form's separators land and how a sheet is presented.
+
+| New in 0.7.3 | Replaces |
+| --- | --- |
+| A `.valueOnly` dropdown or `.plain` menu chip in a `.rowsInList()` form is as tall as its text: the row matches the form's own (was 62 pt beside 52) | nothing; the rows were taller |
+| `.separatorAtRowStart()` on a form row whose first item isn't text (a `TextField`, then a `Dropdown`): the separator starts at the row's start, not under the dropdown's value. A dropdown can't do this for the row it sits in | `.alignmentGuide(.listRowSeparatorLeading) { _ in 0 }` |
+| `PopoverRow` on iPhone is a sheet, set explicitly: the row's title and Done over the content, a grabber, and a height fitted to the content (a due picker is about 210 pt, not full height). `.sheetDetents([.medium, .large])` chooses others. An `OptionList` inside drops its own header. Mac and iPad keep the popover | content's own `.presentationCompactAdaptation`, which no longer applies |
+
+`DropdownStyleConfiguration` and `MenuChipStyleConfiguration` gained `isInList` and `minHeight`; a style of your
+own should use `.frame(minHeight: configuration.minHeight)` in place of `look.height`.
+
+Not reproduced: the separator under the first label row running edge to edge. On the iOS 27 simulator, with
+`.separatorAtRowStart()` or Ledger's guide, every separator starts at the row's start, the first included
+(`scripts/form-probe ledger`). If it still shows on a device after 0.7.3, send a screenshot and the iOS version.
+
+Moving over (Ledger): `.separatorAtRowStart()` in place of the alignment guide on `LabelRow`. The due picker and
+the Parent list need no change: on iPhone they now open in a fitted sheet with Done (the `close` closure still
+closes it from the picker's own buttons). Keep `DuePopover`'s `.frame(width: 280)` and the Parent list's frame for
+the Mac popover; the sheet centres them.

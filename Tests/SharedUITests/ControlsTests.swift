@@ -107,7 +107,7 @@ struct ControlsTests {
         #expect(MenuChipSummary.of(Set<String>(), in: ["Fiction"]) { $0 } == (nil, 0))
         func config(_ value: String?, _ extra: Int, active: Bool) -> MenuChipStyleConfiguration {
             MenuChipStyleConfiguration(title: "Genre", value: value, extraCount: extra, systemImage: nil, valueColor: nil, isActive: active,
-                                       indicator: nil, look: .standard)
+                                       indicator: nil, look: .standard, isInList: false)
         }
         #expect(config("Fiction", 2, active: true).summary == "Fiction +2")
         #expect(config("Fiction", 0, active: true).summary == "Fiction")
@@ -365,5 +365,65 @@ struct ControlsTests {
         let box = CheckBox("Lock", isOn: Binding { on } set: { on = $0 })
         box.isOn.toggle()
         #expect(on)
+    }
+
+    // MARK: 0.7.3, from Ledger's Settings label rows on iPhone (seen drawn in scripts/form-probe)
+
+    /// Reads where a row would start its separator: the `listRowSeparatorLeading` guide its content reports.
+    struct SeparatorGuide: Layout {
+        let found: (CGFloat) -> Void
+        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
+            guard let row = subviews.first else { return .zero }
+            // Read while sizing: a hosting controller with no window sizes but never places.
+            found(row.dimensions(in: proposal)[.listRowSeparatorLeading])
+            return row.sizeThatFits(proposal)
+        }
+
+        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
+            subviews.first?.place(at: bounds.origin, proposal: proposal)
+        }
+    }
+
+    func separatorStart(_ row: some View) -> CGFloat {
+        var start: CGFloat = .nan
+        _ = size(SeparatorGuide(found: { start = $0 }).callAsFunction { row.frame(width: 358) }, theme: .stacks)
+        return start
+    }
+
+    /// A row of a text field then a dropdown: the system starts its separator under the dropdown's value, halfway
+    /// across (Ledger's label rows); `.separatorAtRowStart()` starts it at the row's start.
+    @Test func aFormRowStartsItsSeparatorAtItsStart() {
+        let row = HStack(spacing: Space.s) {
+            TextField("Name", text: .constant("Bug"))
+            Dropdown("Colour", selection: .constant("Teal"), options: ["Teal"]) { $0 }.dropdownStyle(.valueOnly)
+        }
+        #expect(separatorStart(row) > 100, "without it, under the dropdown: \(separatorStart(row))")
+        #expect(separatorStart(row.separatorAtRowStart()) == 0)
+    }
+
+    /// In a form row a value-only dropdown or plain menu chip is as tall as its text, not the look's control height,
+    /// so the row is as tall as the form's own (it was 10 pt taller on iPhone).
+    @Test func aValueOnlyControlInAFormIsAsTallAsItsText() {
+        let look = ControlLook.standard
+        let dropdown = Dropdown("Colour", selection: .constant("Teal"), options: ["Teal"]) { $0 }.dropdownStyle(.valueOnly)
+        let chip = MenuChip("Label", selection: .constant(Set<String>()), options: ["Bug"]) { $0 }.menuChipStyle(.plain)
+        for control in [AnyView(dropdown), AnyView(chip)] {
+            let inForm = size(control.rowsInList())
+            #expect(inForm.height < look.height - 4, "in a form: \(inForm)")
+            #expect(size(control).height >= look.height - 0.5, "elsewhere it keeps the control height")
+        }
+        #expect(Dropdown("C", selection: .constant("T"), options: ["T"]) { $0 }.configuration.minHeight == look.height)
+    }
+
+    /// A popover row's iPhone sheet fits its content (a short due picker is no longer full height) unless the row
+    /// asks for other heights.
+    @Test func aPopoverRowSheetFitsItsContent() {
+        let fitted = PopoverRowSheet(title: "Due date", isPresented: .constant(true)) { Text("Today") }
+        #expect(fitted.resolvedDetents == [.medium], "before it is measured")
+        #expect(PopoverRowSheet<Text>.detent(content: 100) == Target.minimum + Space.s + 100 + Space.l)
+        let chosen = PopoverRowSheet(title: "Parent", isPresented: .constant(true), detents: [.large]) { Text("List") }
+        #expect(chosen.resolvedDetents == [.large])
+        let row = PopoverRow("Parent", value: nil) { Text("List") }.sheetDetents([.medium, .large])
+        #expect(row.detents == [.medium, .large])
     }
 }

@@ -1,0 +1,29 @@
+#!/bin/sh
+# Draws form scenarios in a small iPhone app (tools/form-probe) on the shared-ui-tests simulator and prints where the
+# row separators land and how a popover row's sheet is presented, as JSON. A Swift package's tests have no window
+# scene, so a real Form only draws in an app. Headless: no Simulator window opens. Shuts the simulator down after.
+#   scripts/form-probe [scenario …]   (plainFirst, controlsFirst, controlsFirstGuide, popover; all by default)
+set -e
+cd "$(dirname "$0")/.."
+name=shared-ui-tests
+out="${TMPDIR:-/tmp}/form-probe"
+mkdir -p "$out"
+(cd tools/form-probe && xcodegen generate --quiet)
+xcodebuild -project tools/form-probe/FormProbe.xcodeproj -scheme FormProbe \
+    -destination "platform=iOS Simulator,name=$name" -derivedDataPath .build/form-probe.noindex -quiet build
+app=.build/form-probe.noindex/Build/Products/Debug-iphonesimulator/FormProbe.app
+udid=$(xcrun simctl list devices | sed -n "s/.*$name (\([0-9A-F-]*\)).*/\1/p" | head -1)
+xcrun simctl boot "$udid" 2>/dev/null || true
+xcrun simctl bootstatus "$udid" >/dev/null
+xcrun simctl install "$udid" "$app"
+[ $# -eq 0 ] && set -- plainFirst controlsFirst controlsFirstGuide popover
+for scenario in "$@"; do
+    rm -f "$out/$scenario.json"
+    SIMCTL_CHILD_PROBE_SCENARIO="$scenario" SIMCTL_CHILD_PROBE_OUT="$out/$scenario" \
+        xcrun simctl launch --terminate-running-process "$udid" dev.sharedui.formprobe >/dev/null
+    i=0
+    while [ ! -f "$out/$scenario.json" ] && [ $i -lt 30 ]; do sleep 1; i=$((i + 1)); done
+    cat "$out/$scenario.json" 2>/dev/null || echo "{\"scenario\": \"$scenario\", \"error\": \"no result\"}"
+done
+xcrun simctl shutdown "$udid"
+echo "PNGs in $out"

@@ -304,6 +304,17 @@ extension EnvironmentValues {
     }
 }
 
+#if !os(watchOS)
+public extension View {
+    /// On a `Form` or `List` row whose first item isn't text (a `TextField`, then a `Dropdown`): its separator starts
+    /// at the row's start, as the form's own rows' do. Without it the system starts the separator under the first
+    /// text it finds, which can be a dropdown's value halfway across. Put it on the row's outer view.
+    func separatorAtRowStart() -> some View {
+        alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+    }
+}
+#endif
+
 public extension View {
     /// Rows inside a system `List` or `Form`: they drop their own padding and take the list's insets, so a
     /// `ToggleRow` or `StepperRow` lines up with the form's own rows. Put it on the `Form`.

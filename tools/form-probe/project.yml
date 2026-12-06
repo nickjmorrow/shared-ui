@@ -1,0 +1,22 @@
+name: FormProbe
+options:
+  bundleIdPrefix: dev.sharedui
+  deploymentTarget:
+    iOS: "18.0"
+packages:
+  SharedUI:
+    path: ../..
+targets:
+  FormProbe:
+    type: application
+    platform: iOS
+    sources: [FormProbe]
+    dependencies:
+      - package: SharedUI
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        PRODUCT_BUNDLE_IDENTIFIER: dev.sharedui.formprobe
+        SWIFT_VERSION: "6.0"
+        CODE_SIGNING_ALLOWED: NO

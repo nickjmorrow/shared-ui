@@ -28,6 +28,11 @@ public struct DropdownStyleConfiguration {
     /// The symbol that says it opens a menu.
     public let indicator: String?
     public let look: ControlLook
+    /// true in a row of a `Form` or `List` (`.rowsInList()`): the row sets the height, so a style should add none.
+    public let isInList: Bool
+
+    /// The least height a style's label takes: the look's control height alone, none in a form row.
+    public var minHeight: CGFloat? { isInList ? nil : look.height }
 
     /// The chosen value's symbol in its color, or its color as a dot: what the themed styles draw before the value.
     public var valueMark: OptionMark { OptionMark(image: valueImage, color: valueColor) }
@@ -72,7 +77,7 @@ public struct ValueOnlyDropdownStyle: DropdownStyle {
         }
         .modifier(RoleFont(style: .subheadline, weight: .regular))
         .foregroundStyle(ThemeColor.accent)
-        .frame(minHeight: configuration.look.height)
+        .frame(minHeight: configuration.minHeight)
     }
 }
 
@@ -203,7 +208,7 @@ public struct Dropdown<Value: Hashable>: View {
         DropdownStyleConfiguration(title: title, value: source.label(selection), valueImage: source.image?(selection),
                                    valueColor: source.color?(selection),
                                    indicator: (look.indicator == .none ? ControlLook.Indicator.none : .upDown).systemImage,
-                                   look: look)
+                                   look: look, isInList: inList)
     }
 
     private var label: some View {
@@ -271,6 +276,7 @@ struct OptionMenu<Value: Hashable>: View {
 /// popover or sheet for a picker of your own.
 public struct OptionList<Value: Hashable>: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.sheetHasHeader) private var sheetHasHeader
     let title: String
     let source: OptionSource<Value>
     let isChosen: (Value) -> Bool
@@ -313,7 +319,7 @@ public struct OptionList<Value: Hashable>: View {
         let sections = source.filtered(by: query)
         VStack(spacing: 0) {
             #if os(iOS)
-            if UIDevice.current.userInterfaceIdiom == .phone {
+            if UIDevice.current.userInterfaceIdiom == .phone, !sheetHasHeader {
                 SheetHeader(title, onCancel: { dismiss() }, onDone: { dismiss() })
             }
             #endif
@@ -410,6 +416,8 @@ struct AnyDropdownStyle: @unchecked Sendable {
 
 extension EnvironmentValues {
     @Entry var dropdownStyle: AnyDropdownStyle?
+    /// The sheet this sits in already draws a header (a `PopoverRow`'s on iPhone), so an `OptionList` adds none.
+    @Entry var sheetHasHeader = false
 }
 
 public extension View {

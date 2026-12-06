@@ -19,6 +19,11 @@ public struct MenuChipStyleConfiguration {
     /// The symbol that says it opens a menu, from the look; nil for none.
     public let indicator: String?
     public let look: ControlLook
+    /// true in a row of a `Form` or `List` (`.rowsInList()`): the row sets the height, so a style should add none.
+    public let isInList: Bool
+
+    /// The least height a style's label takes: the look's control height alone, none in a form row.
+    public var minHeight: CGFloat? { isInList ? nil : look.height }
 
     /// The symbol, in the chosen option's color when there is one, or that color as a dot.
     public var mark: OptionMark { OptionMark(image: systemImage, color: valueColor) }
@@ -59,7 +64,7 @@ public struct PlainMenuChipStyle: MenuChipStyle {
         }
         .modifier(RoleFont(style: .subheadline, weight: .semibold))
         .foregroundStyle(ThemeColor.accent)
-        .frame(minHeight: configuration.look.height)
+        .frame(minHeight: configuration.minHeight)
     }
 }
 
@@ -134,7 +139,8 @@ public struct MenuChip<Content: View>: View {
 
     var configuration: MenuChipStyleConfiguration {
         MenuChipStyleConfiguration(title: title, value: value, extraCount: extraCount, systemImage: systemImage,
-                                   valueColor: valueColor, isActive: isActive, indicator: trailingImage ?? look.indicator.systemImage, look: look)
+                                   valueColor: valueColor, isActive: isActive, indicator: trailingImage ?? look.indicator.systemImage, look: look,
+                                   isInList: inList)
     }
 
     public var body: some View {

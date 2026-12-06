@@ -454,7 +454,9 @@ public struct MultiPickerRow<Value: Hashable>: View {
 
 /// A row that opens a picker of the app's own: a calendar with quick dates, a list of issues to pick a parent from.
 /// It looks like a `PickerRow` (the value in the accent with an up-and-down chevron, "None" in the faint color when
-/// there is no value) and opens `content` in a popover on the Mac and iPad, a sheet on iPhone. Pass `isPresented` to
+/// there is no value) and opens `content` in a popover on the Mac and iPad. On iPhone it is a sheet (set explicitly)
+/// with the row's title and Done over the content, fitted to the content's height (`.sheetDetents` to choose
+/// others); the content's own detents and adaptation don't apply. Pass `isPresented` to
 /// open it from a key as well; `.keyHint("D")` draws the key's cap on the Mac.
 ///
 /// ```swift
@@ -469,6 +471,7 @@ public struct PopoverRow<Content: View>: View {
     var tint: ThemeColor?
     var image: String?
     var keyHint: String?
+    var detents: Set<PresentationDetent>?
     let external: Binding<Bool>?
     let content: Content
     @State private var isOpen = false
@@ -487,6 +490,14 @@ public struct PopoverRow<Content: View>: View {
     public func valueTint(_ tint: ThemeColor?) -> Self {
         var copy = self
         copy.tint = tint
+        return copy
+    }
+
+    /// The heights the iPhone sheet offers, in place of one fitted to the content: `[.medium, .large]` for a long
+    /// list. The Mac and iPad show a popover and ignore it.
+    public func sheetDetents(_ detents: Set<PresentationDetent>) -> Self {
+        var copy = self
+        copy.detents = detents
         return copy
     }
 
@@ -511,13 +522,83 @@ public struct PopoverRow<Content: View>: View {
                           isEmpty: value == nil, tint: tint)
         }
         .buttonStyle(.pressable)
-        .popover(isPresented: presented) { content }
+        .popover(isPresented: presented) {
+            PopoverRowSheet(title: title, isPresented: presented, detents: detents) { content }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(title)
         .accessibilityValue(value ?? placeholder)
     }
 }
+
+/// What a `PopoverRow` opens. A popover on the Mac and iPad, as the content is. On iPhone a sheet, set here rather
+/// than left to SwiftUI's default: the row's title with Done over the content, and a detent fitted to the content's
+/// own height (up to the full screen), so a short picker isn't a full-height sheet. `detents` replaces the fitted
+/// height. These are set outside the content, so they win over any the content sets itself.
+struct PopoverRowSheet<Content: View>: View {
+    /// The sheet's height for content this tall: the header, the content and a margin under it.
+    static func detent(content: CGFloat) -> CGFloat { Target.minimum + Space.s + content + Space.l }
+
+    let title: String
+    @Binding var isPresented: Bool
+    var detents: Set<PresentationDetent>?
+    @ViewBuilder let content: Content
+    @State private var height: CGFloat = 0
+
+    /// The detents the sheet offers: the caller's, else one fitted to the content once it is measured.
+    var resolvedDetents: Set<PresentationDetent> {
+        if let detents { return detents }
+        return height > 0 ? [.height(Self.detent(content: height))] : [.medium]
+    }
+
+    var body: some View {
+        #if os(iOS)
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            VStack(spacing: 0) {
+                PopoverRowSheetHeader(title: title) { isPresented = false }
+                content
+                    .environment(\.sheetHasHeader, true)
+                    // Its own height, which the detent fits.
+                    .fixedSize(horizontal: false, vertical: true)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+                Spacer(minLength: 0)
+            }
+            .background(ThemeColor.bar)
+            .presentationDetents(resolvedDetents)
+            .presentationDragIndicator(.visible)
+            .presentationCompactAdaptation(.sheet)
+        } else {
+            content.presentationCompactAdaptation(.sheet)
+        }
+        #else
+        content
+        #endif
+    }
+}
+
+#if os(iOS)
+/// A sheet's top line with only Done: the row's title in the middle, Done at the end.
+struct PopoverRowSheetHeader: View {
+    let title: String
+    let done: () -> Void
+    var body: some View {
+        ZStack {
+            Text(title).textRole(.headline).foregroundStyle(ThemeColor.text).lineLimit(1)
+                .padding(.horizontal, Target.minimum * 2)
+                .accessibilityAddTraits(.isHeader)
+            HStack {
+                Spacer()
+                Button(action: done) { SheetHeaderLabel(text: "Done", isDone: true, isEnabled: true) }
+                    .buttonStyle(.plain)
+            }
+        }
+        .frame(minHeight: Target.minimum)
+        .padding(.horizontal, Space.l)
+        .padding(.top, Space.s)
+    }
+}
+#endif
 
 /// The label PickerRow, MultiPickerRow and PopoverRow share: the title (and a key cap on the Mac), then the value
 /// with its mark and the up-and-down chevron in the accent, or the empty value in the faint color.
