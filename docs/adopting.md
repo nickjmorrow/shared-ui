@@ -1104,10 +1104,18 @@ the same).
 | `ListRow(…).keyHint("L")`: the key cap after the title on the Mac, as `PickerRow` has | nothing; the cap was lost |
 | A `Dropdown` or `MenuChip` in a `.rowsInList()` `Form` or `List` adds no 44 pt of its own on iPhone: the row is the target | tall Form rows (Ledger's Settings label list). Put `.rowsInList()` on the `Form` |
 
+Two from Stacks, for a `SegmentedPill` at `.controlSize(.small)` in an iOS 26 toolbar:
+
+| New in 0.7.2 | Replaces |
+| --- | --- |
+| At `.controlSize(.small)` the pill's segments are as wide as their labels, not the toolbar's width | `.fixedSize()` on the pill |
+| `ControlToolbarItem(placement: .primaryAction) { pill }` in `.toolbar { }`: hides the toolbar's glass platter behind a control that draws its own track (iOS and macOS 26), a plain `ToolbarItem` before | `ToolbarItem { … }.sharedBackgroundVisibility(.hidden)` behind an `#available` check |
+
 `OptionList` also takes `selection: Binding<Set<Value>>` for several, and `color:`. `MenuChipStyleConfiguration`
 and `DropdownStyleConfiguration` gained `valueColor`; a style of your own that ignores it still builds.
 
 Moving over (Ledger): Labels on the issue page → `MultiPickerRow` with `.optionColor` and `.menuFooter`; the Label
 filter chip → `MenuChip(…, selection: set, options:)` with `.optionColor` and `.menuFooter`; Due date and Parent →
 `PopoverRow` with `isPresented:` and `.keyHint`; the label colour `Dropdown` → `.optionColor`, dropping the own dot;
-`.rowsInList()` on the Settings `Form`.
+`.rowsInList()` on the Settings `Form`. Stacks: drop `.fixedSize()` on the layout pill and the `#available` branch;
+use `ControlToolbarItem`.

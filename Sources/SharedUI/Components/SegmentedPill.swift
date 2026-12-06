@@ -14,7 +14,9 @@ import SwiftUI
 /// SegmentedPill("Layout", selection: $layout, options: [.list, .grid]) { $0.name }.segmentImage(iconOnly: true) { $0.symbol }
 /// ```
 /// The track takes the theme's control shape (`ControlLook.shape`). Six or more options scroll sideways, each segment
-/// as wide as its label. `.controlSize(.small)` is the toolbar size: the look's control height, no 44 pt minimum.
+/// as wide as its label. `.controlSize(.small)` is the toolbar size: the look's control height, no 44 pt minimum, and
+/// segments as wide as their labels rather than the toolbar's width. In a toolbar put it in a `ControlToolbarItem`,
+/// so the iOS 26 glass platter doesn't wash out its track.
 public struct SegmentedPill<Value: Hashable>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
@@ -49,6 +51,9 @@ public struct SegmentedPill<Value: Hashable>: View {
     public static var equalCount: Int { 5 }
 
     private var isToolbar: Bool { ButtonMetrics.isSmall(controlSize) }
+    /// `.small` or `.mini` on any platform: the pill sits in a toolbar and keeps its own width. (The 44 pt height
+    /// stays on iPhone, where a toolbar item is that tall anyway.)
+    private var keepsOwnWidth: Bool { controlSize == .small || controlSize == .mini }
     private var segmentHeight: CGFloat {
         (isToolbar ? look.height : Target.minimum) - 2 * SegmentedPillMetrics.inset
     }
@@ -122,6 +127,8 @@ public struct SegmentedPill<Value: Hashable>: View {
             }
         }
         .background(ThemeColor.field, in: trackShape)
+        // In a toolbar the segments are as wide as their labels, not the width the toolbar offers.
+        .fixedSize(horizontal: keepsOwnWidth, vertical: false)
     }
 
     private func segment(_ option: Value, selected: Bool) -> some View {

@@ -328,5 +328,25 @@ struct ControlsTests {
         #if os(iOS)
         #expect(FilterChip.hitHeight(.small, inList: false) == Target.minimum)
         #endif
+        // Drawn: a dropdown and a menu chip under `.rowsInList()` are no taller than the control itself.
+        let dropdown = Dropdown("Colour", selection: .constant("Teal"), options: ["Teal"]) { $0 }
+        let chip = MenuChip("Label", selection: .constant(Set<String>()), options: ["Bug"]) { $0 }
+        let look = ControlLook.standard
+        for (alone, inList) in [(size(dropdown), size(dropdown.rowsInList())), (size(chip), size(chip.rowsInList()))] {
+            #expect(inList.height <= look.height + 0.5, "in a list: \(inList)")
+            #expect(alone.height >= FilterChip.hitHeight(.regular) - 0.5, "alone: \(alone)")
+        }
+    }
+
+    /// In a toolbar (`.controlSize(.small)`) equal segments keep their own width instead of the toolbar's (Stacks).
+    @Test func aToolbarPillKeepsItsSize() {
+        let pill = SegmentedPill("View", selection: .constant("List"), options: ["Covers", "List"]) { $0 }
+            .segmentImage(iconOnly: true) { $0 == "List" ? "list.bullet" : "square.grid.3x3" }
+        let toolbar = size(pill.controlSize(.small), width: 1000)
+        #expect(toolbar.width < 200, "\(toolbar)")
+        let narrower = size(pill.controlSize(.small), width: 400)
+        #expect(narrower.width == toolbar.width, "the same whatever it is offered: \(narrower) \(toolbar)")
+        let row = size(pill, width: 1000)
+        #expect(row.width == 1000, "outside a toolbar it still fills its row: \(row)")
     }
 }
