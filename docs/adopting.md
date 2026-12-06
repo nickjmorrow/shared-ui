@@ -244,7 +244,8 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.6.1 | Hecate (its theme); every app on 0.6.0 (roomier chips, 44 pt sheet and stepper buttons) | none |
 | 0.6.2 | Ledger (ListRow options); every app taking the overhaul | none |
 | 0.6.3 | Forge, Sprig, Tend, Ledger (the gaps they found); every app taking the overhaul | none |
-| 0.6.4 | Any app taking 0.6.3: take 0.6.4 instead | none |
+| 0.6.4 | Skip it: its new squeeze test failed on iOS | none |
+| 0.6.5 | Any app taking 0.6.3 or 0.6.4: take 0.6.5 instead | none |
 
 ## Values that differ from the apps' originals
 
@@ -979,4 +980,9 @@ The gaps the first apps found while taking the overhaul:
 No API change: tests that prove 0.6.3's fixes (a trailing chip keeps its full width beside a long title, rows in a
 list lose exactly their padding, `ListRowFrame` is a row, VoiceOver reads a stepper's formatted value and "Done",
 the field outline's focus and error colors, `DateRow`'s range), and the `ListRow` doc comment now points at
-`.rowsInList()`. Take 0.6.4 where you'd take 0.6.3.
+`.rowsInList()`. Its squeeze test failed on iOS (the row was laid out without a window); skip 0.6.4.
+
+## Moving from 0.6.4 to 0.6.5
+
+No API change: the squeeze test lays the row out in a window on iOS and passes there. Take 0.6.5 where you'd take
+0.6.3 or 0.6.4.

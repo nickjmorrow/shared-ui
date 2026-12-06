@@ -21,8 +21,11 @@ struct OverhaulTests {
         host.layoutSubtreeIfNeeded()
         #else
         let host = UIHostingController(rootView: root)
-        host.view.frame = CGRect(x: 0, y: 0, width: width, height: 400)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: width, height: 400))
+        window.rootViewController = host
+        window.isHidden = false
         host.view.layoutIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
         #endif
     }
 
@@ -130,6 +133,7 @@ struct OverhaulTests {
         let chipWidth = size(Chip("Undecided").fixedSize()).width
         let box = WidthBox()
         laidOut(ListRow(long, trailing: { Chip("Undecided").onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { box.width = $0 } }), width: 320)
+        #expect(box.width > 0, "the chip was never laid out")
         #expect(box.width >= chipWidth - 0.5, "chip drawn \(box.width) of \(chipWidth)")
     }
 
