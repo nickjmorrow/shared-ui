@@ -532,9 +532,10 @@ public struct PopoverRow<Content: View>: View {
     }
 }
 
-/// What a `PopoverRow` opens. A popover on the Mac and iPad, as the content is. On iPhone a sheet, set here rather
+/// What a `PopoverRow` opens. A popover on the Mac and iPad, as the content is (SwiftUI makes it a sheet in a narrow
+/// iPad split view). On iPhone a sheet, set here rather
 /// than left to SwiftUI's default: the row's title with Done over the content, and a detent fitted to the content's
-/// own height (up to the full screen), so a short picker isn't a full-height sheet. `detents` replaces the fitted
+/// own height, so a short picker isn't a full-height sheet; content taller than the screen scrolls. `detents` replaces the fitted
 /// height. These are set outside the content, so they win over any the content sets itself.
 struct PopoverRowSheet<Content: View>: View {
     /// The sheet's height for content this tall: the header, the content and a margin under it.
@@ -557,19 +558,23 @@ struct PopoverRowSheet<Content: View>: View {
         if UIDevice.current.userInterfaceIdiom == .phone {
             VStack(spacing: 0) {
                 PopoverRowSheetHeader(title: title) { isPresented = false }
-                content
-                    .environment(\.sheetHasHeader, true)
-                    // Its own height, which the detent fits.
-                    .fixedSize(horizontal: false, vertical: true)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
-                Spacer(minLength: 0)
+                // A scroll view offers the content its own height, which the detent fits; content taller than the
+                // screen scrolls under the header instead of being cut off.
+                ScrollView {
+                    content
+                        .environment(\.sheetHasHeader, true)
+                        .frame(maxWidth: .infinity)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+                }
+                .scrollBounceBehavior(.basedOnSize)
             }
             .background(ThemeColor.bar)
             .presentationDetents(resolvedDetents)
             .presentationDragIndicator(.visible)
             .presentationCompactAdaptation(.sheet)
         } else {
-            content.presentationCompactAdaptation(.sheet)
+            // iPad: SwiftUI's popover (a sheet in a narrow split view).
+            content
         }
         #else
         content

@@ -1139,7 +1139,7 @@ app that reads where a form's separators land and how a sheet is presented.
 | --- | --- |
 | A `.valueOnly` dropdown or `.plain` menu chip in a `.rowsInList()` form is as tall as its text: the row matches the form's own (was 62 pt beside 52) | nothing; the rows were taller |
 | `.separatorAtRowStart()` on a form row whose first item isn't text (a `TextField`, then a `Dropdown`): the separator starts at the row's start, not under the dropdown's value. A dropdown can't do this for the row it sits in | `.alignmentGuide(.listRowSeparatorLeading) { _ in 0 }` |
-| `PopoverRow` on iPhone is a sheet, set explicitly: the row's title and Done over the content, a grabber, and a height fitted to the content (a due picker is about 210 pt, not full height). `.sheetDetents([.medium, .large])` chooses others. An `OptionList` inside drops its own header. Mac and iPad keep the popover | content's own `.presentationCompactAdaptation`, which no longer applies |
+| `PopoverRow` on iPhone is a sheet, set explicitly: the row's title and Done over the content, a grabber, and a height fitted to the content (a due picker is about 210 pt, not full height; content taller than the screen gets the full sheet and scrolls). `.sheetDetents([.medium, .large])` chooses others, and wins over detents the content sets itself. An `OptionList` inside drops its own header. Mac and iPad keep the popover (SwiftUI's sheet in a narrow iPad split view) | content's own `.presentationCompactAdaptation`, which no longer applies |
 
 `DropdownStyleConfiguration` and `MenuChipStyleConfiguration` gained `isInList` and `minHeight`; a style of your
 own should use `.frame(minHeight: configuration.minHeight)` in place of `look.height`.

@@ -80,6 +80,12 @@ struct Probe: View {
                                    searchPrompt: "Search issues") { $0 }
                     }
                 }
+            case "popoverTall":
+                Section {
+                    PopoverRow("Due date", value: nil, isPresented: $open) {
+                        VStack(spacing: Space.m) { ForEach(1...40, id: \.self) { Text("Day \($0)") } }.padding()
+                    }
+                }
             case "popover":
                 Section {
                     PopoverRow("Due date", value: "Tomorrow", isPresented: $open) {
