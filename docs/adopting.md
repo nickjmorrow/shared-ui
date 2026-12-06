@@ -1181,9 +1181,9 @@ The gaps Tend, Sprig, Almanac, Cauldron and Practice found, all additive except 
   keeps its tap target.
 - The themed `DisclosureGroup` style and `CollapsibleSectionLabel` draw `chevron.down` while closed, turning up when
   open. A right chevron in a list reads as "opens a screen". `RowChevron` (a row that navigates) is unchanged.
-- `.checkBoxStyle(_:)`: how every `CheckBox` and `CheckBoxMark` below draws its box. `.done` is a to-do's square
-  tick (`CheckCircle`'s size, done fill and tick, `Radius.small` corners); `ThemedCheckBoxStyle(fill:size:cornerRadius:)`
-  changes one part; a `CheckBoxStyle` of your own draws anything. `CheckBoxMark(isOn:)` is the box alone, for a row
+- `.checkBoxStyle(_:)`: how every `CheckBox` and `CheckBoxMark` below draws its box. `.done` (or `.done(size:)`) is
+  a to-do's square tick (`CheckCircle`'s size, done fill and tick, `Radius.small` corners);
+  `ThemedCheckBoxStyle(fill:tick:size:cornerRadius:)` changes one part, and the default box is drawn as before; a `CheckBoxStyle` of your own draws anything. `CheckBoxMark(isOn:)` is the box alone, for a row
   whose own button toggles it. `CheckBox(…).fillsRow()` makes the whole row the tap target.
 - `DisclosureSection(title, count:, isExpanded:) { rows }`: a `List` or `Form` section folded by a
   `CollapsibleSectionLabel` header, whose rows stay rows of their own (swipe actions, context menus, separators). A
@@ -1215,14 +1215,17 @@ Not in 0.7.5, and why:
 Moving over:
 
 - Cauldron: delete `CheckMark` in `Shared/Theme.swift`; put `.checkBoxStyle(.done)` at the app's root and
-  `CheckBoxMark(isOn: item.done)` where `CheckMark(done:)` was (sizes other than 22 pt take
-  `ThemedCheckBoxStyle(fill: .done, size: 30, cornerRadius: Radius.small)`, with the watch's 22 pt the default).
+  `CheckBoxMark(isOn: item.done)` where `CheckMark(done:)` was, inside the same buttons (the iPhone list row, the
+  planner's prep row, the watch row, the Mac row). The Mac list's 20 pt box takes `.checkBoxStyle(.done(size: 20))`
+  on that list.
   Supplements' "Not taking every day" becomes `DisclosureSection("Not taking every day", count:, isExpanded:
   $showOthers) { … }`. The filter bar takes `.filterBarGutter(0)` where the screen already pads it.
-- Practice: the Markdown table header takes `ColumnHeader(AttributedString(markdown:))` with `.wraps()` and a width;
+- Practice: the Markdown table header takes `ColumnHeader(try AttributedString(markdown: header))` with `.wraps()` and a width;
   a pill over run-time options needs no guard any more.
 - Tend: on `PendingListView`, drop `.padding(.horizontal, -Space.l)` and put `.filterBarGutter(0)` on the bar.
-- Sprig: delete the local `WrappingFilterBarStyle` in `ListFilters.swift` and use `.filterBarStyle(.wrapping)`.
+- Sprig: delete the local `WrappingFilterBarStyle` in `ListFilters.swift` and use `.filterBarStyle(.wrapping)` with
+  `.filterBarGutter(0)` on both bars (`ListFilters.swift` and `TopicsSheet.swift`): their callers already pad them, and
+  the shared style pads `Space.l` at each end unless told not to.
 - Almanac: delete the local `SwatchDropdownStyle` in `SettingsView.swift` and use
   `.dropdownStyle(.swatch(size: Self.swatchSize))`. The calendar switch becomes
   `ToggleRow(calendar.name, subtitle: calendar.account, isOn:) { OptionMark(image: nil, color: …) }`, which replaces

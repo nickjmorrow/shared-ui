@@ -521,4 +521,21 @@ struct ControlsTests {
         let styled = ColumnHeader(try AttributedString(markdown: "**Key** time"))
         #expect(styled.title == "Key time")
     }
+
+    /// The default box is drawn as before 0.7.5; the done style and other sizes size their tick to the box.
+    @Test func aCheckBoxsDefaultTickIsUnchanged() {
+        #expect(!ThemedCheckBoxStyle().tickIsSizedToBox)
+        #expect(ThemedCheckBoxStyle.done.tickIsSizedToBox && ThemedCheckBoxStyle.done(size: 20).size == 20)
+        #expect(ThemedCheckBoxStyle.done(size: 20).tick == ThemeColor.onDone)
+    }
+
+    /// A toggle row's leading mark is drawn before its title, and a pill out of range draws a dropdown's button.
+    @Test func leadingMarksAndFallbacksDraw() {
+        let plain = size(ToggleRow("Work", isOn: .constant(true)).fixedSize())
+        let marked = size(ToggleRow("Work", isOn: .constant(true)) { OptionMark(image: nil, color: .blue) }.fixedSize())
+        #expect(marked.width >= plain.width + OptionMark.swatch, "\(marked) \(plain)")
+        let one = SegmentedPill("Column", selection: .constant(0), options: [0]) { "C\($0)" }
+        let dropdown = Dropdown("Column", selection: .constant(0), options: [0]) { "C\($0)" }
+        #expect(size(one.fixedSize()) == size(dropdown.fixedSize()))
+    }
 }
