@@ -95,6 +95,24 @@ Also, without a lint rule: a real `Button` instead of `.onTapGesture` unless you
 - Targets: anything tappable is at least `Target.minimum` (44 pt) in both directions, drawn smaller if needed with a larger `.contentShape`. Targets never overlap.
 - Never use color alone to carry meaning: pair it with a symbol or a word.
 
+## Live reload (Mac apps)
+
+A Mac app picks up a new build by itself: he never quits an app to get one. Never quit his running apps or replace a
+running app's bundle yourself; the app does the swap.
+
+- The app calls `LiveReload.start()` first in its `App`'s `init()` (after `SharedTheme.appDefault`). A view with work
+  he would lose (unsaved edits, a draft) adds `.holdsLiveReload(hasUnsavedEdits)`. Keep the selected screen and open
+  item in `@AppStorage`, not `@State` or `@SceneStorage`, so they come back after a reload.
+- The install step runs `scripts/install-mac-app <built.app> /Applications/<Name>.app`, not `cp`, `rm` or `pkill`. With
+  the app running it stages the build beside it (`.<Name>.app.staged`); with none running it installs it at once.
+  From an app built with `-derivedDataPath build.noindex` the script is at
+  `build.noindex/SourcePackages/checkouts/shared-ui/scripts/install-mac-app`.
+- The app reloads only when nothing holds it, no sheet is open and he isn't using it: it is in the background, or he
+  hasn't touched the keyboard or mouse for two minutes. It comes back in the background if it was there, with its
+  windows where they were. A build that quits at once is replaced by the previous one by itself.
+- iPhone, iPad and Watch apps need nothing: installing a build there already replaces the app.
+- Changing this: `scripts/live-reload-probe` checks it end to end with a throwaway app, off screen, never one of his.
+
 ## Motion
 
 - Use `.animate(Motion.standard, value: x)` instead of `.animation(_:value:)`, and `.enters(from: .bottom)` instead of a hand-made transition. Both fall back to a short fade under Reduce Motion.

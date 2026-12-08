@@ -1,0 +1,35 @@
+#!/bin/sh
+# Installs a built Mac app, or stages it beside a running copy for SharedUI's LiveReload to swap in.
+# Usage: install-mac-app <built.app> [<dest.app>]   (dest defaults to /Applications/<name>.app)
+#   LIVE_RELOAD_STAGE=1 always stages, even with no copy running.
+# A running app is never replaced or quit: the new build goes beside it as .<Name>.app.staged (copied under another
+# name first, so the app never sees half a bundle). The app loads it by itself (LiveReload.start()) once nothing holds
+# it, at its next launch, or when it quits. With no copy running it is installed at once.
+set -e
+[ -d "$1" ] || { echo "usage: install-mac-app <built.app> [<dest.app>]"; exit 2; }
+built="$1"
+dest="${2:-/Applications/$(basename "$built")}"
+dir="$(dirname "$dest")"
+mkdir -p "$dir"
+# The real path, as a running copy's process shows it (/tmp is /private/tmp).
+dir="$(cd "$dir" && pwd -P)"
+dest="$dir/$(basename "$dest")"
+exe="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$built/Contents/Info.plist")"
+staged="$dir/.$(basename "$dest").staged"
+if [ "${LIVE_RELOAD_STAGE:-0}" = 1 ] || /bin/ps -axo comm= | /usr/bin/grep -qxF "$dest/Contents/MacOS/$exe"; then
+    rm -rf "$staged.part"
+    cp -R "$built" "$staged.part"
+    rm -rf "$staged"
+    mv "$staged.part" "$staged"
+    echo "staged: $staged (the running app loads it by itself)"
+    exit 0
+fi
+new="$dir/.$(basename "$dest").new"
+old="$dir/.$(basename "$dest").old"
+# A fresh install: nothing from an earlier reload may put an older build back at the next launch.
+rm -rf "$new" "$old" "$staged" "$dir/.$(basename "$dest").previous" "$dir/.$(basename "$dest").probation"
+cp -R "$built" "$new"
+[ -e "$dest" ] && mv "$dest" "$old"
+mv "$new" "$dest" || { [ -e "$old" ] && mv "$old" "$dest"; exit 1; }
+rm -rf "$old"
+echo "installed: $dest"

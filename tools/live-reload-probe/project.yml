@@ -1,0 +1,25 @@
+name: LiveReloadProbe
+options:
+  bundleIdPrefix: dev.sharedui
+  deploymentTarget:
+    macOS: "15.0"
+packages:
+  SharedUI:
+    path: ../..
+targets:
+  LiveReloadProbe:
+    type: application
+    platform: macOS
+    sources: [LiveReloadProbe]
+    dependencies:
+      - package: SharedUI
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSUIElement: YES
+        PRODUCT_BUNDLE_IDENTIFIER: dev.sharedui.livereloadprobe
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "6.0"
+        CODE_SIGN_IDENTITY: "-"
+        ENABLE_HARDENED_RUNTIME: NO

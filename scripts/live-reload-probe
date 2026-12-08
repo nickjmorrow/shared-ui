@@ -1,0 +1,82 @@
+#!/bin/sh
+# Checks LiveReload end to end with a throwaway app (tools/live-reload-probe), installed in a temporary folder, never
+# /Applications. Its window is off screen, invisible and unclickable, and it has no Dock icon. It is opened in the
+# background, and a run checks that the frontmost app never changes. Steps:
+#   1. build 1 opens and picks something; build 2 is staged beside it: it reloads by itself, in the background, with
+#      the same window frame and pick;
+#   2. build 3 is staged while the app holds (unsaved work): it waits, then reloads once the hold ends;
+#   3. build 99 (quits at once, a broken build) is staged: the app goes back to build 3 by itself.
+# Prints each step's result and exits non-zero on any failure. Takes about two minutes. Quits the probe after.
+set -e
+cd "$(dirname "$0")/.."
+root="$(pwd)"
+work="$(mktemp -d "${TMPDIR:-/tmp}/live-reload-probe.XXXXXX")"
+work="$(cd "$work" && pwd -P)"
+out="$work/out"
+apps="$work/Apps"
+mkdir -p "$out" "$apps" "$work/builds"
+app="$apps/LiveReloadProbe.app"
+(cd tools/live-reload-probe && xcodegen generate --quiet)
+for b in 1 2 3 99; do
+    xcodebuild -project tools/live-reload-probe/LiveReloadProbe.xcodeproj -scheme LiveReloadProbe \
+        -destination 'platform=macOS' -derivedDataPath .build/live-reload-probe.noindex -quiet \
+        CURRENT_PROJECT_VERSION="$b" build >/dev/null
+    rm -rf "$work/builds/$b.app"
+    cp -R .build/live-reload-probe.noindex/Build/Products/Debug/LiveReloadProbe.app "$work/builds/$b.app"
+done
+
+fail=0
+check() { if [ "$1" = ok ]; then echo "  ok: $2"; else echo "  FAILED: $2"; fail=1; fi; }
+field() { /usr/bin/plutil -extract "$2" raw -o - "$out/report-$1.json" 2>/dev/null; }
+wait_for() { i=0; while [ ! -f "$out/report-$1.json" ] && [ $i -lt "$2" ]; do sleep 1; i=$((i + 1)); done; [ -f "$out/report-$1.json" ]; }
+front() { /usr/bin/lsappinfo info -only bundleid "$(/usr/bin/lsappinfo front)" | sed -n 's/.*bundleID="\(.*\)"/\1/p'; }
+
+before="$(front)"
+echo "frontmost app at the start: $before"
+"$root/scripts/install-mac-app" "$work/builds/1.app" "$app" >/dev/null
+/usr/bin/open -g -n "$app" --args -ProbeOut "$out"
+wait_for 1 30 && check ok "build 1 opened" || check no "build 1 opened"
+echo "build 1: $(cat "$out/report-1.json" 2>/dev/null)"
+
+echo "1. build 2 staged while build 1 runs in the background"
+"$root/scripts/install-mac-app" "$work/builds/2.app" "$app"
+wait_for 2 40 && check ok "build 2 came back by itself" || check no "build 2 came back by itself"
+echo "build 2: $(cat "$out/report-2.json" 2>/dev/null)"
+[ "$(field 2 pick)" = b ] && check ok "the pick came back" || check no "the pick came back (got $(field 2 pick))"
+[ "$(field 2 frame.2)" = "$(field 1 frame.2)" ] && [ "$(field 2 frame.3)" = "$(field 1 frame.3)" ] &&
+    [ "$(field 2 frame.0)" = "$(field 1 frame.0)" ] && [ "$(field 2 frame.1)" = "$(field 1 frame.1)" ] &&
+    check ok "the window frame came back" || check no "the window frame came back"
+[ "$(field 2 active)" = false ] && check ok "it stayed in the background" || check no "it stayed in the background"
+[ "$(field 2 behindFrontmost)" = true ] && check ok "its window is behind the frontmost app's" || check no "its window is behind the frontmost app's"
+[ "$(front)" != dev.sharedui.livereloadprobe ] && check ok "it never came to the front (in front: $(front))" || check no "it came to the front"
+
+echo "2. build 3 staged while the app holds"
+touch "$out/hold"
+sleep 2
+"$root/scripts/install-mac-app" "$work/builds/3.app" "$app" >/dev/null
+sleep 15
+[ ! -f "$out/report-3.json" ] && check ok "it waited while held" || check no "it waited while held"
+rm -f "$out/hold"
+wait_for 3 40 && check ok "build 3 came back once the hold ended" || check no "build 3 came back once the hold ended"
+[ "$(field 3 pick)" = b ] && check ok "the pick came back again" || check no "the pick came back again"
+[ "$(front)" != dev.sharedui.livereloadprobe ] && check ok "it never came to the front (in front: $(front))" || check no "it came to the front"
+
+echo "3. a broken build (quits at once) staged"
+rm -f "$out/report-3.json"
+"$root/scripts/install-mac-app" "$work/builds/99.app" "$app" >/dev/null
+wait_for 3 90 && check ok "build 3 came back after the broken build" || check no "build 3 came back after the broken build"
+[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Contents/Info.plist")" = 3 ] &&
+    check ok "build 3 is installed again" || check no "build 3 is installed again"
+[ ! -e "$apps/.LiveReloadProbe.app.previous" ] && check ok "nothing left beside it" || check no "nothing left beside it"
+[ "$(front)" != dev.sharedui.livereloadprobe ] && check ok "it never came to the front (in front: $(front))" || check no "it came to the front"
+echo "not required: @SceneStorage came back: $(field 3 scenePick) (b if the system restored the window's scene)"
+echo "watcher log:"
+sed 's/^/  /' "$apps/.LiveReloadProbe.app.watch.log" 2>/dev/null || true
+
+# The probe is a throwaway app of this script's own: quit it and remove its folder.
+pkill -f "$app/Contents/MacOS/LiveReloadProbe" 2>/dev/null || true
+sleep 1
+rm -rf "${work:?}"
+rm -rf "$HOME/Library/Saved Application State/dev.sharedui.livereloadprobe.savedState"
+defaults delete dev.sharedui.livereloadprobe >/dev/null 2>&1 || true
+[ $fail = 0 ] && echo "All live reload checks passed." || { echo "Some live reload checks failed."; exit 1; }

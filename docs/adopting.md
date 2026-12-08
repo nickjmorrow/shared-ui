@@ -257,6 +257,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.7.7 | Cauldron (to draw design B's ring and tick) | all others |
 | 0.7.8 | Hecate (look A's colors on the Mac) | all others |
 | 0.7.9 | Cauldron, Coinbox, Forge, Practice, Sprig, and any app with a `CheckBox`, `CheckRow` or `CheckCircle` (clearer unticked outlines) | all others |
+| 0.8.0 | Every Mac app, to load new builds by itself (`LiveReload`); Forge first | iPhone- and Watch-only apps |
 
 ## Values that differ from the apps' originals
 
@@ -1298,3 +1299,69 @@ Moving over:
   clearer outline.
 - Every other app: take it on your next bump. Any app that draws a `CheckBox`, `CheckRow` or `CheckCircle` gets the
   clearer outline then.
+
+## Moving from 0.7.9 to 0.8.0
+
+Live reload for Mac apps: a new build installed while the app runs loads by itself, and the app comes back where
+it was. Nobody quits an app to get a new build, and no running app's bundle is replaced from outside.
+
+How it works:
+
+- `scripts/install-mac-app <built.app> [<dest.app>]` installs a build. With the app running, it stages the build
+  beside it as `.<Name>.app.staged` (copied under another name first, so the app never sees half a bundle). With none
+  running, it installs at once. `LIVE_RELOAD_STAGE=1` always stages.
+- `LiveReload.start()`, first in the app's `init()`, checks every five seconds for a whole build of the same bundle
+  id. It reloads once nothing holds it (`.holdsLiveReload(_:)`, an edited document, a sheet or modal) and he isn't
+  using the app: it is in the background, or the keyboard and mouse have been untouched for two minutes.
+- The app quits normally. As it goes, it moves itself aside as `.<Name>.app.previous` and the staged build into its
+  place (a failed move puts it back), and a small shell watcher reopens it once the process has gone. The watcher
+  uses `open -g` when the app was in the background, so nothing comes in front of what he is doing.
+- The new copy is healthy after eight seconds, and the previous copy goes. If the new copy isn't running by then, the
+  watcher puts the previous copy back and opens it; a launch that finds a copy that never got healthy does the same.
+  Logs: `.<Name>.app.watch.log` beside the app, and `log stream --predicate 'subsystem == "SharedUI"'`.
+- What comes back:
+  - The windows' frames: the reload keeps each one by its window identifier and puts it back.
+  - Whatever the app keeps in `@AppStorage`: keep the selected screen and the open item there.
+  - `@State` is lost. `@SceneStorage` comes back only where the system restores the scene; the reload asks it to,
+    but the probe did not see it happen, so don't rely on it.
+- A staged build also goes in when he quits the app himself, or at its next launch, before any window opens (the
+  moves are unit-tested; the probe doesn't run these two paths).
+- If the quit is turned down (a confirm dialog), the app keeps running and a later quit by hand is an ordinary one.
+- It needs an app without the App Sandbox that can write to its install folder (Forge's is).
+- The one gap: the app is moved aside and the new build moved in as two renames. A power cut between them leaves no
+  app at the destination, with `.<Name>.app.previous` beside it.
+- iPhone, iPad and Watch apps need nothing: installing a build there already replaces the app.
+
+`scripts/live-reload-probe` checks all of this with a throwaway app installed in a temporary folder, its window off
+screen and invisible, with no Dock icon. It checks a background reload with the frame and an `@AppStorage` pick kept,
+a hold that waits, and a broken build rolled back by the watcher. The reload in front after two idle minutes, and the
+sheet and edited-document holds, are checked by unit tests only.
+
+Moving over (Forge first):
+
+1. Bump `from:` to 0.8.0.
+2. `App/Mac/ForgeMacApp.swift`, in `init()` right after `SharedTheme.appDefault = .forge`: `LiveReload.start()`.
+3. `UI/Sources/ForgeUI/Views/MacRootView.swift`, on the `NavigationSplitView`:
+   `.holdsLiveReload(routineHasUnsavedEdits || guideHasUnsavedEdits)`. The section is already in `@AppStorage`.
+4. So the open workout, routine and day come back, move `selection` in `RoutinesView` and `GuidesView`, and
+   `selectedDay` in `HistoryView`, from `@State` to `@AppStorage` (distinct keys; a `Date?` as a `Double?` time
+   interval). Optional: without it a reload comes back on the right section with nothing open.
+5. `scripts/build-mac.sh`, after the build, installs it (Release only, or as the app prefers):
+   `build.noindex/SourcePackages/checkouts/shared-ui/scripts/install-mac-app "build.noindex/Build/Products/${1:-Debug}/Forge.app" /Applications/Forge.app`.
+   Never `pkill` Forge or `rm` the installed app.
+6. The first install with this still replaces a Forge that has no `LiveReload`. If Forge is running, the build is
+   staged and waits: it goes in the next time he quits or opens Forge. Every install after that reloads by itself.
+
+Other Mac apps, later:
+- Coinbox, Practice, Tend, Almanac, Ledger, Stacks, Sprig, Haunt: the same steps.
+- Hecate and Cauldron have their own reload (`AppUpdate`), which stages the same way. They can stay on it, or move to
+  `LiveReload` by deleting it.
+- Grimoire installs to `~/Applications`: pass that as the destination.
+
+Cauldron's Mac screens are server web pages. A native reload already reloads them. When only the server changes, the
+pages need a version to watch:
+- The server answers `GET /api/version` with its build id (Next.js's `BUILD_ID`).
+- The Mac `WebPage` polls it every 30 seconds while no form is being edited, and reloads, keeping its scroll, when
+  the id changes.
+
+That is Cauldron's own change; nothing in SharedUI.
