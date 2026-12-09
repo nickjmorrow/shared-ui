@@ -395,6 +395,23 @@ public extension SharedTheme {
     /// The Stacks covers' bookcloth extras, in the order the app picks from.
     static let stacksCloths = ["clothOxblood", "clothTobacco", "clothMoss", "clothTeal", "clothPlum", "clothUmber"]
 
+    /// Daily: the host app for the article, word and poem of the day widgets. Grounds and roles are Midnight Sun's, dark
+    /// and light. Extras: the widgets' engraved plate on the air tile (plateInk is its ground; bronze, as Omen and
+    /// Stacks use) with brass, bone, ember, plateMuted and air's second colour, lavender (the plate-icons name;
+    /// Omen calls the same value moonsilver).
+    static let daily = SharedTheme(
+        name: "Daily",
+        dark: SharedTheme.midnightSun.dark,
+        light: SharedTheme.midnightSun.light,
+        extras: [
+            "plateInk": Extra(dark: RGB(0x33290F), isSurface: true),
+            "brass": Extra(dark: RGB(0xC9A85C), on: "plateInk"),
+            "bone": Extra(dark: RGB(0xE8DCC0), on: "plateInk"),
+            "ember": Extra(dark: RGB(0xCF6F45), on: "plateInk"),
+            "plateMuted": Extra(dark: RGB(0x8D8A80), on: "plateInk"),
+            "lavender": Extra(dark: RGB(0xB8B4D8), on: "plateInk"),
+        ])
+
     /// Every theme above, for tests and previews.
-    static let all: [SharedTheme] = [.midnightSun, .forge, .coinbox, .ledger, .grimoire, .practice, .almanac, .omen, .sprig, .tend, .haunt, .cauldron, .stacks, .hecate]
+    static let all: [SharedTheme] = [.midnightSun, .forge, .coinbox, .ledger, .grimoire, .practice, .almanac, .omen, .sprig, .tend, .haunt, .cauldron, .stacks, .hecate, .daily]
 }

@@ -20,6 +20,7 @@ Read [AGENTS.md](../AGENTS.md) first. Run the app's `scripts/check` after every 
 | Haunt | `.haunt` (system look) | dark, light | `sun`, `teal`, `sky` |
 | Cauldron | `.cauldron` | dark | |
 | Stacks | `.stacks` (Night in dark, Paper in light) | dark, light | `highlightYellow`, `highlightBlue`, `highlightGreen`, `highlightPink`, `highlightPurple`, `marigold` |
+| Daily | `.daily` (Midnight Sun's grounds and roles) | dark, light | air plate: `plateInk` (bronze), `brass`, `bone`, `ember`, `plateMuted`, `lavender` |
 
 `.midnightSun` is the default and Stacks' third reader theme. Each theme's doc comment in `Sources/SharedUI/Tokens/Themes.swift` says which role holds which of the app's old names and which values are new.
 
@@ -258,6 +259,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.7.8 | Hecate (look A's colors on the Mac) | all others |
 | 0.7.9 | Cauldron, Coinbox, Forge, Practice, Sprig, and any app with a `CheckBox`, `CheckRow` or `CheckCircle` (clearer unticked outlines) | all others |
 | 0.8.0 | Every Mac app, to load new builds by itself (`LiveReload`); Forge first | iPhone- and Watch-only apps |
+| 0.8.1 | Daily (its theme, `.daily`) | all others |
 
 ## Values that differ from the apps' originals
 
@@ -1365,3 +1367,28 @@ pages need a version to watch:
   the id changes.
 
 That is Cauldron's own change; nothing in SharedUI.
+
+## Moving from 0.8.0 to 0.8.1
+
+New theme `SharedTheme.daily` for Daily, the host app of the article, word and poem of the day widgets. Nothing else
+changed; other apps can skip it.
+
+- Grounds and roles are Midnight Sun's, dark and light.
+- Extras are the air plate: `plateInk` (0x33290F, the bronze tile Omen and Stacks use), `brass`, `bone`, `ember`,
+  `plateMuted` and `lavender` (0xB8B4D8, air's second colour; Omen names the same value `moonsilver`). Each reads on
+  `plateInk`, checked by the contrast tests.
+
+In the app, `SharedTheme.appDefault = .daily` and `.sharedTheme(.daily)` at the root. In each widget, as Stacks does:
+
+```swift
+content
+    .themeOnly(.daily)
+    .containerBackground(for: .widget) { ThemeExtra("plateInk").view.themeOnly(.daily) }
+```
+
+`.themeOnly` on the content too, or its `ThemeExtra`s draw the missing-colour magenta. Not `.sharedTheme` on the
+widget view: it would paint the screen ground over the plate. Text and marks use
+`ThemeExtra("bone")`, `ThemeExtra("brass")` and so on. In the tinted and clear home-screen styles the system drops the
+container background and tints the content itself; mark the parts that should take the tint (a title, a rule) with
+SwiftUI's own `.widgetAccentable()`. SharedUI adds nothing for this.
+

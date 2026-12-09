@@ -210,7 +210,7 @@ struct SharedThemeTests {
     }
 
     @Test func widgetPlatesShareTheirNames() {
-        for theme in [SharedTheme.forge, .coinbox, .ledger, .almanac, .omen, .sprig, .practice, .stacks, .haunt] {
+        for theme in [SharedTheme.forge, .coinbox, .ledger, .almanac, .omen, .sprig, .practice, .stacks, .haunt, .daily] {
             #expect(theme.extras["plateInk"]?.isSurface == true, "\(theme.name)")
             for name in ["brass", "bone"] { #expect(theme.extras[name] != nil, "\(theme.name) \(name)") }
         }
@@ -222,6 +222,23 @@ struct SharedThemeTests {
         #expect(SharedTheme.practice.extra("moon", for: .dark) == RGB(0x8FB3D9))
         #expect(SharedTheme.haunt.extra("moon", for: .light) == RGB(0x8FB3D9))
         #expect(SharedTheme.stacks.extra("plateInk", for: .dark) == RGB(0x33290F))
+    }
+
+    /// Daily is Midnight Sun's grounds and roles with the air plate (the bronze tile and lavender, its second colour).
+    @Test func dailyIsMidnightSunWithTheAirPlate() {
+        let daily = SharedTheme.daily
+        for role in ColorRole.allCases {
+            #expect(daily.dark[role] == SharedTheme.midnightSun.dark[role], "dark \(role)")
+            #expect(daily.light?[role] == SharedTheme.midnightSun.light?[role], "light \(role)")
+        }
+        #expect(daily.extras["plateInk"]?.isSurface == true)
+        #expect(daily.extra("plateInk", for: .light) == RGB(0x33290F))
+        #expect(daily.extra("lavender", for: .dark) == RGB(0xB8B4D8))
+        #expect(daily.extra("lavender", for: .dark) == SharedTheme.omen.extra("moonsilver", for: .dark))
+        for name in ["brass", "bone", "ember", "plateMuted", "lavender"] {
+            #expect(daily.extras[name]?.on == "plateInk", "\(name)")
+            #expect(daily.extra(name, for: .dark) != nil, "\(name)")
+        }
     }
 
     /// Stacks Night is for late reading: every ground, line and text level is warm (red ≥ green ≥ blue), none blue.
