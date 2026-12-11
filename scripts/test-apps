@@ -14,7 +14,8 @@ import apps as A  # noqa: E402
 
 URL = A.URL
 OLD = "0.8.0"
-NEW = "0.8.1"  # an existing tag: update reads its commit
+NEW = "0.8.1"
+A.tag_commit = lambda tag: "1" * 40  # CI's checkout has no tags; the revision written is all update needs
 
 
 def sh(cwd, *args):
