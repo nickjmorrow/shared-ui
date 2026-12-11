@@ -5,13 +5,20 @@
 
     /// LiveReload's file moves on made-up bundles in a temporary folder, its rule for when to reload, and
     /// scripts/install-mac-app. The full restart is checked by tools/live-reload-probe, off screen.
-    @MainActor struct LiveReloadTests {
+    ///
+    /// Never execute a file inside a made-up `.app`. A binary run from one (a copy of /bin/sleep once was) is killed
+    /// for an invalid code signature, and macOS shows "Example is damaged and can't be opened" on his screen. A
+    /// "running copy" here is /bin/sh, run from where it is, reading the bundle's script: it holds a file of the
+    /// bundle open, which is what install-mac-app looks for (lsof). The temporary folder goes when the test ends.
+    @MainActor final class LiveReloadTests {
         let dir: URL
 
         init() throws {
             dir = FileManager.default.temporaryDirectory.appendingPathComponent("live-reload-\(UUID().uuidString)")
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         }
+
+        deinit { try? FileManager.default.removeItem(at: dir) }
 
         /// A bundle with an Info.plist and an executable that prints `mark`.
         @discardableResult
@@ -101,17 +108,35 @@
             return String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
         }
 
-        /// Starts the installed copy for real: its executable becomes a copy of /bin/sleep, run from inside the bundle,
-        /// so `ps` shows a process at <dest>/Contents/MacOS. No window, no Dock icon.
-        func run(_ dest: URL) throws -> Process {
+        /// A script that waits, and stops its wait when it is told to stop.
+        static let waiting = "#!/bin/sh\ntrap 'kill $! 2>/dev/null; exit 0' TERM\n/bin/sleep 30 &\nwait\n"
+
+        /// "Runs" the copy at `path` without executing anything inside a bundle (see the note above): /bin/sh reads
+        /// its script and keeps it open while it waits. No window, no Dock icon, no system dialog.
+        func run(_ dest: URL, by path: URL? = nil) throws -> Process {
             let exe = dest.appendingPathComponent("Contents/MacOS/Example")
-            try FileManager.default.removeItem(at: exe)
-            try FileManager.default.copyItem(atPath: "/bin/sleep", toPath: exe.path)
+            try Self.waiting.write(to: exe, atomically: true, encoding: .utf8)
             let p = Process()
-            p.executableURL = exe
-            p.arguments = ["30"]
+            p.executableURL = URL(fileURLWithPath: "/bin/sh")
+            p.arguments = [(path ?? dest).appendingPathComponent("Contents/MacOS/Example").path]
             try p.run()
+            while p.isRunning, !holdsOpen(p, exe) { usleep(20000) }
             return p
+        }
+
+        /// Whether the process has the file open yet (the shell opens its script a moment after it starts).
+        func holdsOpen(_ p: Process, _ file: URL) -> Bool {
+            let lsof = Process()
+            lsof.executableURL = URL(fileURLWithPath: "/usr/sbin/lsof")
+            lsof.arguments = ["-a", "-p", "\(p.processIdentifier)", "-Fn"]
+            let out = Pipe()
+            lsof.standardOutput = out
+            lsof.standardError = FileHandle.nullDevice
+            guard (try? lsof.run()) != nil else { return false }
+            let text = String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+            lsof.waitUntilExit()
+            return text.contains(file.resolvingSymlinksInPath().lastPathComponent)
+                && text.contains("/Contents/MacOS/")
         }
 
         func snapshot(_ app: URL) throws -> [String: Date] {
@@ -144,13 +169,7 @@
             _ = try install(try bundle("Built.app", mark: "one"), dest)
             let link = dir.appendingPathComponent("Link")
             try FileManager.default.createSymbolicLink(at: link, withDestinationURL: dir.appendingPathComponent("Apps"))
-            let exe = dest.appendingPathComponent("Contents/MacOS/Example")
-            try FileManager.default.removeItem(at: exe)
-            try FileManager.default.copyItem(atPath: "/bin/sleep", toPath: exe.path)
-            let copy = Process()
-            copy.executableURL = link.appendingPathComponent("Example.app/Contents/MacOS/Example")
-            copy.arguments = ["30"]
-            try copy.run()
+            let copy = try run(dest, by: link.appendingPathComponent("Example.app"))
             defer { copy.terminate() }
             let before = try snapshot(dest)
             let otherCase = dir.appendingPathComponent("apps/example.app")
