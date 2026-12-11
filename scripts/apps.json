@@ -1,7 +1,10 @@
 [
   {"id": "almanac", "dir": "almanac"},
   {"id": "cauldron", "dir": "cauldron"},
+  {"id": "chorus", "dir": "chorus"},
+  {"id": "chroma", "dir": "chroma"},
   {"id": "coinbox", "dir": "coinbox"},
+  {"id": "device-layout", "dir": "device-layout", "note": "the home-screen layout tools and the Daily widgets app (Daily/)"},
   {"id": "forge", "dir": "forge", "releaseBuild": "UI"},
   {"id": "grimoire", "dir": "grimoire"},
   {"id": "haunt", "dir": "haunt"},
@@ -10,6 +13,7 @@
   {"id": "ledger", "dir": "ledger"},
   {"id": "omen", "dir": "omen"},
   {"id": "practice", "dir": "practice"},
+  {"id": "sit", "dir": "sit"},
   {"id": "sprig", "dir": "sprig"},
   {"id": "stacks", "dir": "stacks"},
   {"id": "tend", "dir": "tend", "releaseBuild": "UI"}

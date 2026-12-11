@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Tests scripts/apps.py's update on throwaway apps: a bump commits only the pins and resolved files, a repo with no
+origin is committed but not pushed, and a failing check puts the app back. Run by scripts/check."""
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from types import SimpleNamespace
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import apps as A  # noqa: E402
+
+URL = A.URL
+OLD = "0.8.0"
+NEW = "0.8.1"  # an existing tag: update reads its commit
+
+
+def sh(cwd, *args):
+    return subprocess.run(args, cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def make_app(parent, name, check_body, origin=False):
+    app = os.path.join(parent, name)
+    os.makedirs(os.path.join(app, "UI"))
+    os.makedirs(os.path.join(app, "scripts"))
+    open(os.path.join(app, "UI/Package.swift"), "w").write(
+        f'// swift-tools-version: 6.0\nimport PackageDescription\nlet package = Package(name: "X", dependencies: '
+        f'[.package(url: "{URL}", from: "{OLD}")])\n')
+    open(os.path.join(app, "UI/Package.resolved"), "w").write(
+        '{\n  "pins" : [\n    {\n      "identity" : "shared-ui",\n      "kind" : "remoteSourceControl",\n'
+        f'      "location" : "{URL}",\n      "state" : {{\n        "revision" : "{"0" * 40}",\n'
+        f'        "version" : "{OLD}"\n      }}\n    }}\n  ],\n  "version" : 3\n}}\n')
+    open(os.path.join(app, "notes.txt"), "w").write("before\n")
+    check = os.path.join(app, "scripts/check")
+    open(check, "w").write("#!/bin/sh\n" + check_body + "\n")
+    os.chmod(check, 0o755)
+    sh(app, "git", "init", "-q", "-b", "main")
+    sh(app, "git", "config", "user.email", "test@users.noreply.github.com")
+    sh(app, "git", "config", "user.name", "Test")
+    sh(app, "git", "add", "-A")
+    sh(app, "git", "commit", "-q", "-m", "start")
+    if origin:
+        bare = app + ".git"
+        sh(parent, "git", "init", "-q", "--bare", "-b", "main", bare)
+        sh(app, "git", "remote", "add", "origin", bare)
+        sh(app, "git", "push", "-q", "origin", "main")
+    return app
+
+
+class UpdateTests(unittest.TestCase):
+    def update(self, app):
+        A.apps = lambda: [{"id": os.path.basename(app), "dir": os.path.basename(app), "path": app}]
+        args = SimpleNamespace(apps=[], to=NEW, dry_run=False, fast=False, commit=True, timeout=60)
+        return A.cmd_update(args)
+
+    def test_a_bump_commits_only_the_pins_and_a_local_repo_is_not_pushed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # The check passes but also edits a tracked file: that edit must not be committed.
+            app = make_app(tmp, "local", "echo after > notes.txt")
+            self.assertEqual(self.update(app), 0)
+            files = sh(app, "git", "show", "--name-only", "--format=", "HEAD").split()
+            self.assertEqual(sorted(files), ["UI/Package.resolved", "UI/Package.swift"])
+            self.assertIn(f'from: "{NEW}"', open(os.path.join(app, "UI/Package.swift")).read())
+            self.assertIn(f'"version" : "{NEW}"', open(os.path.join(app, "UI/Package.resolved")).read())
+            self.assertIn("bump only", sh(app, "git", "log", "-1", "--format=%s"))
+            self.assertEqual(sh(app, "git", "status", "--porcelain"), "")
+
+    def test_a_repo_with_origin_is_pushed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = make_app(tmp, "remote", "true", origin=True)
+            self.assertEqual(self.update(app), 0)
+            self.assertEqual(sh(app, "git", "rev-parse", "HEAD"), sh(app, "git", "rev-parse", "origin/main"))
+
+    def test_a_failing_check_puts_the_app_back(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = make_app(tmp, "failing", "exit 1")
+            head = sh(app, "git", "rev-parse", "HEAD")
+            self.assertEqual(self.update(app), 1)
+            self.assertEqual(sh(app, "git", "rev-parse", "HEAD"), head)
+            self.assertEqual(sh(app, "git", "status", "--porcelain"), "")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

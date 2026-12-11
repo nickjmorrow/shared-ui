@@ -226,6 +226,8 @@ def busy(app):
     branch = git(app, "rev-parse", "--abbrev-ref", "HEAD")
     if branch != "main":
         return f"busy: on branch {branch}"
+    if not has_origin(app):
+        return None  # a local-only repo: nothing to be ahead of or behind
     if run(["git", "-C", app, "fetch", "-q", "origin"], check=False).returncode != 0:
         return "could not fetch origin"
     ahead, behind = git(app, "rev-list", "--left-right", "--count", "main...origin/main", check=False).split() or ["0", "0"]
@@ -234,6 +236,10 @@ def busy(app):
     if behind != "0":
         return f"busy: {behind} commit(s) behind origin"
     return None
+
+
+def has_origin(app):
+    return "origin" in git(app, "remote").split()
 
 
 def first_error(log):
@@ -256,7 +262,7 @@ def cmd_status(args):
         print(json.dumps({"sharedUiLatest": latest, "apps": {a["id"]: (s["version"] or "none") for a, s in rows}}, indent=2))
         return 0
     print(f"Newest SharedUI: {latest}\n")
-    print(f"{'app':<10} {'pins':<8} {'resolved':<9} {'lint':<8} note")
+    print(f"{'app':<14} {'pins':<8} {'resolved':<9} {'lint':<8} note")
     for a, s in rows:
         resolved = ",".join(sorted({v for _, v in s["resolved"] if v})) or "-"
         notes = []
@@ -269,7 +275,7 @@ def cmd_status(args):
             notes.append(a.get("note", "not on SharedUI"))
         elif vkey(s["version"]) < vkey(latest):
             notes.append("behind")
-        print(f"{a['id']:<10} {s['version'] or 'none':<8} {resolved:<9} {s['lint'] or '-':<8} {'; '.join(notes)}")
+        print(f"{a['id']:<14} {s['version'] or 'none':<8} {resolved:<9} {s['lint'] or '-':<8} {'; '.join(notes)}")
     return 0
 
 
@@ -280,37 +286,36 @@ def cmd_update(args):
     for a in pick(args.apps):
         app, name = a["path"], a["id"]
         if not os.path.isdir(app):
-            print(f"{name:<10} skipped: no folder at {app}")
+            print(f"{name:<14} skipped: no folder at {app}")
             continue
         try:
             s = status(app)
         except (OSError, UnicodeDecodeError) as e:
             failed = True
-            print(f"{name:<10} skipped: can't read its manifests ({e})")
+            print(f"{name:<14} skipped: can't read its manifests ({e})")
             continue
         before = s["version"]
         if not before:
-            print(f"{name:<10} skipped: not on SharedUI (scripts/adopt first)")
+            print(f"{name:<14} skipped: not on SharedUI (scripts/adopt first)")
             continue
         if vkey(before) > vkey(target):
-            print(f"{name:<10} {before} skipped: newer than {target} (update-apps never moves an app back)")
+            print(f"{name:<14} {before} skipped: newer than {target} (update-apps never moves an app back)")
             continue
-        if vkey(before) >= vkey(target) and all(v == target for _, v in s["resolved"]) and s["lint"] == target:
-            print(f"{name:<10} {before} already current")
+        if vkey(before) >= vkey(target) and all(v == target for _, v in s["resolved"]):
+            print(f"{name:<14} {before} already current")
             continue
         why = f"on hold: {a['hold']}" if a.get("hold") else busy(app)
         if why:
-            print(f"{name:<10} {before} skipped, {why}")
+            print(f"{name:<14} {before} skipped, {why}")
             continue
         if args.dry_run:
-            files = [f for f, _, _ in s["manifests"]] + [f for f, _ in s["resolved"]] + ["lint/shared-ui/*"]
-            print(f"{name:<10} {before} → {target} would change: {', '.join(sorted(set(files)))}; then run scripts/check{' --fast' if args.fast else ''}")
+            files = [f for f, _, _ in s["manifests"]] + [f for f, _ in s["resolved"]]
+            print(f"{name:<14} {before} → {target} would change: {', '.join(sorted(set(files)))}; then run scripts/check{' --fast' if args.fast else ''}")
             continue
         before_new = new_files(app)
         changed = []
         try:
             changed = write_pins(app, target, revision)
-            sync_lint(app, target)
             check = [os.path.join(app, "scripts/check")] + (["--fast"] if args.fast else [])
             result = run(check, cwd=app, check=False, timeout=args.timeout)
             log, ok = (result.stdout or "") + (result.stderr or ""), result.returncode == 0
@@ -324,26 +329,31 @@ def cmd_update(args):
             failed = True
             # Put the app back exactly as it was: the tree was clean before, and only pins and lint files changed.
             revert(app, before_new)
-            print(f"{name:<10} {before} → {target} FAIL (reverted): {first_error(log)}  [log: {logfile}]")
+            print(f"{name:<14} {before} → {target} FAIL (reverted): {first_error(log)}  [log: {logfile}]")
             continue
-        line = f"{name:<10} {before} → {target} pass"
+        line = f"{name:<14} {before} → {target} pass"
         if args.commit:
             if not git(app, "config", "user.email").endswith("users.noreply.github.com"):
                 print(line + "; not committed: the commit email is not a GitHub no-reply address (bump left in the tree)")
                 failed = True
                 continue
-            paths = [p for p in [*changed, "lint/shared-ui", "lint/suppressions.allow"] if os.path.exists(os.path.join(app, p))]
+            # Bump only: the version pins and the resolved files, nothing else.
             try:
-                git(app, "add", "-A", "--", *paths)
-                git(app, "commit", "-q", "-m", f"Move to SharedUI {target} (shared-ui's scripts/update-apps; scripts/check passes)")
+                git(app, "add", "--", *changed)
+                git(app, "commit", "-q", "-m", f"Move to SharedUI {target}, bump only (shared-ui's scripts/update-apps; scripts/check passes)")
             except RuntimeError as e:  # a hook refused it, say: put the app back and go on
                 git(app, "reset", "-q", check=False)
                 revert(app, before_new)
                 failed = True
                 print(line + f"; NOT COMMITTED (reverted): {str(e)[:160]}")
                 continue
-            push = run(["git", "-C", app, "push", "-q", "origin", "main"], check=False)
             line += f"; committed {git(app, 'rev-parse', '--short', 'HEAD')}"
+            # The tree was clean before the bump: anything else the check left changed is put back, not committed.
+            git(app, "checkout", "--", ".", check=False)
+            if not has_origin(app):
+                print(line + "; not pushed: a local-only repo")
+                continue
+            push = run(["git", "-C", app, "push", "-q", "origin", "main"], check=False)
             if push.returncode != 0:
                 failed = True
                 line += f"; PUSH FAILED: {push.stderr.strip()[:120]}"

@@ -64,6 +64,9 @@ for html in docs/reference/*.html; do
 done
 echo "It reads all $(ls docs/reference/*.html | wc -l | tr -d ' ') themes and proposes no change."
 
+step "scripts/update-apps on throwaway apps: bump-only commits, local repos not pushed, a failing app put back"
+python3 -W ignore scripts/test-apps 2>&1 | tail -1
+
 [ "$1" = "--fast" ] && { printf '\nFormat and lint passed.\n'; exit 0; }
 
 step "Tests (macOS)"
