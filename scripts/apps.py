@@ -228,7 +228,7 @@ def tree_state(app):
 def leftovers(app, before):
     """What the check changed in the tree besides this script's own files, to say so (never to undo: it could be a
     chat's work). Files already changed or untracked before it ran don't count."""
-    return sorted(line[3:] for line in tree_state(app) - before)
+    return sorted(line[2:].strip() for line in tree_state(app) - before)  # git() strips the first line's leading space
 
 
 def busy(app):
