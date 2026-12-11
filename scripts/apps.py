@@ -296,6 +296,18 @@ def cmd_status(args):
     return 0
 
 
+def refresh_ignored_resolved(app, changed):
+    """A Package.resolved that git ignores sits beside a bumped Package.swift: it can't be committed, so resolve it
+    again locally (only the shared-ui pin moves), or a check that keeps to the resolved file fails on it."""
+    for rel in changed:
+        if os.path.basename(rel) != "Package.swift":
+            continue
+        folder = os.path.join(app, os.path.dirname(rel))
+        resolved = os.path.join(folder, "Package.resolved")
+        if os.path.exists(resolved) and not git(app, "ls-files", "--", os.path.relpath(resolved, app)):
+            run(["swift", "package", "--package-path", folder, "update", "shared-ui"], timeout=600)
+
+
 def cmd_update(args):
     target = args.to or latest_tag()
     revision = tag_commit(target)
@@ -334,6 +346,7 @@ def cmd_update(args):
         changed = []
         try:
             changed = write_pins(app, target, revision)
+            refresh_ignored_resolved(app, changed)
             check = [os.path.join(a["root"], "scripts/check")] + (["--fast"] if args.fast else [])
             result = run(check, cwd=a["root"], check=False, timeout=args.timeout)
             log, ok = (result.stdout or "") + (result.stderr or ""), result.returncode == 0
