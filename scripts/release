@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Releases SharedUI: the only way a version tag is made.
+
+Usage: scripts/release <version> [--blocked "<app>: why it can't wait"] [--consumers APP APP ...]
+
+It tags HEAD of main as <version> and pushes the tag, but only when all of these hold:
+  - the tree is clean, on main, and HEAD is what origin/main has (so CI ran on this exact commit);
+  - <version> is newer than every tag, README.md pins it and docs/adopting.md has its "Moving from … to <version>";
+  - no release was tagged today (at most one a day), unless --blocked names the app that is waiting for it;
+  - GitHub CI passed on this exact commit, every job (it waits for a run still going);
+  - at least two consumer apps build against this commit, for macOS and the iOS simulator: each is cloned into a
+    temporary folder, its SharedUI dependency pointed at this commit, and its UI package built. The apps
+    themselves are not touched. The consumers are the apps marked "releaseBuild" in scripts/apps.json.
+"""
+import argparse
+import datetime
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import apps as A  # noqa: E402  (scripts/apps.py)
+
+ROOT = A.ROOT
+
+
+def fail(why):
+    sys.exit(f"Not released: {why}")
+
+
+def step(text):
+    print(f"\n==> {text}", flush=True)
+
+
+def check_tree(version):
+    if A.git(ROOT, "rev-parse", "--abbrev-ref", "HEAD") != "main":
+        fail("not on main")
+    if A.git(ROOT, "status", "--porcelain", "--untracked-files=no"):
+        fail("uncommitted changes")
+    A.run(["git", "-C", ROOT, "fetch", "-q", "origin", "main", "--tags"])
+    head = A.git(ROOT, "rev-parse", "HEAD")
+    if head != A.git(ROOT, "rev-parse", "origin/main"):
+        fail("HEAD is not origin/main: push first, so CI runs on this commit")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        fail(f"{version} is not MAJOR.MINOR.PATCH")
+    latest = A.latest_tag()
+    if A.vkey(version) <= A.vkey(latest):
+        fail(f"{version} is not newer than {latest}")
+    readme = open(os.path.join(ROOT, "README.md")).read()
+    if f'from: "{version}"' not in readme:
+        fail(f'README.md does not pin from: "{version}"')
+    if f"to {version}" not in open(os.path.join(ROOT, "docs/adopting.md")).read():
+        fail(f'docs/adopting.md has no "Moving from … to {version}"')
+    return head, latest
+
+
+def check_once_a_day(blocked):
+    today = datetime.date.today().isoformat()
+    tags = A.git(ROOT, "for-each-ref", "refs/tags", "--format=%(creatordate:short) %(refname:short)").splitlines()
+    todays = [t.split()[1] for t in tags if t.startswith(today)]
+    if todays and not blocked:
+        fail(f"{', '.join(todays)} was already released today ({today}). At most one release a day: wait, or pass "
+             '--blocked "<app>: why" if an app is stuck without it')
+    if todays:
+        print(f"A release was already made today ({', '.join(todays)}); going ahead because {blocked}")
+
+
+def check_ci(head):
+    def runs():
+        out = A.run(["gh", "run", "list", "--commit", head, "--workflow", "ci.yml",
+                     "--json", "databaseId,status,conclusion"]).stdout
+        return json.loads(out or "[]")
+
+    found = runs()
+    if not found:
+        fail(f"GitHub CI has no run for {head[:7]} (is it pushed?)")
+    for r in found:
+        if r["status"] != "completed":
+            print(f"CI run {r['databaseId']} is {r['status']}; waiting for it")
+            A.run(["gh", "run", "watch", str(r["databaseId"]), "--exit-status"], check=False, capture=True)
+    found = runs()
+    good = [r for r in found if r["status"] == "completed" and r["conclusion"] == "success"]
+    if not good:
+        fail(f"GitHub CI did not pass on {head[:7]}: " + ", ".join(f"run {r['databaseId']} {r['conclusion']}" for r in found))
+    run = good[0]["databaseId"]
+    jobs = json.loads(A.run(["gh", "run", "view", str(run), "--json", "jobs"]).stdout)["jobs"]
+    bad = [j["name"] for j in jobs if j["conclusion"] != "success"]
+    if bad:
+        fail(f"CI run {run} has jobs that did not pass: {', '.join(bad)}")
+    print(f"CI run {run} passed on {head[:7]}: {', '.join(j['name'] for j in jobs)}")
+    return run
+
+
+def point_at(package_swift, shared_ui):
+    """Rewrites the app package's SharedUI dependency to a local path (this commit)."""
+    text = open(package_swift).read()
+    new = re.sub(r'\.package\(\s*url:\s*"' + A.URL_RE + r'(?:\.git)?"\s*,\s*(?:from|exact):\s*"[^"]+"\s*\)',
+                 f'.package(path: "{shared_ui}")', text)
+    if new == text:
+        return False
+    open(package_swift, "w").write(new)
+    return True
+
+
+def build_consumer(app, tmp, shared_ui):
+    name, rel = app["id"], app["releaseBuild"]
+    clone = os.path.join(tmp, name)
+    A.run(["git", "clone", "-q", "--no-hardlinks", app["path"], clone])
+    pkg = os.path.join(clone, rel)
+    if not point_at(os.path.join(pkg, "Package.swift"), shared_ui):
+        fail(f"{name}: {rel}/Package.swift has no SharedUI url dependency to point at this commit")
+    for resolved in [os.path.join(pkg, "Package.resolved")]:
+        if os.path.exists(resolved):
+            os.remove(resolved)
+    product = json.loads(A.run(["swift", "package", "--package-path", pkg, "dump-package"]).stdout)["products"][0]["name"]
+    for label, cmd, cwd in [
+        ("macOS", ["swift", "build", "--package-path", pkg], None),
+        ("iOS simulator", ["xcodebuild", "-scheme", product, "-destination", "generic/platform=iOS Simulator",
+                           "-derivedDataPath", os.path.join(tmp, f"{name}.noindex"), "-quiet", "build"], pkg),
+    ]:
+        result = A.run(cmd, cwd=cwd, check=False, timeout=1800)
+        if result.returncode != 0:
+            log = (result.stdout or "") + (result.stderr or "")
+            fail(f"{name} ({rel}) does not build for {label} against this commit: {A.first_error(log)}")
+        print(f"{name}: {product} builds for {label}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("version")
+    parser.add_argument("--blocked", help='"<app>: why": allows a second release on the same day')
+    parser.add_argument("--consumers", nargs="+", help="apps to build against the commit (default: those marked releaseBuild)")
+    args = parser.parse_args()
+
+    step("Tree, version and docs")
+    head, latest = check_tree(args.version)
+    print(f"{head[:7]} on main; {latest} → {args.version}")
+    check_once_a_day(args.blocked)
+
+    step("GitHub CI on this exact commit")
+    run = check_ci(head)
+
+    step("Consumer apps build against this commit")
+    every = A.apps()
+    consumers = A.pick(args.consumers) if args.consumers else [a for a in every if a.get("releaseBuild")]
+    consumers = [a for a in consumers if a.get("releaseBuild")]
+    if len(consumers) < 2:
+        fail("at least two consumer apps with a releaseBuild package must build against the commit")
+    tmp = tempfile.mkdtemp(prefix="shared-ui-release-")
+    try:
+        shared_ui = os.path.join(tmp, "shared-ui")  # folder named shared-ui: the apps refer to package "shared-ui"
+        A.run(["git", "-C", ROOT, "worktree", "add", "--detach", "-q", shared_ui, head])
+        for app in consumers:
+            build_consumer(app, tmp, shared_ui)
+    finally:
+        A.run(["git", "-C", ROOT, "worktree", "remove", "--force", os.path.join(tmp, "shared-ui")], check=False)
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    step(f"Tag {args.version}")
+    note = f" (second release today: {args.blocked})" if args.blocked else ""
+    A.run(["git", "-C", ROOT, "tag", "-a", args.version, "-m",
+           f"{args.version}: CI run {run} passed; built in {', '.join(a['id'] for a in consumers)}{note}", head])
+    A.run(["git", "-C", ROOT, "push", "-q", "origin", args.version])
+    print(f"Released {args.version} at {head[:7]}. Move the apps with scripts/update-apps.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

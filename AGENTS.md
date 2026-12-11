@@ -130,3 +130,14 @@ running app's bundle yourself; the app does the swap.
 5. Accessibility: labels, header traits, 44 pt target if tappable, Dynamic Type at the largest size.
 6. Add it to the table above and to the README's list.
 7. `scripts/check` passes. Commit.
+
+## Releasing
+
+- Only `scripts/release <version>` makes a tag. It refuses unless the tree is clean on `main` and pushed, README and
+  `docs/adopting.md` name the version, GitHub CI passed on that exact commit (every job), and at least two consumer
+  apps (`releaseBuild` in `scripts/apps.json`) build against the commit for macOS and the iOS simulator. Never
+  `git tag` by hand.
+- At most one release a day, unless an app is blocked without it: then `--blocked "<app>: why"`, which goes in the
+  tag message. Batch the day's changes into one version instead.
+- Then move the apps with `scripts/update-apps --commit`: one bump-only commit per app (the version pin and the
+  resolved file, nothing else).

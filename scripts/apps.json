@@ -2,7 +2,7 @@
   {"id": "almanac", "dir": "almanac"},
   {"id": "cauldron", "dir": "cauldron"},
   {"id": "coinbox", "dir": "coinbox"},
-  {"id": "forge", "dir": "forge"},
+  {"id": "forge", "dir": "forge", "releaseBuild": "UI"},
   {"id": "grimoire", "dir": "grimoire"},
   {"id": "haunt", "dir": "haunt"},
   {"id": "hecate", "dir": "hecate", "hold": "its chat is building the first version and bumps it itself"},
@@ -12,5 +12,5 @@
   {"id": "practice", "dir": "practice"},
   {"id": "sprig", "dir": "sprig"},
   {"id": "stacks", "dir": "stacks"},
-  {"id": "tend", "dir": "tend"}
+  {"id": "tend", "dir": "tend", "releaseBuild": "UI"}
 ]
