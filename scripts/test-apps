@@ -65,7 +65,8 @@ class UpdateTests(unittest.TestCase):
             self.assertIn(f'from: "{NEW}"', open(os.path.join(app, "UI/Package.swift")).read())
             self.assertIn(f'"version" : "{NEW}"', open(os.path.join(app, "UI/Package.resolved")).read())
             self.assertIn("bump only", sh(app, "git", "log", "-1", "--format=%s"))
-            self.assertEqual(sh(app, "git", "status", "--porcelain"), "")
+            # What the check changed is left alone (it could be a chat's work), only never committed.
+            self.assertEqual(sh(app, "git", "status", "--porcelain"), "M notes.txt")
 
     def test_a_repo_with_origin_is_pushed(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -75,11 +76,12 @@ class UpdateTests(unittest.TestCase):
 
     def test_a_failing_check_puts_the_app_back(self):
         with tempfile.TemporaryDirectory() as tmp:
-            app = make_app(tmp, "failing", "exit 1")
+            # A file appearing during the check stands for a chat's work in progress: it must survive the revert.
+            app = make_app(tmp, "failing", "echo '// work' > draft.swift; exit 1")
             head = sh(app, "git", "rev-parse", "HEAD")
             self.assertEqual(self.update(app), 1)
             self.assertEqual(sh(app, "git", "rev-parse", "HEAD"), head)
-            self.assertEqual(sh(app, "git", "status", "--porcelain"), "")
+            self.assertEqual(sh(app, "git", "status", "--porcelain"), "?? draft.swift")
 
 
 class SyncCheckTests(unittest.TestCase):

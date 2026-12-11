@@ -16,4 +16,4 @@ phone = next(d for d in devices[ios[-1]] if d["name"].startswith("iPhone"))
 print(phone["deviceTypeIdentifier"], ios[-1])')
     xcrun simctl create "$name" "$1" "$2" >/dev/null
 fi
-xcodebuild test -scheme SharedUI -destination "platform=iOS Simulator,name=$name" -derivedDataPath .build/ios-test.noindex -quiet
+xcodebuild test -scheme SharedUI-Package -destination "platform=iOS Simulator,name=$name" -derivedDataPath .build/ios-test.noindex -quiet

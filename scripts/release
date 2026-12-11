@@ -82,17 +82,18 @@ def check_ci(head):
         if r["status"] != "completed":
             print(f"CI run {r['databaseId']} is {r['status']}; waiting for it")
             A.run(["gh", "run", "watch", str(r["databaseId"]), "--exit-status"], check=False, capture=True)
+    # Every run on this commit must have passed, every job of each: one green run doesn't outweigh a red one.
     found = runs()
-    good = [r for r in found if r["status"] == "completed" and r["conclusion"] == "success"]
-    if not good:
-        fail(f"GitHub CI did not pass on {head[:7]}: " + ", ".join(f"run {r['databaseId']} {r['conclusion']}" for r in found))
-    run = good[0]["databaseId"]
-    jobs = json.loads(A.run(["gh", "run", "view", str(run), "--json", "jobs"]).stdout)["jobs"]
-    bad = [j["name"] for j in jobs if j["conclusion"] != "success"]
+    bad = [r for r in found if r["status"] != "completed" or r["conclusion"] != "success"]
     if bad:
-        fail(f"CI run {run} has jobs that did not pass: {', '.join(bad)}")
-    print(f"CI run {run} passed on {head[:7]}: {', '.join(j['name'] for j in jobs)}")
-    return run
+        fail(f"GitHub CI did not pass on {head[:7]}: " + ", ".join(f"run {r['databaseId']} {r['conclusion'] or r['status']}" for r in bad))
+    for r in found:
+        jobs = json.loads(A.run(["gh", "run", "view", str(r["databaseId"]), "--json", "jobs"]).stdout)["jobs"]
+        failing = [j["name"] for j in jobs if j["conclusion"] != "success"]
+        if failing:
+            fail(f"CI run {r['databaseId']} has jobs that did not pass: {', '.join(failing)}")
+        print(f"CI run {r['databaseId']} passed on {head[:7]}: {', '.join(j['name'] for j in jobs)}")
+    return found[0]["databaseId"]
 
 
 def point_at(package_swift, shared_ui):
@@ -111,9 +112,13 @@ def build_consumer(app, tmp, shared_ui):
     clone = os.path.join(tmp, name)
     A.run(["git", "clone", "-q", "--no-hardlinks", app["path"], clone])
     pkg = os.path.join(clone, rel)
-    if not point_at(os.path.join(pkg, "Package.swift"), shared_ui):
+    # Every package in the clone that depends on SharedUI (UI, and a Core it uses), so none fetches the GitHub copy.
+    manifests = [os.path.join(clone, f) for f in A.git(clone, "ls-files").splitlines() if os.path.basename(f) == "Package.swift"]
+    pointed = [m for m in manifests if point_at(m, shared_ui)]
+    if os.path.join(pkg, "Package.swift") not in pointed:
         fail(f"{name}: {rel}/Package.swift has no SharedUI url dependency to point at this commit")
-    for resolved in [os.path.join(pkg, "Package.resolved")]:
+    for m in pointed:
+        resolved = os.path.join(os.path.dirname(m), "Package.resolved")
         if os.path.exists(resolved):
             os.remove(resolved)
     product = json.loads(A.run(["swift", "package", "--package-path", pkg, "dump-package"]).stdout)["products"][0]["name"]

@@ -209,14 +209,21 @@ def new_files(app):
     return set(git(app, "ls-files", "--others", "--exclude-standard").splitlines())
 
 
-def revert(app, before_new):
-    """Puts the app back as it was: tracked files checked out, files the bump created removed (nothing that was there before)."""
-    git(app, "reset", "-q", check=False)
-    git(app, "checkout", "--", ".", check=False)
-    for rel in sorted(new_files(app) - before_new):
+def revert(app, tracked, created=()):
+    """Puts back only what this script touched: the tracked files it changed (unstaged and checked out again) and the
+    files it created (removed). Anything else in the tree, an app chat's work in progress included, is left alone."""
+    if tracked:
+        git(app, "reset", "-q", "--", *tracked, check=False)
+        git(app, "checkout", "--", *tracked, check=False)
+    for rel in created:
         path = os.path.join(app, rel)
         if os.path.isfile(path) or os.path.islink(path):
             os.remove(path)
+
+
+def leftovers(app):
+    """What the check left changed in the tree, to say so (never to undo: it could be a chat's work)."""
+    return [line[3:] for line in git(app, "status", "--porcelain").splitlines()]
 
 
 def busy(app):
@@ -317,7 +324,7 @@ def cmd_update(args):
             files = [f for f, _, _ in s["manifests"]] + [f for f, _ in s["resolved"]]
             print(f"{name:<14} {before} → {target} would change: {', '.join(sorted(set(files)))}; then run scripts/check{' --fast' if args.fast else ''}")
             continue
-        before_new = new_files(app)
+        pinned = sorted({f for f, _, _ in s["manifests"]} | {f for f, _ in s["resolved"]})
         changed = []
         try:
             changed = write_pins(app, target, revision)
@@ -332,8 +339,7 @@ def cmd_update(args):
         open(logfile, "w").write(log)
         if not ok:
             failed = True
-            # Put the app back exactly as it was: the tree was clean before, and only pins and lint files changed.
-            revert(app, before_new)
+            revert(app, pinned)
             print(f"{name:<14} {before} → {target} FAIL (reverted): {first_error(log)}  [log: {logfile}]")
             continue
         line = f"{name:<14} {before} → {target} pass"
@@ -342,19 +348,22 @@ def cmd_update(args):
                 print(line + "; not committed: the commit email is not a GitHub no-reply address (bump left in the tree)")
                 failed = True
                 continue
+            if not changed:
+                print(line + "; nothing to commit: no pin it can move (a branch or path pin?)")
+                continue
             # Bump only: the version pins and the resolved files, nothing else.
             try:
                 git(app, "add", "--", *changed)
                 git(app, "commit", "-q", "-m", f"Move to SharedUI {target}, bump only (shared-ui's scripts/update-apps; scripts/check passes)")
             except RuntimeError as e:  # a hook refused it, say: put the app back and go on
-                git(app, "reset", "-q", check=False)
-                revert(app, before_new)
+                revert(app, pinned)
                 failed = True
                 print(line + f"; NOT COMMITTED (reverted): {str(e)[:160]}")
                 continue
             line += f"; committed {git(app, 'rev-parse', '--short', 'HEAD')}"
-            # The tree was clean before the bump: anything else the check left changed is put back, not committed.
-            git(app, "checkout", "--", ".", check=False)
+            left = leftovers(app)
+            if left:
+                line += f"; the check left {len(left)} change(s) in the tree, not committed ({left[0]}{' …' if len(left) > 1 else ''})"
             if not has_origin(app):
                 print(line + "; not pushed: a local-only repo")
                 continue
@@ -370,7 +379,7 @@ def cmd_update(args):
 
 def commit_and_push(app, paths, message):
     """Commits `paths` (and nothing else staged) and pushes when the repo has an origin. Returns a line's tail."""
-    git(app, "add", "-A", "--", *paths)
+    git(app, "add", "-A", "--", *[p for p in paths if os.path.exists(os.path.join(app, p)) or git(app, "ls-files", "--", p)])
     git(app, "commit", "-q", "-m", message)
     tail = f"committed {git(app, 'rev-parse', '--short', 'HEAD')}"
     if not has_origin(app):
@@ -406,7 +415,8 @@ def cmd_sync_check(args):
         if args.dry_run:
             print(f"{name:<14} would replace {prefix}scripts/check, remove {len(old_lint)} copied lint file(s), run it")
             continue
-        before_new = new_files(app)
+        own = [f"{prefix}scripts/check"] + ([f"{prefix}lint/shared-ui"] if old_lint else [])
+        created = []
         open(os.path.join(root, "scripts/check"), "w").write(template)
         os.chmod(os.path.join(root, "scripts/check"), 0o755)
         if old_lint:
@@ -415,6 +425,7 @@ def cmd_sync_check(args):
         if not os.path.exists(allow):
             os.makedirs(os.path.dirname(allow), exist_ok=True)
             open(allow, "w").write(ALLOW_HEADER)
+            created.append(f"{prefix}lint/suppressions.allow")
         try:
             result = run([os.path.join(root, "scripts/check")] + ([args.mode] if args.mode else []), cwd=root,
                          check=False, timeout=args.timeout)
@@ -425,16 +436,25 @@ def cmd_sync_check(args):
         open(logfile, "w").write(log)
         if not ok:
             failed = True
-            revert(app, before_new)
+            revert(app, own, created)
             print(f"{name:<14} FAIL (put back; check.conf kept): {first_error(log)}  [log: {logfile}]")
             continue
         line = f"{name:<14} pass"
         if args.commit:
-            line += "; " + commit_and_push(app, [f"{prefix}scripts/check", f"{prefix}scripts/check.conf",
-                                                f"{prefix}lint"],
-                                           "scripts/check is shared-ui's templates/check, its own steps in scripts/check.conf; "
-                                           "SharedUI's lint runs from the package at the pinned revision, not a copy")
-            git(app, "checkout", "--", ".", check=False)
+            try:
+                line += "; " + commit_and_push(app, [*own, f"{prefix}scripts/check.conf", *created],
+                                               "scripts/check is shared-ui's templates/check, its own steps in "
+                                               "scripts/check.conf; SharedUI's lint runs from the package at the pinned "
+                                               "revision, not a copy")
+            except RuntimeError as e:  # a hook refused it, say: put the app back and go on
+                revert(app, own, created)
+                git(app, "reset", "-q", "--", f"{prefix}scripts/check.conf", check=False)
+                failed = True
+                print(line + f"; NOT COMMITTED (put back): {str(e)[:160]}")
+                continue
+            left = leftovers(app)
+            if left:
+                line += f"; the check left {len(left)} change(s) in the tree ({left[0]}{' …' if len(left) > 1 else ''})"
         print(line)
     return 1 if failed else 0
 
