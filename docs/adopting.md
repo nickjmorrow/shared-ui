@@ -1493,6 +1493,7 @@ Per widget:
    tint, and the icon is desaturated. Something the widget wants tinted too takes `.widgetAccentable()`. Look at it once
    on a tinted home screen: only the home screen draws the tint.
 
-The element is the one the app's plate icon is tinted by (the plate-icons table Layout reads); `PlateElement` holds each
-element's ground and colour.
+The element is a plain argument each widget passes: Layout assigns it per widget (no two widgets of one element on a
+page), so it can differ from the element of the app's icon, and the mark still shows the app's own plate icon.
+`PlateElement` holds each element's ground and colour.
 

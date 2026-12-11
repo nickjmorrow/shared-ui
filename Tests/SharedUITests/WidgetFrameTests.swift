@@ -42,7 +42,9 @@ struct WidgetFrameTests {
     /// edge, so 46 pt outside the ring and 1.5 pt of ground between ring and icon; the sign at 0.32 of the icon.
     @Test func theMarkKeepsLayoutsProportions() {
         let m = ElementMark.metrics(ElementMark.widgetSide)
-        #expect(ElementMark.widgetSide == 37 + 2 * (1.5 + 3))
+        let layoutIcon: CGFloat = 37, gap: CGFloat = 1.5, ring: CGFloat = 3
+        let outside: CGFloat = layoutIcon + 2 * (gap + ring)
+        #expect(ElementMark.widgetSide == outside)
         #expect(m.ring == 3 && m.icon == 37)
         #expect(m.sign == 12 && m.badgeOffset == 6)
         let half = ElementMark.metrics(23)
@@ -53,7 +55,9 @@ struct WidgetFrameTests {
         for element in PlateElement.allCases {
             for size in WidgetPlateSize.allCases {
                 let image = try Render.bitmap(Sample(element: element, size: size), size: size.size)
-                #expect(image.width == Int(size.size.width * image.scale) && image.height == Int(size.size.height * image.scale))
+                let width = Int(size.size.width * image.scale), height = Int(size.size.height * image.scale)
+                #expect(image.width == width)
+                #expect(image.height == height)
                 // The ring's left edge, half way down the mark: at the content inset plus half the ring.
                 let x = size.insets.leading + 1.5, y = size.insets.top + ElementMark.widgetSide / 2
                 #expect(image.color(at: CGPoint(x: x, y: y)).close(to: element.ink), "\(element) \(size)")
