@@ -277,6 +277,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.8.1 | Daily (its theme, `.daily`) | all others |
 | 0.9.0 | Forge, Ledger, Stacks (to drop their own loggers for `AppLog`); every app for the shared check (`scripts/check` from `templates/check`) | none: every app moves to it, in a bump-only commit; the shared check goes in apart, with `scripts/sync-check` |
 | 0.10.0 | Every Mac app: `scripts/install-mac` from `templates/install-mac`, and the hardened `install-mac-app` it runs from the pin | iPhone-, Watch- and web-only apps |
+| 0.11.0 | Every app with a home-screen widget (`WidgetFrame`): Ledger, Almanac, Practice, Haunt, Sprig, Stacks, Daily; Forge for its first one; Omen and Tarot once they depend on it | apps with no home-screen widget |
 
 ## Values that differ from the apps' originals
 
@@ -1470,3 +1471,28 @@ Per app:
 3. `scripts/sync-install <app> --commit` from shared-ui.
 4. Point the app's own install scripts and docs at `scripts/install-mac`, and delete any step that copies into
    `/Applications` or quits the app.
+
+## Moving from 0.10.0 to 0.11.0
+
+Every home-screen widget draws in one frame, `WidgetFrame`, so the widgets read as one family and each shows its
+app's element: the plate in the element's ground, the brass frame, and the app's plate icon in a ring of the element's
+colour beside the eyebrow, as Layout marks a widget.
+
+Per widget:
+1. Add the app's plate icon to the widget target's asset catalog as an image set (`Plate`), from the app icon's own
+   artwork; the app icon itself can't be read as an image.
+2. At the widget view's root: `WidgetFrame("Today", element: .earth, icon: Image("Plate"), size: .small) { … }`
+   (`size: .medium` or `.large` for those families). For a medium widget whose content has headings of its own (columns, a card
+   and its reading), `WidgetFrame(element:icon:size:)` puts the mark in a column instead of a title row.
+3. Delete the widget's own `containerBackground`, its `PlateFrame` copy and its outer eyebrow: the frame draws them.
+   Keep `.contentMarginsDisabled()` on the configuration and `SharedTheme.appDefault` in the bundle's `init()`.
+4. Inside, draw with `Font.drawing(size:)`, `PlateInk.bone`, `.brass` and `.muted`, `WidgetEyebrow` for a heading
+   inside the content. An app colour beyond those is a `ThemeExtra`, which reads `SharedTheme.appDefault` (or a
+   `.themeOnly(.<app>)` inside the frame).
+5. Tinted and clear home screens: the system removes the ground and frame, the ring and sign are marked to take the
+   tint, and the icon is desaturated. Something the widget wants tinted too takes `.widgetAccentable()`. Look at it once
+   on a tinted home screen: only the home screen draws the tint.
+
+The element is the one the app's plate icon is tinted by (the plate-icons table Layout reads); `PlateElement` holds each
+element's ground and colour.
+

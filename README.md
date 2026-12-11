@@ -37,6 +37,8 @@ It is written for coding agents as much as people: [AGENTS.md](AGENTS.md) is the
 | `Scrubber`, `ScrubberPreview`, `ProgressLine` | A progress bar you drag, with a floating preview while dragging and a VoiceOver step; a 2 to 4 pt read-so-far line |
 | `UndoToast` | A raised floating capsule with one action and an optional X: undo, "Back to page 40" |
 | `FilterChip` | A filter or choice you tap on and off: solid or soft, capsule or rounded, with a count or a trailing symbol, or tinted with a theme extra; wraps at accessibility sizes |
+| `WidgetFrame`, `ElementMark`, `WidgetPreview` | A home-screen widget on its element's plate: the ground, the brass frame, and the app's plate icon in a ring of the element's colour beside the eyebrow; small, medium and large (`WidgetPlateSize`); tinted and clear home screens |
+| `PlateElement`, `PlateInk`, `WidgetEyebrow` | The four elements' grounds, colours and signs; the plate's brass, bone and muted ink; a plate's small-capitals heading |
 | `SectionLabel` | Small-capitals group label with an optional count |
 | `EmptyState` | `ContentUnavailableView` in the theme |
 | `.sharedTheme(_:)`, `.themeOnly(_:)`, `.listSurface()`, `.screenSurface()` | Root look; the theme without a painted ground (widgets, toolbars); themed lists and screens |
@@ -50,7 +52,7 @@ Every component has a `#Preview`. Tests check every theme's contrast for each te
 
 [docs/adopting.md](docs/adopting.md) is the full recipe. In short:
 
-1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.10.0")`, or `packages:` in an XcodeGen `project.yml`.
+1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.11.0")`, or `packages:` in an XcodeGen `project.yml`.
 2. Set `.sharedTheme(.<app>)` on the root view.
 3. Make the app's old `Theme` enum pass through to the shared values (`SharedTheme.<app>.color(.background)`), so every screen draws from SharedUI at once with nothing changing on screen.
 4. Put in the shared check with `scripts/sync-check <app>` (or `scripts/adopt`): the app's `scripts/check` is [templates/check](templates/check), and its own steps go in `scripts/check.conf`. It runs format, SwiftLint `--strict`, SharedUI's lint rules from the package at the pinned revision ([the rules](lint/consumer.swiftlint.yml); suppressions must be listed in the app's `lint/suppressions.allow`, which can also leave a file out with `file | exclude | reason`), the tests, then builds the app.

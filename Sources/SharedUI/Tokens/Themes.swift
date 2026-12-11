@@ -412,6 +412,22 @@ public extension SharedTheme {
             "lavender": Extra(dark: RGB(0xB8B4D8), on: "plateInk"),
         ])
 
+    /// The plate an element draws on a widget: its ground (the plate icons' tile) and its own colour (fire's ember,
+    /// earth's sage, air's lavender, water's moon blue), the same values as the app themes' plate extras.
+    static func plateValues(_ element: PlateElement) -> (ground: RGB, ink: RGB) {
+        switch element {
+        case .fire: (RGB(0x2A1518), RGB(0xCF6F45))
+        case .earth: (RGB(0x0F2321), RGB(0x6AA89A))
+        case .air: (RGB(0x33290F), RGB(0xB8B4D8))
+        case .water: (RGB(0x161B2E), RGB(0x8FB3D9))
+        }
+    }
+
+    /// The plates' line work, text and notes: the same on every element.
+    static let plateBrass = RGB(0xC9A85C)
+    static let plateBone = RGB(0xE8DCC0)
+    static let plateMutedValue = RGB(0x8D8A80)
+
     /// Every theme above, for tests and previews.
     static let all: [SharedTheme] = [.midnightSun, .forge, .coinbox, .ledger, .grimoire, .practice, .almanac, .omen, .sprig, .tend, .haunt, .cauldron, .stacks, .hecate, .daily]
 }
