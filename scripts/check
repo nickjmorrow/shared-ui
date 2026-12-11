@@ -58,6 +58,10 @@ for html in docs/reference/*.html; do
 done
 echo "Every docs/reference PNG matches its HTML."
 
+step "The looks are resolved from looks/*.json and break no rule (scripts/reskin --check)"
+scripts/reskin --check
+echo "Every look in Resources/Looks matches its file in looks/."
+
 step "scripts/juice-palette reads every reference theme and finds nothing to change"
 for html in docs/reference/*.html; do
     if scripts/juice-palette "$html" | grep -q 'changed'; then echo "juice-palette would change $html: it disagrees with the contrast rules"; exit 1; fi

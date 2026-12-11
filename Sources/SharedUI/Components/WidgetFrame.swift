@@ -13,11 +13,16 @@ import SwiftUI
 public enum PlateElement: String, CaseIterable, Sendable {
     case fire, earth, air, water
 
-    /// The widget's ground: the tile of the element's plate icons.
+    /// The widget's ground: the tile of the element's plate icons, in `SharedLook.current`.
     public var ground: RGB { SharedTheme.plateValues(self).ground }
-    /// The element's own colour: the mark's ring and sign.
+    /// The element's own colour: the mark's ring and sign, in `SharedLook.current`.
     public var ink: RGB { SharedTheme.plateValues(self).ink }
-    /// The element's sign, after the plates' top markers: fire's triangle, earth's diamond, air's star, water's moon.
+    /// The ground in a given look.
+    public func ground(in look: SharedLook) -> RGB { look.plate.element(self).ground }
+    /// The element's own colour in a given look.
+    public func ink(in look: SharedLook) -> RGB { look.plate.element(self).ink }
+    /// The element's sign as an SF Symbol, after the plates' top markers: fire's triangle, earth's diamond, air's star,
+    /// water's moon. A look can draw other signs instead (`ElementSign`).
     public var symbol: String {
         switch self {
         case .fire: "triangle.fill"
@@ -28,11 +33,35 @@ public enum PlateElement: String, CaseIterable, Sendable {
     }
 }
 
-/// The plate's colours beside the element's own: line work, text and notes, the same on every element.
+/// The plate's colours beside the element's own: line work, text and notes, in `SharedLook.current`. Each is the
+/// app theme's own plate extra where it has one (so they follow the app's element: winter's earth keeps its brass), else
+/// the look's. A widget on another element than its app's takes the `on:` form.
 public enum PlateInk {
-    public static var brass: Color { SharedTheme.plateBrass.color }
-    public static var bone: Color { SharedTheme.plateBone.color }
-    public static var muted: Color { SharedTheme.plateMutedValue.color }
+    /// Line work: rules, dots, bullets. Brass in the standard look.
+    public static var brass: Color { own("brass", \.line).color }
+    /// Text: titles, body, rows. Bone in the standard look.
+    public static var bone: Color { own("bone", \.text).color }
+    /// Notes: italic meta lines.
+    public static var muted: Color { own("plateMuted", \.muted).color }
+    /// Eyebrows: the small capitals (brass in the standard look).
+    public static var eyebrow: Color { SharedLook.current.plate.inks(on: appElement).eyebrow.color }
+
+    /// Line work on an element's plate.
+    public static func brass(on element: PlateElement) -> Color { SharedLook.current.plate.inks(on: element).line.color }
+    /// Text on an element's plate.
+    public static func bone(on element: PlateElement) -> Color { SharedLook.current.plate.inks(on: element).text.color }
+    /// Notes on an element's plate.
+    public static func muted(on element: PlateElement) -> Color { SharedLook.current.plate.inks(on: element).muted.color }
+
+    /// The element of the app's own plate: the one whose ground is its theme's `plateInk`.
+    static var appElement: PlateElement? {
+        let ground = SharedTheme.appDefault.extras["plateInk"]?.dark
+        return PlateElement.allCases.first { $0.ground == ground }
+    }
+
+    private static func own(_ extra: String, _ role: KeyPath<SharedLook.Plate.Inks, RGB>) -> RGB {
+        SharedTheme.appDefault.extras[extra]?.dark ?? SharedLook.current.plate.inks(on: appElement)[keyPath: role]
+    }
 }
 
 /// The iPhone's widget families as the plate draws them (full bleed: the widget turns off the system's margins).
@@ -63,6 +92,7 @@ public struct ElementMark: View {
     let element: PlateElement
     let icon: Image
     let side: CGFloat
+    @Environment(\.sharedLook) private var look
     #if canImport(WidgetKit)
         @Environment(\.widgetRenderingMode) private var mode
     #endif
@@ -89,8 +119,7 @@ public struct ElementMark: View {
                         .strokeBorder(ink, lineWidth: m.ring)
                         .accentable()
                 }
-            Image(systemName: element.symbol)
-                .font(.drawing(size: m.sign, weight: .semibold))
+            ElementSign(element, size: m.sign)
                 .foregroundStyle(ink)
                 .accentable()
                 .frame(width: m.badge, height: m.badge)
@@ -118,8 +147,8 @@ public struct ElementMark: View {
         #endif
     }
 
-    var ink: Color { fullColor ? element.ink.color : PlateInk.bone }
-    var badgeGround: Color { fullColor ? element.ground.color : .clear }
+    var ink: Color { fullColor ? element.ink(in: look).color : look.plate.inks(on: element).text.color }
+    var badgeGround: Color { fullColor ? element.ground(in: look).color : .clear }
 
     /// The mark's parts in proportion to its side, from Layout's mark (46 pt outside the ring): a 3 pt ring, 1.5 pt
     /// of gap, a 37 pt icon, and the sign at 0.32 of the icon on a badge that hangs 6 pt past the corner.
@@ -135,11 +164,14 @@ public struct ElementMark: View {
 /// from the bottom. Hidden from VoiceOver.
 struct WidgetEdge: View {
     static let inset: CGFloat = 7
+    let element: PlateElement
+    @Environment(\.sharedLook) private var look
     var body: some View {
+        let line = look.plate.inks(on: element).line.color
         GeometryReader { geo in
             ZStack {
                 RoundedRectangle(cornerRadius: Radius.widgetInset, style: .continuous).inset(by: Self.inset)
-                    .stroke(PlateInk.brass, lineWidth: 0.6).opacity(0.55)
+                    .stroke(line, lineWidth: 0.6).opacity(0.55)
                 Path { path in
                     for x in [Self.inset, geo.size.width - Self.inset] {
                         for y in [23, geo.size.height - 23] {
@@ -147,7 +179,7 @@ struct WidgetEdge: View {
                         }
                     }
                 }
-                .fill(PlateInk.brass)
+                .fill(line)
             }
         }
         .accessibilityHidden(true)
@@ -157,9 +189,12 @@ struct WidgetEdge: View {
 /// The small capitals at the top of a plate: 8.5 pt, tracking 1.8, brass.
 public struct WidgetEyebrow: View {
     let text: String
+    @Environment(\.sharedLook) private var look
+    @Environment(\.widgetElement) private var element
     public init(_ text: String) { self.text = text }
     public var body: some View {
-        Text(text).font(.drawing(size: 8.5)).tracking(1.8).textCase(.uppercase).foregroundStyle(PlateInk.brass)
+        Text(text).font(.drawing(size: 8.5)).tracking(1.8).textCase(.uppercase)
+            .foregroundStyle(look.plate.inks(on: element ?? PlateInk.appElement).eyebrow.color)
             .lineLimit(2).lineSpacing(1).fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
@@ -170,13 +205,15 @@ public struct WidgetEyebrow: View {
 ///
 ///     WidgetFrame("Today", element: .earth, icon: Image("Plate"), size: .small) { TodayRows(entry) }
 ///
-/// `icon` is the app's plate as an image asset in the widget target (an app icon can't be read as an image). The
+/// `icon` is the app's plate as an image asset in the widget target (an app icon can't be read as an image). Leave it
+/// out for no app mark: the eyebrow is then led by the element's sign in the element's colour, and the element shows
+/// by its ground and that sign. The
 /// ground is the widget's `containerBackground`, so in the tinted and clear home-screen modes the system removes it
 /// and the frame with it. Light and dark look the same: the plate is dark, like the icons.
 public struct WidgetFrame<Content: View>: View {
     let title: String?
     let element: PlateElement
-    let icon: Image
+    let icon: Image?
     let size: WidgetPlateSize
     let content: Content
 
@@ -186,6 +223,24 @@ public struct WidgetFrame<Content: View>: View {
         self.title = title
         self.element = element
         self.icon = icon
+        self.size = size
+        self.content = content()
+    }
+
+    /// No app mark: the element's sign leads the eyebrow, over the content.
+    public init(_ title: String, element: PlateElement, size: WidgetPlateSize, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.element = element
+        icon = nil
+        self.size = size
+        self.content = content()
+    }
+
+    /// No app mark and no eyebrow: the content fills the plate (a widget that draws its own heading).
+    public init(element: PlateElement, size: WidgetPlateSize, @ViewBuilder content: () -> Content) {
+        title = nil
+        self.element = element
+        icon = nil
         self.size = size
         self.content = content()
     }
@@ -205,23 +260,43 @@ public struct WidgetFrame<Content: View>: View {
             if let title {
                 VStack(alignment: .leading, spacing: Space.s) {
                     HStack(spacing: Space.s) {
-                        ElementMark(element, icon: icon)
+                        if let icon {
+                            ElementMark(element, icon: icon)
+                        } else {
+                            WidgetSign(element: element)
+                        }
                         WidgetEyebrow(title)
                         Spacer(minLength: 0)
                     }
                     content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
-            } else {
+            } else if let icon {
                 HStack(alignment: .top, spacing: Space.m) {
                     ElementMark(element, icon: icon)
                     content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
+            } else {
+                content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
         }
         .padding(size.insets)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .environment(\.colorScheme, .dark)
+        .environment(\.widgetElement, element)
         .widgetGround(element)
+    }
+}
+
+/// The element's sign before a widget's eyebrow when there is no app mark, in the element's colour in the look.
+struct WidgetSign: View {
+    let element: PlateElement
+    @Environment(\.sharedLook) private var look
+
+    var body: some View {
+        ElementSign(element, size: 13)
+            .foregroundStyle(element.ink(in: look).color)
+            .accentable()
+            .accessibilityHidden(true)
     }
 }
 
@@ -247,7 +322,13 @@ extension View {
 /// The element's ground with the plate's frame on it.
 struct PlateGround: View {
     let element: PlateElement
-    var body: some View { element.ground.color.overlay { WidgetEdge() } }
+    @Environment(\.sharedLook) private var look
+    var body: some View { element.ground(in: look).color.overlay { WidgetEdge(element: element) } }
+}
+
+extension EnvironmentValues {
+    /// The element of the widget below (WidgetFrame sets it), for the eyebrow's ink.
+    @Entry var widgetElement: PlateElement?
 }
 
 /// A widget as the home screen shows it, outside WidgetKit (previews, catalogs, Layout, tests): the ground and the
@@ -290,6 +371,35 @@ public struct WidgetPreview<Content: View>: View {
                     }
                 }
             }
+        }
+    }
+    .padding()
+}
+
+#Preview("Widget frames, winter") {
+    let icon = Image(systemName: "seal.fill")
+    VStack(spacing: Space.l) {
+        ForEach(PlateElement.allCases, id: \.self) { element in
+            WidgetPreview(.small, element: element) {
+                WidgetFrame("Up next", element: element, icon: icon, size: .small) {
+                    Text("Field notes on moss").font(.drawing(size: 12.5, weight: .semibold, design: .serif))
+                        .foregroundStyle(PlateInk.bone(on: element))
+                }
+            }
+        }
+    }
+    .padding()
+    .sharedLook(SharedLook.named(.winter) ?? .standard)
+}
+
+#Preview("Widget frames, no app mark") {
+    VStack(spacing: Space.l) {
+        ForEach(PlateElement.allCases, id: \.self) { element in
+            WidgetFrame("Up next", element: element, size: .small) {
+                Text("Pottery class").font(.drawing(size: 17, weight: .semibold, design: .serif))
+                    .foregroundStyle(PlateInk.bone(on: element))
+            }
+            .frame(width: 170, height: 170)
         }
     }
     .padding()

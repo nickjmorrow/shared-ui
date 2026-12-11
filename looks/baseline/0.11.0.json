@@ -1,0 +1,1577 @@
+{
+  "_note": "What the hand-written Swift held in SharedUI 0.11.0 (SharedLook.dumpSource() before the values moved to looks/standard.json). scripts/reskin --prove checks the standard look against it; never edit it.",
+  "order": [
+    "midnightSun",
+    "forge",
+    "coinbox",
+    "ledger",
+    "grimoire",
+    "practice",
+    "almanac",
+    "omen",
+    "sprig",
+    "tend",
+    "haunt",
+    "cauldron",
+    "stacks",
+    "hecate",
+    "daily"
+  ],
+  "plate": {
+    "accent": "#cf6f45",
+    "elements": {
+      "air": {
+        "ground": "#33290f",
+        "ink": "#b8b4d8"
+      },
+      "earth": {
+        "ground": "#0f2321",
+        "ink": "#6aa89a"
+      },
+      "fire": {
+        "ground": "#2a1518",
+        "ink": "#cf6f45"
+      },
+      "water": {
+        "ground": "#161b2e",
+        "ink": "#8fb3d9"
+      }
+    },
+    "eyebrow": "#c9a85c",
+    "line": "#c9a85c",
+    "muted": "#8d8a80",
+    "signs": "symbols",
+    "text": "#e8dcc0"
+  },
+  "themes": {
+    "almanac": {
+      "band": {
+        "color": "#c2a453",
+        "opacity": 0.14
+      },
+      "cardStyle": "flat",
+      "controls": {
+        "active": "solid",
+        "density": "regular",
+        "indicator": "chevron",
+        "resting": "filled",
+        "shape": "capsule",
+        "tableStripes": true
+      },
+      "dark": {
+        "accent": "#c2a453",
+        "accentBright": "#d0b56a",
+        "background": "#0b0a08",
+        "bar": "#0f0d0a",
+        "card": "#15130f",
+        "danger": "#d47c68",
+        "dim": "#9a9790",
+        "done": "#8fb68a",
+        "faint": "#6e6b64",
+        "field": "#1d1a14",
+        "info": "#90a8ca",
+        "line": "#2a261d",
+        "onAccent": "#0b0a08",
+        "raised": "#262219",
+        "record": "#c2a453",
+        "text": "#f2ede3",
+        "warning": "#d39a5e"
+      },
+      "extras": {
+        "accentFill": {
+          "dark": "#c2a453",
+          "isSurface": true,
+          "light": "#e04b31",
+          "opacity": 1
+        },
+        "bone": {
+          "dark": "#e8dcc0",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "brass": {
+          "dark": "#c9a85c",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "plateInk": {
+          "dark": "#161b2e",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "plateMuted": {
+          "dark": "#8d8a80",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        }
+      },
+      "figureDesign": "standard",
+      "light": {
+        "accent": "#c23b23",
+        "accentBright": "#d2442b",
+        "background": "#faf9f6",
+        "bar": "#eeece7",
+        "card": "#ffffff",
+        "danger": "#b3261e",
+        "dim": "#6b6a63",
+        "done": "#2c7a4b",
+        "faint": "#8f8d86",
+        "field": "#efede8",
+        "info": "#2f6f7c",
+        "line": "#e7e5df",
+        "onAccent": "#ffffff",
+        "raised": "#eeece7",
+        "record": "#8a6400",
+        "text": "#161614",
+        "warning": "#8a5a00"
+      },
+      "lightBand": {
+        "color": "#d9a441",
+        "opacity": 0.18
+      },
+      "lightCardStyle": "outlined",
+      "name": "Almanac",
+      "systemRoles": [],
+      "titleDesign": "serif",
+      "titleFace": {
+        "bold": "LibreCaslonDisplay-Regular",
+        "fallbackBold": "Baskerville-SemiBold",
+        "fallbackRegular": "Baskerville",
+        "regular": "LibreCaslonDisplay-Regular"
+      }
+    },
+    "cauldron": {
+      "cardStyle": "outlined",
+      "controls": {
+        "active": "solid",
+        "density": "regular",
+        "indicator": "chevron",
+        "resting": "filled",
+        "shape": "capsule",
+        "tableStripes": true
+      },
+      "dark": {
+        "accent": "#d9b165",
+        "accentBright": "#e3c07c",
+        "background": "#190909",
+        "bar": "#1e0d0d",
+        "card": "#241111",
+        "danger": "#f6838e",
+        "dim": "#bdab96",
+        "done": "#86d3aa",
+        "faint": "#8f7a6e",
+        "field": "#2b1615",
+        "info": "#86b9d8",
+        "line": "#462d29",
+        "onAccent": "#250e0e",
+        "raised": "#321a19",
+        "record": "#d9b165",
+        "text": "#efe5d2",
+        "warning": "#e8a15c"
+      },
+      "extras": {
+        "reason1": {
+          "dark": "#d49a89",
+          "isSurface": false,
+          "opacity": 1
+        },
+        "reason2": {
+          "dark": "#c9b37c",
+          "isSurface": false,
+          "opacity": 1
+        },
+        "reason3": {
+          "dark": "#9bb89e",
+          "isSurface": false,
+          "opacity": 1
+        },
+        "reason4": {
+          "dark": "#9aafc9",
+          "isSurface": false,
+          "opacity": 1
+        },
+        "reason5": {
+          "dark": "#c29abb",
+          "isSurface": false,
+          "opacity": 1
+        },
+        "reason6": {
+          "dark": "#8dbdb6",
+          "isSurface": false,
+          "opacity": 1
+        }
+      },
+      "figureDesign": "standard",
+      "name": "Cauldron",
+      "systemRoles": [],
+      "titleDesign": "standard"
+    },
+    "coinbox": {
+      "cardStyle": "flat",
+      "controls": {
+        "active": "solid",
+        "density": "regular",
+        "indicator": "chevron",
+        "resting": "filled",
+        "shape": "capsule",
+        "tableStripes": true
+      },
+      "dark": {
+        "accent": "#ff8a3d",
+        "accentBright": "#ffa55c",
+        "background": "#0a0b19",
+        "bar": "#0e1021",
+        "card": "#13162b",
+        "danger": "#ff5c8a",
+        "dim": "#a6abcf",
+        "done": "#5fe3b4",
+        "faint": "#6f7499",
+        "field": "#1a1d38",
+        "info": "#67c6ff",
+        "line": "#33386a",
+        "onAccent": "#0a0b19",
+        "raised": "#252950",
+        "record": "#ffd25a",
+        "text": "#e8eaf8",
+        "warning": "#ffd25a"
+      },
+      "extras": {
+        "bone": {
+          "dark": "#e8dcc0",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "brass": {
+          "dark": "#c9a85c",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "ember": {
+          "dark": "#cf6f45",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "plateInk": {
+          "dark": "#161b2e",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "plateMuted": {
+          "dark": "#8d8a80",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        }
+      },
+      "figureDesign": "rounded",
+      "name": "Coinbox",
+      "systemRoles": [],
+      "titleDesign": "standard"
+    },
+    "daily": {
+      "cardStyle": "flat",
+      "controls": {
+        "active": "solid",
+        "density": "regular",
+        "indicator": "chevron",
+        "resting": "filled",
+        "shape": "capsule",
+        "tableStripes": true
+      },
+      "dark": {
+        "accent": "#ffcc33",
+        "accentBright": "#ffd95c",
+        "background": "#0b1120",
+        "bar": "#0f172a",
+        "card": "#131d33",
+        "danger": "#ff6b6b",
+        "dim": "#9aa8c2",
+        "done": "#7ee0a1",
+        "faint": "#6b7a96",
+        "field": "#18233d",
+        "info": "#6ea8ff",
+        "line": "#2e3f63",
+        "onAccent": "#0b1120",
+        "raised": "#22304f",
+        "record": "#ffd95c",
+        "text": "#e3e8f2",
+        "warning": "#ffa94d"
+      },
+      "extras": {
+        "bone": {
+          "dark": "#e8dcc0",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "brass": {
+          "dark": "#c9a85c",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "ember": {
+          "dark": "#cf6f45",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "lavender": {
+          "dark": "#b8b4d8",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "plateInk": {
+          "dark": "#33290f",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "plateMuted": {
+          "dark": "#8d8a80",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        }
+      },
+      "figureDesign": "standard",
+      "light": {
+        "accent": "#8a5d00",
+        "accentBright": "#a06c00",
+        "background": "#f3f5f9",
+        "bar": "#e9edf5",
+        "card": "#ffffff",
+        "danger": "#c23030",
+        "dim": "#4a5670",
+        "done": "#1d7a45",
+        "faint": "#6b7a96",
+        "field": "#e9edf5",
+        "info": "#1f5fc4",
+        "line": "#d3d9e6",
+        "onAccent": "#ffffff",
+        "raised": "#e6eaf2",
+        "record": "#8a5d00",
+        "text": "#131b2e",
+        "warning": "#9c4a00"
+      },
+      "name": "Daily",
+      "systemRoles": [],
+      "titleDesign": "standard"
+    },
+    "forge": {
+      "ambient": {
+        "bottom": "#070606",
+        "glow": 0.13,
+        "glowX": 0.82,
+        "glowY": 0.08,
+        "reach": 0.46,
+        "top": "#100d0c"
+      },
+      "cardStyle": "glass",
+      "controls": {
+        "active": "solid",
+        "density": "regular",
+        "indicator": "chevron",
+        "resting": "filled",
+        "shape": "capsule",
+        "tableStripes": true
+      },
+      "dark": {
+        "accent": "#ff4b0c",
+        "accentBright": "#ff5b21",
+        "accentPressed": "#dc440a",
+        "background": "#0b0908",
+        "bar": "#12100f",
+        "card": "#161412",
+        "danger": "#ff6b8f",
+        "dim": "#d5ccc0",
+        "done": "#ff4b0c",
+        "faint": "#8c8276",
+        "field": "#1c1a18",
+        "info": "#86b9d8",
+        "line": "#3d3936",
+        "onAccent": "#0b0908",
+        "raised": "#262322",
+        "record": "#dcb565",
+        "text": "#f5efe6",
+        "warning": "#dcb565"
+      },
+      "extras": {
+        "bone": {
+          "dark": "#e8dcc0",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "brass": {
+          "dark": "#c9a85c",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "ember": {
+          "dark": "#cf6f45",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "plateInk": {
+          "dark": "#2a1518",
+          "isSurface": true,
+          "opacity": 1
+        }
+      },
+      "figureDesign": "standard",
+      "glass": {
+        "border": 0.1,
+        "buttonGlow": 0.35,
+        "buttonGlowRadius": 9,
+        "buttonGlowY": 6,
+        "compactGlowScale": 0.4,
+        "compactRadius": 16,
+        "fill": 0.045,
+        "radius": 22,
+        "tileFill": 0.07,
+        "tint": "#fff8f0"
+      },
+      "name": "Forge",
+      "systemRoles": [],
+      "titleDesign": "standard"
+    },
+    "grimoire": {
+      "cardStyle": "outlined",
+      "controls": {
+        "active": "solid",
+        "density": "regular",
+        "indicator": "chevron",
+        "resting": "filled",
+        "shape": "capsule",
+        "tableStripes": true
+      },
+      "dark": {
+        "accent": "#5fa8ff",
+        "accentBright": "#82bcff",
+        "background": "#0e1014",
+        "bar": "#13161c",
+        "card": "#171b22",
+        "danger": "#f27272",
+        "dim": "#96a0b2",
+        "done": "#64d99b",
+        "faint": "#677185",
+        "field": "#1f242e",
+        "info": "#5fa8ff",
+        "line": "#262c38",
+        "onAccent": "#0e1014",
+        "raised": "#242a35",
+        "record": "#f2c15a",
+        "text": "#edf0f5",
+        "warning": "#f2c15a"
+      },
+      "extras": {
+        "code": {
+          "dark": "#f09c67",
+          "isSurface": false,
+          "light": "#a64714",
+          "opacity": 1
+        },
+        "codeBackground": {
+          "dark": "#1c212b",
+          "isSurface": true,
+          "light": "#eceef2",
+          "opacity": 1
+        },
+        "tag": {
+          "dark": "#b794f4",
+          "isSurface": false,
+          "light": "#6e3bb8",
+          "opacity": 1
+        }
+      },
+      "figureDesign": "standard",
+      "light": {
+        "accent": "#185adb",
+        "accentBright": "#2468ec",
+        "background": "#f4f5f7",
+        "bar": "#ecedf0",
+        "card": "#ffffff",
+        "danger": "#c42b2b",
+        "dim": "#4c5566",
+        "done": "#187544",
+        "faint": "#757f91",
+        "field": "#e6e8ed",
+        "info": "#185adb",
+        "line": "#d8dce3",
+        "onAccent": "#ffffff",
+        "raised": "#dfe2e8",
+        "record": "#946200",
+        "text": "#11151c",
+        "warning": "#946200"
+      },
+      "name": "Grimoire",
+      "systemRoles": [],
+      "titleDesign": "standard",
+      "titleFace": {
+        "bold": "PlusJakartaSans-Bold",
+        "fallbackBold": "HelveticaNeue-Bold",
+        "fallbackRegular": "HelveticaNeue-Medium",
+        "fallbackSemibold": "HelveticaNeue-Medium",
+        "regular": "PlusJakartaSans-SemiBold",
+        "semibold": "PlusJakartaSans-SemiBold"
+      }
+    },
+    "haunt": {
+      "cardStyle": "flat",
+      "controls": {
+        "active": "solid",
+        "density": "regular",
+        "indicator": "chevron",
+        "resting": "filled",
+        "shape": "capsule",
+        "tableStripes": true
+      },
+      "dark": {
+        "accent": "#8e90f5",
+        "accentBright": "#b3b6f9",
+        "background": "#000000",
+        "bar": "#000000",
+        "card": "#1c1c1e",
+        "danger": "#ff453a",
+        "dim": "#939399",
+        "done": "#30d158",
+        "faint": "#696969",
+        "field": "#2c2c2e",
+        "info": "#0a84ff",
+        "line": "#38383a",
+        "onAccent": "#0f1030",
+        "raised": "#363638",
+        "record": "#ffd60a",
+        "text": "#ffffff",
+        "warning": "#ff9f0a"
+      },
+      "extras": {
+        "bone": {
+          "dark": "#e8dcc0",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "brass": {
+          "dark": "#c9a85c",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "cuisineAmerican": {
+          "dark": "#8f9cb5",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "cuisineBars": {
+          "dark": "#b86be6",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "cuisineCoffee": {
+          "dark": "#bd8c61",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "cuisineEastAsian": {
+          "dark": "#e85c54",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "cuisineLatin": {
+          "dark": "#70ba4d",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "cuisineSouthAsian": {
+          "dark": "#e066a8",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "cuisineSoutheastAsian": {
+          "dark": "#f28f33",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "moon": {
+          "dark": "#8fb3d9",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "plateInk": {
+          "dark": "#161b2e",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "plateMuted": {
+          "dark": "#8d8a80",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "sky": {
+          "dark": "#4f94db",
+          "isSurface": false,
+          "light": "#2f6fb0",
+          "opacity": 1
+        },
+        "sun": {
+          "dark": "#edbd38",
+          "isSurface": false,
+          "light": "#8a6400",
+          "opacity": 1
+        },
+        "sunFill": {
+          "dark": "#edbd38",
+          "isSurface": true,
+          "light": "#e5a800",
+          "opacity": 1
+        },
+        "teal": {
+          "dark": "#33a89e",
+          "isSurface": false,
+          "light": "#1f7a72",
+          "opacity": 1
+        }
+      },
+      "figureDesign": "standard",
+      "light": {
+        "accent": "#5759d6",
+        "accentBright": "#5759d6",
+        "background": "#ffffff",
+        "bar": "#ffffff",
+        "card": "#f2f2f7",
+        "danger": "#d70015",
+        "dim": "#6b6b6e",
+        "done": "#207e39",
+        "faint": "#8a8a8a",
+        "field": "#eeeef0",
+        "info": "#0040dd",
+        "line": "#c6c6c8",
+        "onAccent": "#ffffff",
+        "raised": "#e5e5ea",
+        "record": "#916600",
+        "text": "#000000",
+        "warning": "#b45100"
+      },
+      "name": "Haunt",
+      "systemRoles": [
+        "background",
+        "bar",
+        "card",
+        "dim",
+        "faint",
+        "field",
+        "line",
+        "raised",
+        "text"
+      ],
+      "titleDesign": "standard"
+    },
+    "hecate": {
+      "cardStyle": "outlined",
+      "controls": {
+        "active": "solid",
+        "density": "regular",
+        "indicator": "chevron",
+        "resting": "filled",
+        "shape": "capsule",
+        "tableStripes": true
+      },
+      "dark": {
+        "accent": "#a893f0",
+        "accentBright": "#bcabf5",
+        "background": "#000000",
+        "bar": "#000000",
+        "card": "#1c1c1e",
+        "danger": "#ff453a",
+        "dim": "#939399",
+        "done": "#30d158",
+        "faint": "#696969",
+        "field": "#2c2c2e",
+        "info": "#0a84ff",
+        "line": "#38383a",
+        "onAccent": "#140b2e",
+        "raised": "#363638",
+        "record": "#ffd60a",
+        "text": "#ffffff",
+        "warning": "#ff9f0a"
+      },
+      "extras": {
+        "aActiveRow": {
+          "dark": "#000000",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "aBubble": {
+          "dark": "#1c1d1e",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "aCosts": {
+          "dark": "#8a8a8a",
+          "isSurface": false,
+          "light": "#606060",
+          "opacity": 1
+        },
+        "aDenyBorder": {
+          "dark": "#3a3d3c",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "aDone": {
+          "dark": "#00875a",
+          "isSurface": false,
+          "opacity": 1
+        },
+        "aFailed": {
+          "dark": "#d63039",
+          "isSurface": false,
+          "opacity": 1
+        },
+        "aHeader": {
+          "dark": "#8e8e8e",
+          "isSurface": false,
+          "light": "#5e5e5e",
+          "opacity": 1
+        },
+        "aHeaderRule": {
+          "dark": "#161817",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "aHoverRow": {
+          "dark": "#ffffff",
+          "isSurface": true,
+          "opacity": 0.04
+        },
+        "aInk": {
+          "dark": "#eeeeee",
+          "isSurface": false,
+          "light": "#1a1a1a",
+          "opacity": 1
+        },
+        "aInput": {
+          "dark": "#1c1e1d",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "aInputBorder": {
+          "dark": "#242625",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "aInputFocus": {
+          "dark": "#383b3a",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "aLabel": {
+          "dark": "#929292",
+          "isSurface": false,
+          "light": "#5c5c5c",
+          "opacity": 1
+        },
+        "aMuted": {
+          "dark": "#777777",
+          "isSurface": false,
+          "light": "#6e6e6e",
+          "opacity": 1
+        },
+        "aNewButton": {
+          "dark": "#191b1b",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "aPlaceholder": {
+          "dark": "#858585",
+          "isSurface": false,
+          "light": "#646464",
+          "opacity": 1
+        },
+        "aPressed": {
+          "dark": "#252827",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "aRowText": {
+          "dark": "#c4c4c4",
+          "isSurface": false,
+          "light": "#333333",
+          "opacity": 1
+        },
+        "aRule": {
+          "dark": "#242424",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "aSecondary": {
+          "dark": "#999999",
+          "isSurface": false,
+          "light": "#595959",
+          "opacity": 1
+        },
+        "aSidebar": {
+          "dark": "#1b1d1e",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "aStopBorder": {
+          "dark": "#2e302f",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "aStopPressed": {
+          "dark": "#555857",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "aTaskCard": {
+          "dark": "#111312",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "aTaskCardBorder": {
+          "dark": "#1e201f",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "aTime": {
+          "dark": "#7b7b7b",
+          "isSurface": false,
+          "light": "#6a6a6a",
+          "opacity": 1
+        },
+        "aWaiting": {
+          "dark": "#d4a72c",
+          "isSurface": false,
+          "light": "#8a6400",
+          "opacity": 1
+        },
+        "aWhite": {
+          "dark": "#ffffff",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "aWindow": {
+          "dark": "#0b0e0d",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "aWorking": {
+          "dark": "#0098d6",
+          "isSurface": false,
+          "light": "#0072a3",
+          "opacity": 1
+        }
+      },
+      "figureDesign": "standard",
+      "light": {
+        "accent": "#6b4fbf",
+        "accentBright": "#7c62cc",
+        "background": "#ffffff",
+        "bar": "#ffffff",
+        "card": "#f2f2f7",
+        "danger": "#d70015",
+        "dim": "#6b6b6e",
+        "done": "#207e39",
+        "faint": "#8a8a8a",
+        "field": "#eeeef0",
+        "info": "#0040dd",
+        "line": "#c6c6c8",
+        "onAccent": "#ffffff",
+        "raised": "#e5e5ea",
+        "record": "#916600",
+        "text": "#000000",
+        "warning": "#b45100"
+      },
+      "name": "Hecate",
+      "systemRoles": [
+        "background",
+        "bar",
+        "card",
+        "dim",
+        "faint",
+        "field",
+        "line",
+        "raised",
+        "text"
+      ],
+      "titleDesign": "standard"
+    },
+    "ledger": {
+      "cardStyle": "outlined",
+      "controls": {
+        "active": "solid",
+        "density": "regular",
+        "indicator": "chevron",
+        "resting": "filled",
+        "shape": "capsule",
+        "tableStripes": true
+      },
+      "dark": {
+        "accent": "#c9a55a",
+        "accentBright": "#d6bf72",
+        "background": "#141210",
+        "bar": "#0f0d0b",
+        "card": "#1c1a17",
+        "danger": "#d47c68",
+        "dim": "#b7ad9a",
+        "done": "#8fb68a",
+        "faint": "#8c8371",
+        "field": "#221f1b",
+        "info": "#90a8ca",
+        "line": "#38322a",
+        "onAccent": "#0f0d0b",
+        "raised": "#2a2621",
+        "record": "#d6bf72",
+        "text": "#ede5d4",
+        "warning": "#d39a5e"
+      },
+      "extras": {
+        "bone": {
+          "dark": "#e8dcc0",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "brass": {
+          "dark": "#c9a85c",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "plateInk": {
+          "dark": "#0f2321",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "plateMuted": {
+          "dark": "#8d8a80",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "sage": {
+          "dark": "#6aa89a",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        }
+      },
+      "figureDesign": "monospaced",
+      "name": "Ledger",
+      "systemRoles": [],
+      "titleDesign": "serif"
+    },
+    "midnightSun": {
+      "cardStyle": "flat",
+      "controls": {
+        "active": "solid",
+        "density": "regular",
+        "indicator": "chevron",
+        "resting": "filled",
+        "shape": "capsule",
+        "tableStripes": true
+      },
+      "dark": {
+        "accent": "#ffcc33",
+        "accentBright": "#ffd95c",
+        "background": "#0b1120",
+        "bar": "#0f172a",
+        "card": "#131d33",
+        "danger": "#ff6b6b",
+        "dim": "#9aa8c2",
+        "done": "#7ee0a1",
+        "faint": "#6b7a96",
+        "field": "#18233d",
+        "info": "#6ea8ff",
+        "line": "#2e3f63",
+        "onAccent": "#0b1120",
+        "raised": "#22304f",
+        "record": "#ffd95c",
+        "text": "#e3e8f2",
+        "warning": "#ffa94d"
+      },
+      "extras": {},
+      "figureDesign": "standard",
+      "light": {
+        "accent": "#8a5d00",
+        "accentBright": "#a06c00",
+        "background": "#f3f5f9",
+        "bar": "#e9edf5",
+        "card": "#ffffff",
+        "danger": "#c23030",
+        "dim": "#4a5670",
+        "done": "#1d7a45",
+        "faint": "#6b7a96",
+        "field": "#e9edf5",
+        "info": "#1f5fc4",
+        "line": "#d3d9e6",
+        "onAccent": "#ffffff",
+        "raised": "#e6eaf2",
+        "record": "#8a5d00",
+        "text": "#131b2e",
+        "warning": "#9c4a00"
+      },
+      "name": "Midnight Sun",
+      "systemRoles": [],
+      "titleDesign": "standard"
+    },
+    "omen": {
+      "cardStyle": "flat",
+      "controls": {
+        "active": "solid",
+        "density": "regular",
+        "indicator": "chevron",
+        "resting": "filled",
+        "shape": "capsule",
+        "tableStripes": true
+      },
+      "dark": {
+        "accent": "#f2c94c",
+        "accentBright": "#f6d774",
+        "background": "#0b0a08",
+        "bar": "#0f0e0d",
+        "card": "#151418",
+        "danger": "#e8788f",
+        "dim": "#9d94c8",
+        "done": "#7fd6cf",
+        "faint": "#6f6a8a",
+        "field": "#1d1c22",
+        "info": "#8fb0e8",
+        "line": "#3a3a3a",
+        "onAccent": "#0b0a08",
+        "raised": "#27262e",
+        "record": "#f2c94c",
+        "text": "#ece8f8",
+        "warning": "#f2c94c"
+      },
+      "extras": {
+        "aqua": {
+          "dark": "#7fd6cf",
+          "isSurface": false,
+          "opacity": 1
+        },
+        "bone": {
+          "dark": "#e8dcc0",
+          "isSurface": false,
+          "opacity": 1
+        },
+        "brass": {
+          "dark": "#c9a85c",
+          "isSurface": false,
+          "opacity": 1
+        },
+        "ember": {
+          "dark": "#cf6f45",
+          "isSurface": false,
+          "opacity": 1
+        },
+        "gold": {
+          "dark": "#f2c94c",
+          "isSurface": false,
+          "opacity": 1
+        },
+        "moonsilver": {
+          "dark": "#b8b4d8",
+          "isSurface": false,
+          "opacity": 1
+        },
+        "orchid": {
+          "dark": "#d97bb0",
+          "isSurface": false,
+          "opacity": 1
+        },
+        "plateInk": {
+          "dark": "#33290f",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "plateMuted": {
+          "dark": "#8d8a80",
+          "isSurface": false,
+          "opacity": 1
+        },
+        "verdigris": {
+          "dark": "#6aa89a",
+          "isSurface": false,
+          "opacity": 1
+        }
+      },
+      "figureDesign": "standard",
+      "name": "Omen",
+      "systemRoles": [],
+      "titleDesign": "standard"
+    },
+    "practice": {
+      "cardStyle": "flat",
+      "controls": {
+        "active": "solid",
+        "density": "regular",
+        "indicator": "chevron",
+        "resting": "filled",
+        "shape": "capsule",
+        "tableStripes": true
+      },
+      "dark": {
+        "accent": "#a592f2",
+        "accentBright": "#b9a8fa",
+        "background": "#0b0912",
+        "bar": "#120f1d",
+        "card": "#191528",
+        "danger": "#e87d9d",
+        "dim": "#a8a1c0",
+        "done": "#76c7c0",
+        "faint": "#7e7799",
+        "field": "#241e38",
+        "info": "#8eb2eb",
+        "line": "#2a2440",
+        "onAccent": "#120d24",
+        "raised": "#28223e",
+        "record": "#dec07b",
+        "text": "#edeaf5",
+        "warning": "#dec07b"
+      },
+      "extras": {
+        "bone": {
+          "dark": "#e8dcc0",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "brass": {
+          "dark": "#c9a85c",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "coral": {
+          "dark": "#e39a7c",
+          "isSurface": false,
+          "light": "#9c4a26",
+          "opacity": 1
+        },
+        "dusk": {
+          "dark": "#8fb0e8",
+          "isSurface": false,
+          "light": "#2f5596",
+          "opacity": 1
+        },
+        "moon": {
+          "dark": "#8fb3d9",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "moss": {
+          "dark": "#9dc08b",
+          "isSurface": false,
+          "light": "#3d6b2a",
+          "opacity": 1
+        },
+        "plateInk": {
+          "dark": "#161b2e",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "plateMuted": {
+          "dark": "#8d8a80",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "sand": {
+          "dark": "#d9bc7a",
+          "isSurface": false,
+          "light": "#7a5a12",
+          "opacity": 1
+        }
+      },
+      "figureDesign": "standard",
+      "light": {
+        "accent": "#5b3fc4",
+        "accentBright": "#6a4fd0",
+        "background": "#f3f1f8",
+        "bar": "#eae7f2",
+        "card": "#dedaea",
+        "danger": "#a82556",
+        "dim": "#47405e",
+        "done": "#17655f",
+        "faint": "#625b7a",
+        "field": "#d0cbe0",
+        "info": "#2f5596",
+        "line": "#c6c0d8",
+        "onAccent": "#ffffff",
+        "raised": "#d0cbe0",
+        "record": "#7a5a12",
+        "text": "#1a1628",
+        "warning": "#7a5a12"
+      },
+      "name": "Practice",
+      "systemRoles": [],
+      "titleDesign": "standard"
+    },
+    "sprig": {
+      "cardStyle": "flat",
+      "controls": {
+        "active": "outlined",
+        "density": "compact",
+        "indicator": "chevron",
+        "resting": "filled",
+        "shape": "rounded",
+        "tableStripes": true
+      },
+      "dark": {
+        "accent": "#6aa89a",
+        "accentBright": "#7db8aa",
+        "background": "#000000",
+        "bar": "#000000",
+        "card": "#1c1c1e",
+        "danger": "#ff453a",
+        "dim": "#939399",
+        "done": "#30d158",
+        "faint": "#696969",
+        "field": "#2c2c2e",
+        "info": "#0a84ff",
+        "line": "#38383a",
+        "onAccent": "#0f2321",
+        "raised": "#363638",
+        "record": "#ffd60a",
+        "text": "#ffffff",
+        "warning": "#ff9f0a"
+      },
+      "extras": {
+        "bone": {
+          "dark": "#e8dcc0",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "brass": {
+          "dark": "#c9a85c",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "ember": {
+          "dark": "#cf6f45",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "indigo": {
+          "dark": "#7d7aff",
+          "isSurface": false,
+          "light": "#5856d6",
+          "opacity": 1
+        },
+        "plateInk": {
+          "dark": "#0f2321",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "plateMuted": {
+          "dark": "#8d8a80",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "sage": {
+          "dark": "#6aa89a",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "topicIdeas": {
+          "dark": "#9491ff",
+          "isSurface": false,
+          "light": "#4b49c8",
+          "opacity": 1
+        },
+        "topicLife": {
+          "dark": "#e2855e",
+          "isSurface": false,
+          "light": "#b34922",
+          "opacity": 1
+        },
+        "topicMaking": {
+          "dark": "#d9b96a",
+          "isSurface": false,
+          "light": "#8a6814",
+          "opacity": 1
+        },
+        "topicOther": {
+          "dark": "#98989f",
+          "isSurface": false,
+          "light": "#6b6b6e",
+          "opacity": 1
+        },
+        "topicTech": {
+          "dark": "#7db8aa",
+          "isSurface": false,
+          "light": "#1f6f62",
+          "opacity": 1
+        }
+      },
+      "figureDesign": "standard",
+      "light": {
+        "accent": "#1f6f62",
+        "accentBright": "#257d6f",
+        "background": "#ffffff",
+        "bar": "#ffffff",
+        "card": "#f2f2f7",
+        "danger": "#d70015",
+        "dim": "#6b6b6e",
+        "done": "#207e39",
+        "faint": "#8a8a8a",
+        "field": "#eeeef0",
+        "info": "#0040dd",
+        "line": "#c6c6c8",
+        "onAccent": "#ffffff",
+        "raised": "#e5e5ea",
+        "record": "#916600",
+        "text": "#000000",
+        "warning": "#b45100"
+      },
+      "name": "Sprig",
+      "systemRoles": [
+        "background",
+        "bar",
+        "card",
+        "dim",
+        "faint",
+        "field",
+        "line",
+        "raised",
+        "text"
+      ],
+      "titleDesign": "standard"
+    },
+    "stacks": {
+      "cardStyle": "flat",
+      "controls": {
+        "active": "solid",
+        "density": "regular",
+        "indicator": "chevron",
+        "resting": "filled",
+        "shape": "capsule",
+        "tableStripes": true
+      },
+      "dark": {
+        "accent": "#c98a35",
+        "accentBright": "#d49a4a",
+        "background": "#0f0a07",
+        "bar": "#130d08",
+        "card": "#171009",
+        "danger": "#e0806a",
+        "dim": "#927f5e",
+        "done": "#9db07a",
+        "faint": "#6d5e4c",
+        "field": "#1d150c",
+        "info": "#8fa39a",
+        "line": "#35281a",
+        "onAccent": "#0f0a07",
+        "raised": "#231a10",
+        "record": "#c98a35",
+        "text": "#bea27a",
+        "warning": "#d9a04e"
+      },
+      "extras": {
+        "bone": {
+          "dark": "#e8dcc0",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "brass": {
+          "dark": "#c9a85c",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "clothMoss": {
+          "dark": "#2f3a22",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "clothOxblood": {
+          "dark": "#4a1f1b",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "clothPlum": {
+          "dark": "#3b2234",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "clothTeal": {
+          "dark": "#1d3433",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "clothTobacco": {
+          "dark": "#4a3018",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "clothUmber": {
+          "dark": "#3d2a1c",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "ember": {
+          "dark": "#cf6f45",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "highlightBlue": {
+          "dark": "#6ea8ff",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "highlightGreen": {
+          "dark": "#7ee0a1",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "highlightPink": {
+          "dark": "#ff8fb1",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "highlightPurple": {
+          "dark": "#c792ea",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "highlightYellow": {
+          "dark": "#ffcc33",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "marigold": {
+          "dark": "#b6a255",
+          "isSurface": false,
+          "light": "#7a6a30",
+          "opacity": 1
+        },
+        "plateInk": {
+          "dark": "#33290f",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "plateMuted": {
+          "dark": "#8d8a80",
+          "isSurface": false,
+          "on": "plateInk",
+          "opacity": 1
+        },
+        "stampInk": {
+          "dark": "#e6d3b3",
+          "isSurface": false,
+          "on": "clothTobacco",
+          "opacity": 1
+        }
+      },
+      "figureDesign": "standard",
+      "light": {
+        "accent": "#7c5c0b",
+        "accentBright": "#976f18",
+        "background": "#f6f1e7",
+        "bar": "#efe8da",
+        "card": "#efe8da",
+        "danger": "#a8432c",
+        "dim": "#656056",
+        "done": "#3f6b2e",
+        "faint": "#8b8478",
+        "field": "#e6dccb",
+        "info": "#4a5f6b",
+        "line": "#d6cab4",
+        "onAccent": "#ffffff",
+        "raised": "#e6dccb",
+        "record": "#85620b",
+        "text": "#2b2a27",
+        "warning": "#8a5a00"
+      },
+      "name": "Stacks",
+      "systemRoles": [],
+      "titleDesign": "serif"
+    },
+    "tend": {
+      "cardStyle": "flat",
+      "controls": {
+        "active": "solid",
+        "density": "regular",
+        "indicator": "chevron",
+        "resting": "filled",
+        "shape": "capsule",
+        "tableStripes": true
+      },
+      "dark": {
+        "accent": "#8ee06c",
+        "accentBright": "#a8f088",
+        "background": "#000000",
+        "bar": "#000000",
+        "card": "#1c1c1e",
+        "danger": "#ff4d42",
+        "dim": "#939399",
+        "done": "#32d75b",
+        "faint": "#696969",
+        "field": "#2c2c2e",
+        "info": "#409cff",
+        "line": "#38383a",
+        "onAccent": "#0b2012",
+        "raised": "#363638",
+        "record": "#ffd60a",
+        "text": "#ffffff",
+        "warning": "#ffb340"
+      },
+      "extras": {},
+      "figureDesign": "standard",
+      "light": {
+        "accent": "#226b44",
+        "accentBright": "#2b8253",
+        "background": "#ffffff",
+        "bar": "#ffffff",
+        "card": "#f2f2f7",
+        "danger": "#c81e2b",
+        "dim": "#6b6b6e",
+        "done": "#1e7b34",
+        "faint": "#8a8a8a",
+        "field": "#eeeef0",
+        "info": "#0047cc",
+        "line": "#c6c6c8",
+        "onAccent": "#ffffff",
+        "raised": "#e5e5ea",
+        "record": "#855b00",
+        "text": "#000000",
+        "warning": "#a34e00"
+      },
+      "name": "Tend",
+      "systemRoles": [
+        "background",
+        "bar",
+        "card",
+        "dim",
+        "faint",
+        "field",
+        "line",
+        "raised",
+        "text"
+      ],
+      "titleDesign": "standard"
+    }
+  }
+}

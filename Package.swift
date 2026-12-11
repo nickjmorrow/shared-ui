@@ -11,7 +11,7 @@ let package = Package(
     ],
     targets: [
         .target(name: "SharedLog"),
-        .target(name: "SharedUI", dependencies: ["SharedLog"], resources: [.copy("Resources/Fonts")]),
+        .target(name: "SharedUI", dependencies: ["SharedLog"], resources: [.copy("Resources/Fonts"), .copy("Resources/Looks")]),
         .testTarget(name: "SharedUITests", dependencies: ["SharedUI"]),
         .testTarget(name: "SharedLogTests", dependencies: ["SharedLog"]),
     ]

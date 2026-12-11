@@ -26,7 +26,7 @@ Read [AGENTS.md](../AGENTS.md) first. Run the app's `scripts/check` after every 
 
 ## System-look apps (Sprig, Tend, Haunt)
 
-`SharedTheme.system(name:dark:light:)` makes a theme for an app that keeps the platform's look. The app gives its accent for each appearance (`Accent(RGB(0x1F6F62), on: RGB(0xFFFFFF))`); `.sprig`, `.tend` and `.haunt` are built this way in `Themes.swift`.
+`SharedTheme.system(name:dark:light:)` makes a theme for an app that keeps the platform's look. The app gives its accent for each appearance (`Accent(RGB(0x1F6F62), on: RGB(0xFFFFFF))`); `.sprig`, `.tend` and `.haunt` were built this way; their values are now in `looks/standard.json` like every theme's.
 
 - The grounds (`background`, `bar`, `card`, `field`, `raised`), `line` and the text roles (`text`, `dim`, `faint`) draw the platform's semantic colors: on iOS `systemBackground`, `secondarySystemBackground`, the system fills, `separator`, and the primary, secondary and tertiary labels; on the Mac `textBackgroundColor`, `windowBackgroundColor`, `controlBackgroundColor`, `separatorColor` and the label colors. They follow light and dark, Increase Contrast and each platform's own grays, exactly as `Color.primary` and `Color(.secondarySystemBackground)` did in the app.
 - The accent, `onAccent` and the status roles (`done`, `danger`, `warning`, `info`, `record`) are fixed values, because system green or yellow is not readable as text on a light ground. They do not change under Increase Contrast, so the contrast tests hold them to 4.5:1 against the system's standard grounds.
@@ -278,6 +278,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.9.0 | Forge, Ledger, Stacks (to drop their own loggers for `AppLog`); every app for the shared check (`scripts/check` from `templates/check`) | none: every app moves to it, in a bump-only commit; the shared check goes in apart, with `scripts/sync-check` |
 | 0.10.0 | Every Mac app: `scripts/install-mac` from `templates/install-mac`, and the hardened `install-mac-app` it runs from the pin | iPhone-, Watch- and web-only apps |
 | 0.11.0 | Every app with a home-screen widget (`WidgetFrame`): Ledger, Almanac, Practice, Haunt, Sprig, Stacks, Daily; Forge for its first one; Omen and Tarot once they depend on it | apps with no home-screen widget |
+| 0.12.0 | Apps that want to follow a look (`SharedLook`); apps with `RGB(0x…)` or `RGB(hex: "#…")` in their code (today Hecate 151, Chroma 6, Grimoire 2) fix or list them when they bump, for the new `shared_ui_rgb_literal` rule | the rest: nothing changes on screen until an app sets a look |
 
 ## Values that differ from the apps' originals
 
@@ -1497,3 +1498,32 @@ The element is a plain argument each widget passes: Layout assigns it per widget
 page), so it can differ from the element of the app's icon, and the mark still shows the app's own plate icon.
 `PlateElement` holds each element's ground and colour.
 
+## Moving from 0.11.0 to 0.12.0
+
+Every theme's and plate's values moved out of Swift into look files: `looks/standard.json` is today's look, value for
+value (`scripts/reskin --prove` checks it against what the Swift held and against every plate icon file). The API is
+the same: `SharedTheme.ledger`, `PlateElement.ground`, `PlateInk.brass` still give today's values, so a bump changes
+nothing on screen.
+
+A look is a reskin of everything: `looks/winter.json` is the first (colder plates, silver line work, snow text, the
+winter signs, vermilion kept as the one warm spark; earth keeps brass and cream, and app screens keep their colours).
+To follow the look:
+1. First in the app's `init()` and in the widget bundle's `init()`, before `SharedTheme.appDefault`:
+   `SharedLook.current = SharedLook(appGroup: "<the app group>")`.
+2. Where the app switches it (a setting): `SharedLook.save(.winter, appGroup:)`, set `SharedLook.current`, and reload
+   the widget timelines (`WidgetCenter.shared.reloadAllTimelines()`). The app's own screens follow on the next launch.
+
+What follows the look: every theme (`SharedTheme.appDefault` is found again in the current look by name),
+`WidgetFrame` (ground, frame, ring, sign, eyebrow), `PlateElement.ground` and `.ink`, `PlateInk`. `PlateInk.brass`,
+`.bone` and `.muted` are the app theme's own plate extras, so they follow the app's element; a widget on another
+element than its app's (Practice's fire and earth widgets) uses `PlateInk.bone(on: .fire)`. `.sharedLook(look)` draws
+one view in another look (a preview, a settings screen showing both).
+
+`WidgetFrame` takes no `icon:` now if you want: `WidgetFrame("Today", element:, size:)` leads the eyebrow with the
+element's sign in its colour instead of the app's plate icon, and `WidgetFrame(element:size:)` draws no heading at all.
+The forms with `icon:` are unchanged.
+
+The lint has a new rule, `shared_ui_rgb_literal`: an `RGB(0x…)` or `RGB(hex: "#…")` in app code is a colour a reskin
+can't reach. Move it into the app's theme (`looks/standard.json`, as an extra) or, if it is data, read it from the
+data. `shared-ui-lint --web <folders>` does the same for hex colours in CSS and scripts (generated files, which say
+"do not edit" in their first lines, are skipped; another is listed as `file | web-colors | reason`).

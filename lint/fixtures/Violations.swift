@@ -28,3 +28,5 @@ struct Violations: View {
         }
     }
 }
+let hardCodedBrass = RGB(0xC9A85C) // expect
+let hardCodedHex = RGB(hex: "#C9A85C") // expect

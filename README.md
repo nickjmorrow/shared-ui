@@ -10,7 +10,7 @@ It is written for coding agents as much as people: [AGENTS.md](AGENTS.md) is the
 
 | | |
 | --- | --- |
-| `SharedTheme` | An app's look: `dark` and optional `light` `Swatch`es, a title design or named title face, and a figure design. Themes: `.midnightSun`, `.forge`, `.coinbox`, `.ledger`, `.grimoire`, `.practice`, `.almanac`, `.omen`, `.sprig`, `.tend`, `.haunt`, `.cauldron`, `.stacks`; seven have light and dark. All color values live in `Sources/SharedUI/Tokens/Themes.swift`. |
+| `SharedTheme` | An app's look: `dark` and optional `light` `Swatch`es, a title design or named title face, and a figure design. Themes: `.midnightSun`, `.forge`, `.coinbox`, `.ledger`, `.grimoire`, `.practice`, `.almanac`, `.omen`, `.sprig`, `.tend`, `.haunt`, `.cauldron`, `.stacks`; seven have light and dark. All color values live in the look files: `looks/standard.json` is today's look (see Reskinning, below). |
 | `SharedTheme.system(name:dark:light:)` | A theme for an app that keeps the system look: grounds, separators and labels are the platform's semantic colors (they follow Increase Contrast), the app supplies its accent. `.sprig`, `.tend` and `.haunt` are built on it |
 | `ThemeColor` | A color role resolved against the theme and appearance: `ThemeColor.text`, `.dim`, `.card`, `.accent`, `.warning`… |
 | `ThemeExtra` | One of a theme's own colors beyond the roles (`extras`): a kind tint, a highlight, a chart stop, a widget plate (`plateInk`, `brass`, `bone`…); an extra can be see-through |
@@ -37,8 +37,9 @@ It is written for coding agents as much as people: [AGENTS.md](AGENTS.md) is the
 | `Scrubber`, `ScrubberPreview`, `ProgressLine` | A progress bar you drag, with a floating preview while dragging and a VoiceOver step; a 2 to 4 pt read-so-far line |
 | `UndoToast` | A raised floating capsule with one action and an optional X: undo, "Back to page 40" |
 | `FilterChip` | A filter or choice you tap on and off: solid or soft, capsule or rounded, with a count or a trailing symbol, or tinted with a theme extra; wraps at accessibility sizes |
-| `WidgetFrame`, `ElementMark`, `WidgetPreview` | A home-screen widget on its element's plate: the ground, the brass frame, and the app's plate icon in a ring of the element's colour beside the eyebrow; small, medium and large (`WidgetPlateSize`); tinted and clear home screens |
+| `WidgetFrame`, `ElementMark`, `WidgetPreview` | A home-screen widget on its element's plate: the ground, the brass frame, and the app's plate icon in a ring of the element's colour beside the eyebrow (or, with no `icon:`, the element's sign); small, medium and large (`WidgetPlateSize`); tinted and clear home screens |
 | `PlateElement`, `PlateInk`, `WidgetEyebrow` | The four elements' grounds, colours and signs; the plate's brass, bone and muted ink; a plate's small-capitals heading |
+| `SharedLook`, `ElementSign` | A look: every theme and the plates, from one file in `looks/`; chosen per app at launch (`SharedLook.current`, from the app group so widgets follow); an element's sign as the look draws it (SF Symbols, or the winter forms: ember, sprig, snowflake, ice crystal) |
 | `SectionLabel` | Small-capitals group label with an optional count |
 | `EmptyState` | `ContentUnavailableView` in the theme |
 | `.sharedTheme(_:)`, `.themeOnly(_:)`, `.listSurface()`, `.screenSurface()` | Root look; the theme without a painted ground (widgets, toolbars); themed lists and screens |
@@ -48,11 +49,32 @@ It is written for coding agents as much as people: [AGENTS.md](AGENTS.md) is the
 
 Every component has a `#Preview`. Tests check every theme's contrast for each text-on-fill pair (WCAG 2), the formatting and the token math, and lay out the components for real (tap areas, button heights, the stat row turning into a column at accessibility sizes). They run on macOS and, in CI and with `scripts/check --ios`, on an iOS simulator.
 
+## Reskinning
+
+Every colour, font and plate value of every app is in one look file: `looks/standard.json` is today's. A new look is
+another file that names a base (`"extends": "standard"`) and sets only what changes: a colour swap across everything
+(`recolor`), the plates (element grounds and colours, line and text inks, accent, signs), any theme's values, and how
+the plate icons are drawn. [looks/winter.json](looks/winter.json) is the first.
+
+```sh
+scripts/reskin winter          # resolve the looks, redraw every plate icon in winter, list what changed
+scripts/reskin winter --steps  # the device steps still needed (widgets, app icons, Mac icons; --bookmarks adds the iPhone bookmarks)
+scripts/reskin standard        # back
+scripts/reskin --prove         # the standard look equals 0.11.0's values (looks/baseline) and gives back today's icon files, byte for byte
+```
+
+`scripts/reskin` resolves each look into `Sources/SharedUI/Resources/Looks` (what the apps read; `scripts/check` fails
+if one is stale) and hands its plates to the plate icon generator in the dotfiles repo (`themes/midnight-sun`,
+`plates.py look`), whose output goes into that repo's git-ignored `looks/<id>/`. It changes nothing on a device. An
+app follows a look without a rebuild: `SharedLook.current = SharedLook(appGroup:)` in its app and widget `init()`.
+The consumer lint keeps colours from creeping back into apps: `shared_ui_color_literal`, `shared_ui_named_color` and
+`shared_ui_rgb_literal` in Swift, `--web` for CSS and scripts.
+
 ## Adding it to an app
 
 [docs/adopting.md](docs/adopting.md) is the full recipe. In short:
 
-1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.11.0")`, or `packages:` in an XcodeGen `project.yml`.
+1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.12.0")`, or `packages:` in an XcodeGen `project.yml`.
 2. Set `.sharedTheme(.<app>)` on the root view.
 3. Make the app's old `Theme` enum pass through to the shared values (`SharedTheme.<app>.color(.background)`), so every screen draws from SharedUI at once with nothing changing on screen.
 4. Put in the shared check with `scripts/sync-check <app>` (or `scripts/adopt`): the app's `scripts/check` is [templates/check](templates/check), and its own steps go in `scripts/check.conf`. It runs format, SwiftLint `--strict`, SharedUI's lint rules from the package at the pinned revision ([the rules](lint/consumer.swiftlint.yml); suppressions must be listed in the app's `lint/suppressions.allow`, which can also leave a file out with `file | exclude | reason`), the tests, then builds the app.

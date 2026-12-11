@@ -3,7 +3,7 @@ import SwiftUI
 import Synchronization
 
 /// What a color is for. Views ask for a role, never a value, so every app and both appearances stay consistent.
-public enum ColorRole: String, CaseIterable, Sendable {
+public enum ColorRole: String, CaseIterable, Sendable, Codable {
     // Surfaces, darkest to lightest in dark mode
     case background     // screens
     case bar            // bars and sheets
@@ -31,7 +31,7 @@ public enum ColorRole: String, CaseIterable, Sendable {
 }
 
 /// One appearance's values for every role.
-public struct Swatch: Sendable, Hashable {
+public struct Swatch: Sendable, Hashable, Codable {
     public var background, bar, card, field, raised, line: RGB
     public var text, dim, faint: RGB
     public var accent, accentBright, onAccent: RGB
@@ -87,13 +87,13 @@ public struct Swatch: Sendable, Hashable {
 
 /// An app's look: its colors in dark and (optionally) light, and the design of its titles and figures.
 /// Set it once at the root with `.sharedTheme(_:)`; everything below reads it from the environment.
-public struct SharedTheme: Sendable, Hashable {
+public struct SharedTheme: Sendable, Hashable, Codable {
     /// A font design for titles or figures.
-    public enum TitleDesign: Sendable, Hashable { case standard, serif, rounded, monospaced }
+    public enum TitleDesign: String, Sendable, Hashable, Codable { case standard, serif, rounded, monospaced }
 
     /// A color only one app needs, beyond the shared roles: a kind tint, a highlight, a chart stop. It lives in the
-    /// theme so its values sit in Themes.swift with the rest and get a contrast check; read it with `ThemeExtra`.
-    public struct Extra: Sendable, Hashable {
+    /// theme so its values sit in the look files with the rest and get a contrast check; read it with `ThemeExtra`.
+    public struct Extra: Sendable, Hashable, Codable {
         public var dark: RGB
         /// nil means the dark value is used in both appearances.
         public var light: RGB?
@@ -122,7 +122,7 @@ public struct SharedTheme: Sendable, Hashable {
     /// A face the app bundles (add the font files to the app target and list them under `UIAppFonts`, or
     /// `ATSApplicationFontsPath` on the Mac) names a `fallback` that ships with the system, drawn wherever the
     /// bundled font isn't registered: a widget that doesn't carry it, a preview, a build without the file.
-    public struct TitleFace: Sendable, Hashable {
+    public struct TitleFace: Sendable, Hashable, Codable {
         public var regular: String
         /// The face for semibold and medium: the title roles. Without one they draw in `bold`.
         public var semibold: String?
@@ -162,7 +162,7 @@ public struct SharedTheme: Sendable, Hashable {
     }
 
     /// A theme's own `ThemeOverlay.band`: a color at an opacity, in place of the line color at 45%.
-    public struct BandTint: Sendable, Hashable {
+    public struct BandTint: Sendable, Hashable, Codable {
         public var color: RGB
         public var opacity: Double
 
@@ -173,7 +173,7 @@ public struct SharedTheme: Sendable, Hashable {
     }
 
     /// How a theme draws `Card`, `.cardSurface(…)` and their densities in one appearance.
-    public enum CardStyle: Sendable, Hashable, CaseIterable {
+    public enum CardStyle: String, Sendable, Hashable, CaseIterable, Codable {
         /// A fill of the card color and nothing else: most dark themes.
         case flat
         /// The card color with a 1 pt outline in the line color and a faint shadow (the text color at 4%, 2 pt blur,
@@ -329,7 +329,12 @@ public extension SharedTheme {
     ///
     /// Without it, a role read in those places draws Midnight Sun's value and one of the app's extras draws magenta.
     static var appDefault: SharedTheme {
-        get { appDefaultStore.withLock { $0 } }
+        get {
+            // A stock theme is found again in the current look by name; one the app changed itself is kept as it is.
+            let stored = appDefaultStore.withLock { $0 }
+            guard SharedLook.standard.theme(matching: stored) == stored else { return stored }
+            return SharedLook.current.theme(matching: stored)
+        }
         set { appDefaultStore.withLock { $0 = newValue } }
     }
 }

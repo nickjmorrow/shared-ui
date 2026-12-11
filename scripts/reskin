@@ -1,0 +1,258 @@
+#!/usr/bin/env python3
+"""Reskin everything from one look file.
+
+A look is a file in looks/: every app theme and the plates (widget grounds, element colours, line and text inks, the
+warm accent, the element signs) and how the plate icons are drawn. looks/standard.json is today's look; another look
+names one in "extends" and sets only what changes:
+
+  "recolor":     {"#c9a85c": "#9aa7b5"}  swap a colour wherever the base look uses it (themes and plates)
+  "plate":       the plates' values (merged into the base's)
+  "themes":      per-theme values, by key (forge, ledger…), merged last
+  "icons":       how plates.py draws the plate icons (sparkles, line weights; see dotfiles winter.py)
+
+Each theme's plate extras (plateInk, brass, bone, plateMuted, ember, sage, lavender, moon; "plateExtras" in the
+standard look) follow the plate of that theme's element, so a new plate palette reaches every app's widgets.
+
+Usage:
+  scripts/reskin                 resolve every look into Sources/SharedUI/Resources/Looks (what the apps read)
+  scripts/reskin <look>          also regenerate that look's plate icons (iPhone bookmark images, his apps' icon sets,
+                                 the Mac icons) into dotfiles, list what changed, and stop before any device step
+  scripts/reskin <look> --steps  print the device steps still needed to put <look> on the phone and the Mac
+  scripts/reskin <look> --steps --bookmarks   the same, with the iPhone bookmark icons (left out unless asked for)
+  scripts/reskin --prove         check that today's look regenerates today's values (themes, plates, plate icons)
+  scripts/reskin --check         fail if a resolved look is stale or a look breaks a rule (scripts/check runs this)
+
+Switching back is the same command with the other look: scripts/reskin standard.
+"""
+import re, hashlib
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LOOKS = ROOT / "looks"
+OUT = ROOT / "Sources/SharedUI/Resources/Looks"
+DOTFILES = Path(os.environ.get("MIDNIGHT_SUN", Path.home() / "Projects/dotfiles/themes/midnight-sun"))
+ELEMENTS = ("fire", "earth", "air", "water")
+
+
+def load(name):
+    path = LOOKS / f"{name}.json"
+    if not path.exists():
+        sys.exit(f"reskin: no look file {path.relative_to(ROOT)} (looks: {', '.join(sorted(p.stem for p in LOOKS.glob('*.json')))})")
+    return json.loads(path.read_text())
+
+
+def merge(base, over):
+    """over's values win; dicts merge key by key; null removes a key."""
+    if not isinstance(base, dict) or not isinstance(over, dict):
+        return over
+    out = dict(base)
+    for key, value in over.items():
+        if value is None:
+            out.pop(key, None)
+        else:
+            out[key] = merge(base.get(key), value) if key in base else value
+    return out
+
+
+def recolor(value, swaps):
+    if isinstance(value, dict):
+        return {k: recolor(v, swaps) for k, v in value.items()}
+    if isinstance(value, list):
+        return [recolor(v, swaps) for v in value]
+    if isinstance(value, str) and value.startswith("#"):
+        return swaps.get(value.lower(), value)
+    return value
+
+
+def plate_role(plate, element, role):
+    """A plate value by role: ground, ink, line, text, muted, eyebrow, accent, or "<element>.ink"."""
+    if "." in role:
+        other, role = role.split(".")
+        return plate["elements"][other][role]
+    if role in ("ground", "ink"):
+        return plate["elements"][element][role]
+    if role == "accent":
+        return plate["accent"]
+    return plate["elements"][element].get(role) or plate[role]
+
+
+LOOK_ID = re.compile(r"[a-z][a-z0-9-]*")
+
+
+def resolve(name, seen=()):
+    if not LOOK_ID.fullmatch(name):
+        sys.exit(f"reskin: a look's name is lower-case letters, digits and hyphens, starting with a letter (not {name!r})")
+    raw = load(name)
+    if name in seen:
+        sys.exit(f"reskin: looks extend each other in a circle: {' -> '.join(seen + (name,))}")
+    config = {k: raw.get(k) for k in ("plateExtras",) if k in raw}
+    if "extends" not in raw:
+        look = {k: raw[k] for k in ("name", "order", "themes", "plate", "icons")}
+    else:
+        base, base_config = resolve(raw["extends"], seen + (name,))
+        config = {**base_config, **config}
+        swaps = {k.lower(): v.lower() for k, v in raw.get("recolor", {}).items()}
+        themes = recolor(base["themes"], swaps)
+        plate = merge(recolor(base["plate"], swaps), raw.get("plate", {}))
+        # Each theme's plate extras follow its element's plate in this look.
+        extras_map = config.get("plateExtras", {})
+        for key, theme in themes.items():
+            extras = theme.get("extras", {})
+            ground = base["themes"][key].get("extras", {}).get("plateInk", {}).get("dark")
+            element = next((e for e in ELEMENTS if base["plate"]["elements"][e]["ground"] == ground), None)
+            if element is None:
+                continue
+            for extra, role in extras_map.items():
+                if extra in extras:
+                    extras[extra] = {**extras[extra], "dark": plate_role(plate, element, role)}
+        themes = merge(themes, raw.get("themes", {}))
+        order = base["order"] + sorted(k for k in themes if k not in base["order"])
+        look = {"name": raw.get("name", name), "order": order, "themes": themes, "plate": plate,
+                "icons": merge(base["icons"], raw.get("icons", {}))}
+    look["id"] = name
+    return look, config
+
+
+def canonical(value):
+    """Sets (systemRoles) in a fixed order: Swift writes a set in any order."""
+    if isinstance(value, dict):
+        return {k: sorted(v) if k == "systemRoles" else canonical(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [canonical(v) for v in value]
+    return value
+
+
+def text(look):
+    look = canonical(look)
+    return json.dumps(look, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def problems(look, config):
+    out = []
+    plate = look["plate"]
+    for e in ELEMENTS:
+        if e not in plate["elements"]:
+            out.append(f"{look['id']}: the plate has no {e}")
+    # Every plate extra a theme has must be what its element's plate says (nothing hand-set drifts from the plates).
+    for key, theme in look["themes"].items():
+        extras = theme.get("extras", {})
+        ground = extras.get("plateInk", {}).get("dark")
+        element = next((e for e in ELEMENTS if plate["elements"][e]["ground"] == ground), None)
+        if "plateInk" in extras and element is None:
+            out.append(f"{look['id']}: {key}'s plateInk {ground} is no element's ground")
+            continue
+        for extra, role in config.get("plateExtras", {}).items():
+            if element and extra in extras and extras[extra]["dark"] != plate_role(plate, element, role):
+                out.append(f"{look['id']}: {key}'s {extra} {extras[extra]['dark']} is not its plate's {role} "
+                           f"{plate_role(plate, element, role)}")
+    return out
+
+
+def resolve_all(write=True):
+    stale, broken = [], []
+    for path in sorted(LOOKS.glob("*.json")):
+        look, config = resolve(path.stem)
+        broken += problems(look, config)
+        target = OUT / f"{path.stem}.json"
+        new = text(look)
+        if not target.exists() or target.read_text() != new:
+            stale.append(target.relative_to(ROOT))
+            if write:
+                OUT.mkdir(parents=True, exist_ok=True)
+                target.write_text(new)
+    for target in OUT.glob("*.json"):
+        if not (LOOKS / target.name).exists():
+            stale.append(target.relative_to(ROOT))
+            if write:
+                target.unlink()
+    return stale, broken
+
+
+def digest(folder):
+    return {str(p.relative_to(folder)): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(folder.rglob("*")) if p.is_file() and p.name != "manifest.json"}
+
+
+def plates(look_id, *args):
+    if not (DOTFILES / "plates.py").exists():
+        sys.exit(f"reskin: the plate icons need {DOTFILES} (dotfiles themes/midnight-sun); set MIDNIGHT_SUN to it")
+    return subprocess.run([sys.executable, str(DOTFILES / "plates.py"), "look", str(OUT / f"{look_id}.json"), *args],
+                          cwd=DOTFILES, check=True, capture_output=True, text=True).stdout
+
+
+def main(argv):
+    if "--check" in argv:
+        stale, broken = resolve_all(write=False)
+        for line in broken:
+            print(line)
+        if stale:
+            print("Stale (run scripts/reskin): " + ", ".join(map(str, stale)))
+        return 1 if stale or broken else 0
+    stale, broken = resolve_all()
+    for line in broken:
+        print(line)
+    if broken:
+        return 1
+    if "--prove" in argv:
+        return prove()
+    names = [a for a in argv if not a.startswith("--")]
+    if not names:
+        print("Resolved: " + ", ".join(sorted(p.stem for p in OUT.glob("*.json"))) + (f" (changed: {', '.join(map(str, stale))})" if stale else ""))
+        return 0
+    look_id = names[0]
+    if not (OUT / f"{look_id}.json").exists():
+        sys.exit(f"reskin: no look {look_id}")
+    if "--steps" in argv:
+        print(plates(look_id, "steps", *(["--bookmarks"] if "--bookmarks" in argv else [])), end="")
+        return 0
+    staged = DOTFILES / "looks" / look_id
+    before = digest(staged) if staged.exists() else {}
+    print(plates(look_id, "build"), end="")
+    after = digest(staged)
+    changed = sorted(k for k in after if before.get(k) != after[k])
+    gone = sorted(k for k in before if k not in after)
+    print(f"\n{look_id}: {len(after)} files in {staged}; {len(changed)} new or changed, {len(gone)} removed.")
+    groups = {}
+    for k in changed + gone:
+        parts = k.split("/")
+        group = "/".join(parts[:2]) if parts[0] == "apps" else parts[0]
+        groups[group] = groups.get(group, 0) + 1
+    labels = {"plates": "plate drawings", "iphone": "iPhone bookmark images", "mac": "Mac app icons"}
+    for group, count in sorted(groups.items()):
+        label = labels.get(group, f"{group[5:]}'s icon files" if group.startswith("apps/") else group)
+        print(f"  {count:4}  {label}")
+    for k in stale:
+        print(f"  {k} (the apps read this; release SharedUI to ship it)")
+    print(f"\nNothing was put on a device. For the device steps: scripts/reskin {look_id} --steps")
+    return 0
+
+
+def prove():
+    """Today's look must give today's values: the themes and plates as the Swift had them, and the plate icons."""
+    ok = True
+    # The baseline is what 0.11.0's hand-written Swift held, dumped before the values moved: comparing with a dump
+    # taken now would compare the look file with itself.
+    drawn = canonical(json.loads((LOOKS / "baseline/0.11.0.json").read_text()))
+    resolved = json.loads((OUT / "standard.json").read_text())
+    for key in ("order", "themes", "plate"):
+        same = drawn[key] == resolved[key]
+        ok &= same
+        print(f"{'same' if same else 'DIFFERENT'}: {key} in 0.11.0's Swift vs looks/standard.json")
+        if not same and isinstance(drawn[key], dict):
+            print("  differs in: " + ", ".join(k for k in sorted(set(drawn[key]) | set(resolved[key]))
+                                            if drawn[key].get(k) != resolved[key].get(k)))
+    if (DOTFILES / "plates.py").exists():
+        out = plates("standard", "prove")
+        print(out, end="")
+        ok &= "DIFFERENT" not in out
+    else:
+        print(f"skipped: plate icons ({DOTFILES} not here)")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

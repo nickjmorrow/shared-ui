@@ -1,0 +1,140 @@
+import Foundation
+import SwiftUI
+import Testing
+@testable import SharedUI
+
+/// The looks (looks/*.json, resolved by scripts/reskin into Resources/Looks): each one loads, has every theme, and
+/// reads; winter changes the plates the way its file says. These never set `SharedLook.current` (tests run in
+/// parallel and every theme reads it); they ask each look directly.
+@MainActor struct LookTests {
+    @Test func everyLookLoadsWithEveryTheme() {
+        let ids = SharedLook.all.map(\.id)
+        #expect(ids.first == .standard)
+        #expect(ids.contains(.winter))
+        for look in SharedLook.all {
+            #expect(look.order == SharedLook.standard.order, "\(look.id)")
+            for key in look.order {
+                #expect(look.themes[key] != nil, "\(look.id) has no \(key)")
+            }
+            for element in PlateElement.allCases {
+                #expect(look.plate.elements[element.rawValue] != nil, "\(look.id) has no \(element)")
+            }
+        }
+        #expect(SharedLook.standard.order.count == 15)
+    }
+
+    @Test func everyThemeReadsInEveryLook() {
+        for look in SharedLook.all {
+            for theme in look.themes.values {
+                #expect(theme.contrastProblems().isEmpty, "\(look.id): \(theme.contrastProblems())")
+            }
+        }
+    }
+
+    @Test func everyPlateReadsInEveryLook() {
+        for look in SharedLook.all {
+            for element in PlateElement.allCases {
+                let ground = element.ground(in: look), inks = look.plate.inks(on: element)
+                #expect(inks.text.contrast(with: ground) >= 7, "\(look.id) \(element) text")
+                #expect(inks.eyebrow.contrast(with: ground) >= 4.5, "\(look.id) \(element) eyebrow")
+                // Notes and the warm accent are small marks; today's air plate reads them at 4.15 and 4.10.
+                #expect(inks.muted.contrast(with: ground) >= 4.1, "\(look.id) \(element) muted")
+                #expect(inks.line.contrast(with: ground) >= 4.5, "\(look.id) \(element) line")
+                #expect(element.ink(in: look).contrast(with: ground) >= 3, "\(look.id) \(element) ring")
+                #expect(look.plate.accent.contrast(with: ground) >= 4.1, "\(look.id) \(element) accent")
+            }
+        }
+    }
+
+    @Test func winterRecoloursThePlatesAndKeepsEarthsBrass() throws {
+        let winter = try #require(SharedLook.named(.winter)), standard = SharedLook.standard
+        #expect(winter.plate.signs == .winter)
+        #expect(standard.plate.signs == .symbols)
+        // Ledger is earth: its plate extras keep brass and bone. Forge is fire: silver and snow. Ember stays warm.
+        #expect(winter.theme("ledger").extras["brass"]?.dark == RGB(0xC9A85C))
+        #expect(winter.theme("ledger").extras["plateInk"]?.dark == PlateElement.earth.ground(in: winter))
+        #expect(winter.theme("forge").extras["brass"]?.dark == winter.plate.line)
+        #expect(winter.theme("forge").extras["bone"]?.dark == winter.plate.text)
+        #expect(winter.theme("forge").extras["ember"]?.dark == standard.theme("forge").extras["ember"]?.dark)
+        #expect(winter.plate.inks(on: .earth).line == RGB(0xC9A85C))
+        #expect(winter.plate.inks(on: .water).line == winter.plate.line)
+        // The air frost keeps a hue of its own beside the silver line work.
+        #expect(PlateElement.air.ink(in: winter) != winter.plate.line)
+        // App screens keep their colours: only plate extras change.
+        #expect(winter.theme("forge").dark == standard.theme("forge").dark)
+    }
+
+    @Test func aThemeIsFoundInAnotherLookByName() throws {
+        let winter = try #require(SharedLook.named(.winter))
+        #expect(winter.theme(matching: SharedLook.standard.theme("coinbox")) == winter.theme("coinbox"))
+    }
+
+    @Test func theLookIsStoredInTheAppGroup() {
+        let group = "shared-ui-tests-\(UUID().uuidString)"
+        #expect(SharedLook(appGroup: group).id == .standard)
+        SharedLook.save(.winter, appGroup: group)
+        #expect(SharedLook(appGroup: group).id == .winter)
+        SharedLook.save("no-such-look", appGroup: group)
+        #expect(SharedLook(appGroup: group).id == .standard)
+        UserDefaults(suiteName: group)?.removePersistentDomain(forName: group)
+    }
+
+    @Test func theWinterSignsStayInTheirBox() {
+        let box = CGRect(x: 0, y: 0, width: 24, height: 24)
+        for element in PlateElement.allCases {
+            let bounds = WinterSign(element: element).path(in: box).boundingRect
+            #expect(box.insetBy(dx: -0.01, dy: -0.01).contains(bounds), "\(element) \(bounds)")
+            #expect(bounds.width > 12 && bounds.height > 12, "\(element) is too small: \(bounds)")
+        }
+    }
+
+    @Test func aWinterFrameDrawsTheWinterGround() throws {
+        let winter = try #require(SharedLook.named(.winter))
+        for element in PlateElement.allCases {
+            let size = WidgetPlateSize.small
+            let view = WidgetPreview(size, element: element) {
+                WidgetFrame("Up next", element: element, icon: Image(systemName: "seal.fill"), size: size) { Color.clear }
+            }
+            .sharedLook(winter)
+            let image = try Render.bitmap(view, size: size.size)
+            #expect(image.color(at: CGPoint(x: size.size.width - 30, y: size.size.height - 4)).close(to: element.ground(in: winter)),
+                    "\(element)")
+            let x = size.insets.leading + 1.5, y = size.insets.top + ElementMark.widgetSide / 2
+            #expect(image.color(at: CGPoint(x: x, y: y)).close(to: element.ink(in: winter)), "\(element) ring")
+        }
+    }
+
+    @Test func renderWinter() throws {
+        guard let dir = ProcessInfo.processInfo.environment["SHARED_UI_RENDER_TO"],
+              let winter = SharedLook.named(.winter) else { return }
+        let sheet = HStack(alignment: .top, spacing: Space.l) {
+            ForEach([SharedLook.standard, winter], id: \.id) { look in
+                VStack(alignment: .leading, spacing: Space.l) {
+                    ForEach(PlateElement.allCases, id: \.self) { element in
+                        WidgetPreview(.small, element: element) {
+                            WidgetFrame("Up next", element: element, size: .small) {
+                                Text("No app mark").font(.drawing(size: 12.5, weight: .semibold, design: .serif))
+                                    .foregroundStyle(look.plate.inks(on: element).text.color)
+                            }
+                        }
+                        WidgetPreview(.small, element: element) {
+                            WidgetFrame("Up next", element: element, icon: Image(systemName: "seal.fill"), size: .small) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Field notes on moss").font(.drawing(size: 12.5, weight: .semibold, design: .serif))
+                                        .foregroundStyle(look.plate.inks(on: element).text.color)
+                                    Text("Chapter 3 of 9").font(.drawing(size: 11, design: .serif).italic())
+                                        .foregroundStyle(look.plate.inks(on: element).muted.color)
+                                }
+                            }
+                        }
+                    }
+                }
+                .sharedLook(look)
+            }
+        }
+        .padding(Space.l)
+        .background(RGB(0x0B1120).color)
+        try Render.png(sheet, size: CGSize(width: 2 * 158 + 3 * 16, height: 4 * 158 + 5 * 16))
+            .write(to: URL(fileURLWithPath: "\(dir)/widget-frames-looks.png"))
+    }
+}

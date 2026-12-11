@@ -3,9 +3,9 @@ import SwiftUI
 /// How a theme draws its controls: menu chips, dropdowns, the filter bar, sort menus, segmented controls and table
 /// chrome. The first of three layers an app restyles them with: this token (set once in the theme), then a
 /// component's own style (`.menuChipStyle(_:)`, `.dropdownStyle(_:)`), then modifiers on one control.
-public struct ControlLook: Sendable, Hashable {
+public struct ControlLook: Sendable, Hashable, Codable {
     /// The outline of a chip, a dropdown's button and a segmented control.
-    public enum Shape: Sendable, Hashable, CaseIterable {
+    public enum Shape: String, Sendable, Hashable, CaseIterable, Codable {
         /// Fully round ends.
         case capsule
         /// `Radius.control` corners: controls beside square things, a system-look app.
@@ -26,7 +26,7 @@ public struct ControlLook: Sendable, Hashable {
     }
 
     /// How tall controls draw. Every tappable control keeps a 44 pt target on iPhone whatever it draws.
-    public enum Density: Sendable, Hashable, CaseIterable {
+    public enum Density: String, Sendable, Hashable, CaseIterable, Codable {
         case compact, regular, roomy
 
         /// The drawn height of a chip or dropdown button on iPhone and iPad.
@@ -61,7 +61,7 @@ public struct ControlLook: Sendable, Hashable {
     }
 
     /// How a control that is on (a filter in use, the chosen segment) shows it.
-    public enum Active: Sendable, Hashable, CaseIterable {
+    public enum Active: String, Sendable, Hashable, CaseIterable, Codable {
         /// An accent fill with an `onAccent` label.
         case solid
         /// The accent at 18% behind an accent label.
@@ -73,7 +73,7 @@ public struct ControlLook: Sendable, Hashable {
     }
 
     /// How a control that is off draws its ground.
-    public enum Resting: Sendable, Hashable, CaseIterable {
+    public enum Resting: String, Sendable, Hashable, CaseIterable, Codable {
         /// The field color.
         case filled
         /// A 1 pt line-colored outline on no fill: off controls recede.
@@ -83,7 +83,7 @@ public struct ControlLook: Sendable, Hashable {
     }
 
     /// The symbol that says a control opens a menu.
-    public enum Indicator: Sendable, Hashable, CaseIterable {
+    public enum Indicator: String, Sendable, Hashable, CaseIterable, Codable {
         /// "chevron.down": a pull-down.
         case chevron
         /// "chevron.up.chevron.down": a pop-up that picks one value, as the system draws it.

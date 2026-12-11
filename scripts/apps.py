@@ -584,7 +584,7 @@ def cmd_adopt(args):
     done.append("scripts/check (shared-ui's template), a starting scripts/check.conf and lint/suppressions.allow")
     todo += [
         "in scripts/check.conf, set LINT_PATHS and TEST_PACKAGES and write build() (and web_lint, web_tests, more_tests if it has them)",
-        "add the app's theme to shared-ui (Sources/SharedUI/Tokens/Themes.swift) from its current colors, and release it",
+        "add the app's theme to shared-ui (looks/standard.json, then scripts/reskin, and an accessor in Sources/SharedUI/Tokens/Themes.swift) from its current colors, and release it",
         "set the default theme once at launch in the app, widget and extensions: SharedTheme.appDefault = .<app>; and .sharedTheme(.<app>) on the root view",
         "add the app to shared-ui's scripts/apps.json so scripts/app-versions and scripts/update-apps see it",
         "then the rest of docs/adopting.md, steps 2 to 7 (theme at the root, the pass-through Theme, lint, then the visual work)",

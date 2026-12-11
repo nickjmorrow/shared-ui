@@ -10,8 +10,13 @@ custom_rules:
   shared_ui_color_literal:
     name: "Color literal"
     regex: '\b(Color|UIColor|NSColor)\s*\(\s*(red:|hex|white:|light:|rgb|srgbRed:|\.sRGB|\.displayP3)|#colorLiteral|\.init\(hex'
-    message: "Use a ThemeColor role instead (ThemeColor.text, .dim, .faint, .accent, .card, .line, .done, .danger…), or ThemeExtra(\"name\") for one of the app's own colors. A stored color is RGB(hex: text)?.color; a scrim or shadow is ThemeOverlay. A new color goes in SharedUI's Themes.swift, not in the app."
+    message: "Use a ThemeColor role instead (ThemeColor.text, .dim, .faint, .accent, .card, .line, .done, .danger…), or ThemeExtra(\"name\") for one of the app's own colors. A stored color is RGB(hex: text)?.color; a scrim or shadow is ThemeOverlay. A new color goes in SharedUI's look file (looks/standard.json), not in the app."
     match_kinds: [identifier, typeidentifier, argument, keyword, objectliteral]
+    severity: error
+  shared_ui_rgb_literal:
+    name: "RGB literal"
+    regex: '\bRGB\(\s*0x[0-9A-Fa-f]{6}|\bRGB\(\s*hex:\s*"'
+    message: "A colour value belongs in a SharedUI look file (looks/*.json), so a reskin reaches it: use a ThemeColor role, ThemeExtra(\"name\") or PlateInk. A colour that is data (a calendar's, a label's) comes from the data: RGB(hex: text)."
     severity: error
   shared_ui_fixed_font_size:
     name: "Fixed font size"

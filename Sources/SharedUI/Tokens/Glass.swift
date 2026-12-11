@@ -9,7 +9,7 @@ public extension SharedTheme {
     /// leaves unchanged, and a material would add a gray of its own that the contrast tests can't see. The swatch's
     /// `card` and `field` stay the opaque equivalents over `background`, and `GlassTests` checks every pair a card
     /// carries over the brightest ground a card can sit on.
-    struct Glass: Sendable, Hashable {
+    struct Glass: Sendable, Hashable, Codable {
         /// The tint of the fills and hairlines: Forge's cream.
         public var tint: RGB
         /// The card's fill: the tint at this opacity.
@@ -60,7 +60,7 @@ public extension SharedTheme {
     /// one corner. Drawn by `.sharedTheme(_:)`, `.listSurface()` and `.screenSurface()` in dark mode (and always in a
     /// dark-only theme); the swatch's `background` stays the value for everything that needs one color (a sheet's
     /// ground, the contrast tests' flat case).
-    struct Ambient: Sendable, Hashable {
+    struct Ambient: Sendable, Hashable, Codable {
         public var top: RGB
         public var bottom: RGB
         /// The accent's opacity at the glow's center.

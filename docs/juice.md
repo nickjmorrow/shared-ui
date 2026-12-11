@@ -2,7 +2,7 @@
 
 Juice (the `mcp__juice__*` tools) returns HTML mockups from a brief. A session picks a direction with the owner and builds it in SwiftUI. This page is how those directions stay inside SharedUI, so the apps remain one family.
 
-The rule: **a picked direction lands in the package, not in the app.** New colors go into the app's theme in `Themes.swift`, a new face into the theme's title or figure design, a new component into `Sources/SharedUI/Components`. The app then takes a release. App-local styling of a Juice pick is a lint failure waiting to happen and is not allowed.
+The rule: **a picked direction lands in the package, not in the app.** New colors go into the app's theme in `looks/standard.json`, a new face into the theme's title or figure design, a new component into `Sources/SharedUI/Components`. The app then takes a release. App-local styling of a Juice pick is a lint failure waiting to happen and is not allowed.
 
 ## Start here: an app chat redesigning its app
 
@@ -124,7 +124,7 @@ Tested on Almanac's direction A (`almanac/design/juice/a.html`, made before the 
 | accent | `#E04B31` (4.0:1 on a card) | `#BA412B`, white label | `#C23B23`, white label |
 | the other surfaces and text | | unchanged | unchanged |
 
-The script is a proposal. The values go into the theme in `Themes.swift`, and the Swift contrast tests decide.
+The script is a proposal. The values go into the theme in `looks/standard.json`, and the Swift contrast tests decide.
 
 ### 6. Release
 

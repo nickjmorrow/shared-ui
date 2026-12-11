@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A color as a 24-bit sRGB value. Palettes are written in these so tests can check contrast; views never build one.
-public struct RGB: Sendable, Hashable, CustomStringConvertible {
+public struct RGB: Sendable, Hashable, CustomStringConvertible, Codable {
     public let hex: UInt32
 
     public init(_ hex: UInt32) { self.hex = hex & 0xFFFFFF }
@@ -89,3 +89,19 @@ public extension RGB {
     var platformColor: NSColor { NSColor(srgbRed: red, green: green, blue: blue, alpha: 1) }
 }
 #endif
+
+/// A color in a look file (looks/*.json) is "#rrggbb".
+public extension RGB {
+    init(from decoder: Decoder) throws {
+        let text = try decoder.singleValueContainer().decode(String.self)
+        guard let rgb = RGB(hex: text) else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "not a color: \(text)"))
+        }
+        self = rgb
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(description)
+    }
+}

@@ -2,6 +2,9 @@
 import SharedUI
 import SwiftUI
 
+/// A label colour as the data stores it (a server, a user's pick).
+let storedLabelColor = "#D97BB0"
+
 struct Clean: View {
     @State private var count = 0
     var body: some View {
@@ -20,7 +23,7 @@ struct Clean: View {
             Text("Sleep").task { try? await Task.sleep(for: .seconds(1)) }
             Text("Plate").font(.drawing(size: 8.5, weight: .medium, design: .serif))
             Text("Day").titleFace(.footnote, bold: false)
-            Chip("Bug", color: RGB(hex: "#D97BB0")?.color ?? SharedTheme.ledger.color(.dim))
+            Chip("Bug", color: RGB(hex: storedLabelColor)?.color ?? SharedTheme.ledger.color(.dim))
             RoundedRectangle(cornerRadius: Radius.xs, style: .continuous).fill(ThemeOverlay.selection)
             ContainerRelativeShape().fill(ThemeExtra("plateInk")).shadow(color: ThemeOverlay.shadowColor, radius: Space.s)
             Text("Labels").foregroundStyle(.primary).background(.secondary.opacity(0.1))
