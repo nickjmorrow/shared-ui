@@ -135,7 +135,7 @@ class SyncCheckTests(unittest.TestCase):
 class SyncInstallTests(unittest.TestCase):
     def sync(self, app, mac=True):
         A.apps = lambda: [{"id": "x", "dir": "x", "path": app, "root": app, "mac": mac}]
-        return A.cmd_sync_install(SimpleNamespace(apps=[], dry_run=False, commit=True))
+        return A.cmd_sync_install(SimpleNamespace(apps=[], dry_run=False, commit=True, with_changes=False))
 
     def test_a_mac_app_gets_the_template_in_its_own_commit(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -505,7 +505,7 @@ def cmd_sync_install(args):
         if os.path.exists(target) and open(target).read() == template and conf_tracked:
             print(f"{name:<14} already synced")
             continue
-        why = f"on hold: {a['hold']}" if a.get("hold") else busy(app)
+        why = f"on hold: {a['hold']}" if a.get("hold") else (None if args.with_changes else busy(app))
         if why:
             print(f"{name:<14} skipped, {why}")
             continue
@@ -617,6 +617,8 @@ def main():
     p.add_argument("apps", nargs="*")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--commit", action="store_true", help="commit and push each app synced")
+    p.add_argument("--with-changes", action="store_true",
+                   help="sync into a tree with uncommitted changes (yours, made for this move; never someone else's)")
     p = sub.add_parser("adopt", help="put a new app on SharedUI: the package pin and the lint files")
     p.add_argument("path")
     args = parser.parse_args()
