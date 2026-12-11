@@ -221,9 +221,14 @@ def revert(app, tracked, created=()):
             os.remove(path)
 
 
-def leftovers(app):
-    """What the check left changed in the tree, to say so (never to undo: it could be a chat's work)."""
-    return [line[3:] for line in git(app, "status", "--porcelain").splitlines()]
+def tree_state(app):
+    return set(git(app, "status", "--porcelain").splitlines())
+
+
+def leftovers(app, before):
+    """What the check changed in the tree besides this script's own files, to say so (never to undo: it could be a
+    chat's work). Files already changed or untracked before it ran don't count."""
+    return sorted(line[3:] for line in tree_state(app) - before)
 
 
 def busy(app):
@@ -325,6 +330,7 @@ def cmd_update(args):
             print(f"{name:<14} {before} → {target} would change: {', '.join(sorted(set(files)))}; then run scripts/check{' --fast' if args.fast else ''}")
             continue
         pinned = sorted({f for f, _, _ in s["manifests"]} | {f for f, _ in s["resolved"]})
+        before_tree = tree_state(app)
         changed = []
         try:
             changed = write_pins(app, target, revision)
@@ -344,7 +350,7 @@ def cmd_update(args):
             continue
         line = f"{name:<14} {before} → {target} pass"
         if args.commit:
-            if not git(app, "config", "user.email").endswith("users.noreply.github.com"):
+            if has_origin(app) and not git(app, "config", "user.email").endswith("users.noreply.github.com"):
                 print(line + "; not committed: the commit email is not a GitHub no-reply address (bump left in the tree)")
                 failed = True
                 continue
@@ -361,7 +367,7 @@ def cmd_update(args):
                 print(line + f"; NOT COMMITTED (reverted): {str(e)[:160]}")
                 continue
             line += f"; committed {git(app, 'rev-parse', '--short', 'HEAD')}"
-            left = leftovers(app)
+            left = leftovers(app, before_tree)
             if left:
                 line += f"; the check left {len(left)} change(s) in the tree, not committed ({left[0]}{' …' if len(left) > 1 else ''})"
             if not has_origin(app):
@@ -416,6 +422,7 @@ def cmd_sync_check(args):
             print(f"{name:<14} would replace {prefix}scripts/check, remove {len(old_lint)} copied lint file(s), run it")
             continue
         own = [f"{prefix}scripts/check"] + ([f"{prefix}lint/shared-ui"] if old_lint else [])
+        before_tree = tree_state(app)
         created = []
         open(os.path.join(root, "scripts/check"), "w").write(template)
         os.chmod(os.path.join(root, "scripts/check"), 0o755)
@@ -452,7 +459,7 @@ def cmd_sync_check(args):
                 failed = True
                 print(line + f"; NOT COMMITTED (put back): {str(e)[:160]}")
                 continue
-            left = leftovers(app)
+            left = leftovers(app, before_tree)
             if left:
                 line += f"; the check left {len(left)} change(s) in the tree ({left[0]}{' …' if len(left) > 1 else ''})"
         print(line)
