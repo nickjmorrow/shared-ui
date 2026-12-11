@@ -71,6 +71,25 @@ class TemplateTests(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertFalse(os.path.exists(os.path.join(self.app, "built.txt")))
 
+    def test_install_mac_builds_and_installs_with_the_pinned_install_mac_app(self):
+        shutil.copy(os.path.join(ROOT, "templates/install-mac"), os.path.join(self.app, "scripts/install-mac"))
+        dest = os.path.join(self.tmp, "Apps/Example.app")
+        open(os.path.join(self.app, "scripts/install-mac.conf"), "w").write(
+            'mac_build() {\n  mkdir -p "build/$1/Example.app/Contents/MacOS"\n'
+            '  printf \'#!/bin/sh\\n\' > "build/$1/Example.app/Contents/MacOS/Example"\n'
+            '  chmod +x "build/$1/Example.app/Contents/MacOS/Example"\n'
+            '  /usr/libexec/PlistBuddy -c "Add :CFBundleExecutable string Example" '
+            '-c "Add :CFBundleIdentifier string dev.example" "build/$1/Example.app/Contents/Info.plist" >/dev/null\n'
+            '  BUILT="build/$1/Example.app"\n}\nDEST="%s"\n' % dest)
+        r = self.run_check('LINT_PATHS="Sources"\nbuild() { :; }\n', "--shared-ui-path")
+        self.assertEqual(r.stdout.strip(), os.path.join(self.cache, PIN), r.stderr)
+        env = dict(os.environ, SHARED_UI_CACHE=self.cache)
+        r = subprocess.run([os.path.join(self.app, "scripts/install-mac"), "Debug"], cwd=self.app, env=env,
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("installed:", r.stdout)
+        self.assertTrue(os.path.isfile(os.path.join(dest, "Contents/MacOS/Example")))
+
     def test_a_conf_without_build_fails(self):
         r = self.run_check('LINT_PATHS="Sources"\n')
         self.assertNotEqual(r.returncode, 0)

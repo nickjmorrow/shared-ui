@@ -86,7 +86,7 @@
         }
 
         /// Runs scripts/install-mac-app; returns its output.
-        func install(_ built: URL, _ dest: URL, stage: Bool = false) throws -> String {
+        func install(_ built: URL, _ dest: URL, stage: Bool = false, status: Int32 = 0) throws -> String {
             let script = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
                 .deletingLastPathComponent().appendingPathComponent("scripts/install-mac-app")
             let p = Process()
@@ -97,8 +97,91 @@
             p.standardOutput = out
             try p.run()
             p.waitUntilExit()
-            #expect(p.terminationStatus == 0)
+            #expect(p.terminationStatus == status)
             return String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+        }
+
+        /// Starts the installed copy for real: its executable becomes a copy of /bin/sleep, run from inside the bundle,
+        /// so `ps` shows a process at <dest>/Contents/MacOS. No window, no Dock icon.
+        func run(_ dest: URL) throws -> Process {
+            let exe = dest.appendingPathComponent("Contents/MacOS/Example")
+            try FileManager.default.removeItem(at: exe)
+            try FileManager.default.copyItem(atPath: "/bin/sleep", toPath: exe.path)
+            let p = Process()
+            p.executableURL = exe
+            p.arguments = ["30"]
+            try p.run()
+            return p
+        }
+
+        func snapshot(_ app: URL) throws -> [String: Date] {
+            var out: [String: Date] = [:]
+            for case let file as URL in FileManager.default.enumerator(at: app, includingPropertiesForKeys: [.contentModificationDateKey])! {
+                out[file.path] = try file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+            }
+            return out
+        }
+
+        @Test func aRunningCopyIsNeverWrittenAndTheBuildIsStaged() throws {
+            let dest = dir.appendingPathComponent("Apps/Example.app")
+            _ = try install(try bundle("Built.app", mark: "one"), dest)
+            let copy = try run(dest)
+            defer { copy.terminate() }
+            let before = try snapshot(dest)
+            let out = try install(try bundle("Next.app", mark: "two"), dest)
+            #expect(out.hasPrefix("staged:"), "\(out)")
+            #expect(copy.isRunning, "the running copy is never quit")
+            #expect(try snapshot(dest) == before, "not one file of the running bundle is written")
+            #expect(mark(LiveReload.staged(for: dest)) == "echo two")
+            #expect(out.contains("doesn't have LiveReload"), "a copy without LiveReload is named")
+            let parts = try FileManager.default.contentsOfDirectory(atPath: dest.deletingLastPathComponent().path)
+            #expect(parts.filter { $0.contains(".part") }.isEmpty)
+        }
+
+        /// The copy runs by another spelling of its path: through a symlinked folder, and named in other letter case.
+        @Test func aCopyOpenedByAnotherPathIsStillSeen() throws {
+            let dest = dir.appendingPathComponent("Apps/Example.app")
+            _ = try install(try bundle("Built.app", mark: "one"), dest)
+            let link = dir.appendingPathComponent("Link")
+            try FileManager.default.createSymbolicLink(at: link, withDestinationURL: dir.appendingPathComponent("Apps"))
+            let exe = dest.appendingPathComponent("Contents/MacOS/Example")
+            try FileManager.default.removeItem(at: exe)
+            try FileManager.default.copyItem(atPath: "/bin/sleep", toPath: exe.path)
+            let copy = Process()
+            copy.executableURL = link.appendingPathComponent("Example.app/Contents/MacOS/Example")
+            copy.arguments = ["30"]
+            try copy.run()
+            defer { copy.terminate() }
+            let before = try snapshot(dest)
+            let otherCase = dir.appendingPathComponent("apps/example.app")
+            let out = try install(try bundle("Next.app", mark: "two"), otherCase)
+            #expect(out.hasPrefix("staged:"), "\(out)")
+            #expect(copy.isRunning)
+            #expect(try snapshot(dest) == before)
+        }
+
+        @Test func aStagingThatFailsLeavesTheInstalledAppAlone() throws {
+            let dest = dir.appendingPathComponent("Apps/Example.app")
+            _ = try install(try bundle("Built.app", mark: "one"), dest)
+            let copy = try run(dest)
+            defer { copy.terminate() }
+            let before = try snapshot(dest)
+            let folder = dest.deletingLastPathComponent()
+            try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder.path)
+            defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path) }
+            _ = try install(try bundle("Next.app", mark: "two"), dest, status: 1)
+            #expect(copy.isRunning)
+            #expect(try snapshot(dest) == before)
+            #expect(!exists(LiveReload.staged(for: dest)))
+        }
+
+        @Test func anotherAppIsNeverReplaced() throws {
+            let dest = dir.appendingPathComponent("Apps/Example.app")
+            _ = try install(try bundle("Built.app", mark: "one"), dest)
+            let other = try bundle("Other.app", id: "dev.sharedui.other", mark: "other")
+            let out = try install(other, dest, status: 1)
+            #expect(out.contains("another app"))
+            #expect(mark(dest) == "echo one")
         }
 
         @Test func theInstallScriptInstallsOrStages() throws {

@@ -221,6 +221,7 @@ Three scripts, run from this checkout; the apps are the folders beside it listed
 | `scripts/app-versions [app…]` | One row per app: the version its manifests pin (the lowest, if they disagree), its `Package.resolved`, whether its `scripts/check` is the shared template (`template`, `old template` or `own`), and whether it is behind. `--json` prints `{"sharedUiLatest": tag, "apps": {id: version or "none"}}`, read from the real pins, never typed by hand: each app's version goes to the dashboard as `projects/<id>.sharedUi` |
 | `scripts/update-apps [app…]` | Moves each app to the newest tag (`--to` for another) in every place it pins one (`Package.swift`, `project.yml`, `Package.resolved`), then runs the app's own `scripts/check` (`--fast` for format and lint only). One line per app: before → after, pass or FAIL with the first error and the log's path. A failing app is put back exactly as it was. `--commit` makes one bump-only commit per passing app (the pins and resolved files, nothing else; only with a GitHub no-reply commit email) and pushes it, except in a repo with no `origin`, which is committed only. `--dry-run` lists what it would change |
 | `scripts/sync-check [app…]` | Puts `templates/check` into each app as `scripts/check` (the app's own steps stay in `scripts/check.conf`, which must exist), takes out an old `lint/shared-ui` copy, and runs the new check (`--mode --no-build` to skip the build). An app that fails is put back as it was. `--commit` commits and pushes each that passes (only commits, in a repo with no `origin`) |
+| `scripts/sync-install [app…]` | Puts `templates/install-mac` into each Mac app (`"mac": true` in apps.json) as `scripts/install-mac`. The app's `scripts/install-mac.conf` must exist and define `mac_build`. It installs nothing. `--commit` commits the two files. See [live-reload.md](live-reload.md) |
 | `scripts/adopt <app folder>` | A new app's first step (see 1 below) |
 
 `update-apps` never touches app code, and skips an app that is busy: uncommitted changes, another branch, or
@@ -275,6 +276,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.8.0 | Every Mac app, to load new builds by itself (`LiveReload`); Forge first | iPhone- and Watch-only apps |
 | 0.8.1 | Daily (its theme, `.daily`) | all others |
 | 0.9.0 | Forge, Ledger, Stacks (to drop their own loggers for `AppLog`); every app for the shared check (`scripts/check` from `templates/check`) | none: every app moves to it, in a bump-only commit; the shared check goes in apart, with `scripts/sync-check` |
+| 0.10.0 | Every Mac app: `scripts/install-mac` from `templates/install-mac`, and the hardened `install-mac-app` it runs from the pin | iPhone-, Watch- and web-only apps |
 
 ## Values that differ from the apps' originals
 
@@ -1450,3 +1452,21 @@ Every app's `scripts/check` is now `templates/check`, with the app's own steps i
 into `~/Library/Caches/shared-ui`. SwiftLint runs `--strict`, and the check builds the app. CI jobs that build the app
 in a job of their own run `scripts/check --no-build`.
 
+## Moving from 0.9.0 to 0.10.0
+
+Every Mac app installs the same way: `scripts/install-mac`, from `templates/install-mac`. It builds the app and runs
+`install-mac-app` from the SharedUI revision the app pins. `install-mac-app` now:
+- finds a running copy by its files (`lsof`), however its path was spelled, and never quits it or writes its bundle;
+- the build is staged under a private name first;
+- a staging that fails stops with the installed app untouched;
+- it looks again right before a swap;
+- another app at the destination is refused.
+
+All of it, and what each app's `install-mac.conf` holds: [live-reload.md](live-reload.md).
+
+Per app:
+1. Bump to 0.10.0 (bump-only, `scripts/update-apps`).
+2. Write `scripts/install-mac.conf` (`mac_build` and, if not `/Applications`, `DEST`).
+3. `scripts/sync-install <app> --commit` from shared-ui.
+4. Point the app's own install scripts and docs at `scripts/install-mac`, and delete any step that copies into
+   `/Applications` or quits the app.

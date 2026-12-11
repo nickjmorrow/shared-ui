@@ -132,5 +132,36 @@ class SyncCheckTests(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(app, "scripts/check.conf")))
 
 
+class SyncInstallTests(unittest.TestCase):
+    def sync(self, app, mac=True):
+        A.apps = lambda: [{"id": "x", "dir": "x", "path": app, "root": app, "mac": mac}]
+        return A.cmd_sync_install(SimpleNamespace(apps=[], dry_run=False, commit=True))
+
+    def test_a_mac_app_gets_the_template_in_its_own_commit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = make_app(tmp, "app", "exit 0")
+            open(os.path.join(app, "scripts/install-mac.conf"), "w").write('mac_build() { BUILT=x; }\n')
+            self.assertEqual(self.sync(app), 0)
+            self.assertEqual(open(os.path.join(app, "scripts/install-mac")).read(), open(A.INSTALL_TEMPLATE).read())
+            self.assertEqual(sorted(sh(app, "git", "show", "--name-only", "--format=", "HEAD").split()),
+                             ["scripts/install-mac", "scripts/install-mac.conf"])
+            self.assertEqual(sh(app, "git", "status", "--porcelain"), "")
+
+    def test_a_conf_without_mac_build_is_refused_and_nothing_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = make_app(tmp, "app", "exit 0")
+            open(os.path.join(app, "scripts/install-mac.conf"), "w").write("DEST=/tmp/x\n")
+            head = sh(app, "git", "rev-parse", "HEAD")
+            self.assertEqual(self.sync(app), 1)
+            self.assertFalse(os.path.exists(os.path.join(app, "scripts/install-mac")))
+            self.assertEqual(sh(app, "git", "rev-parse", "HEAD"), head)
+
+    def test_an_app_with_no_mac_target_is_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = make_app(tmp, "app", "exit 0")
+            self.assertEqual(self.sync(app, mac=False), 0)
+            self.assertFalse(os.path.exists(os.path.join(app, "scripts/install-mac")))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

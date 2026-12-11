@@ -2,34 +2,88 @@
 # Installs a built Mac app, or stages it beside a running copy for SharedUI's LiveReload to swap in.
 # Usage: install-mac-app <built.app> [<dest.app>]   (dest defaults to /Applications/<name>.app)
 #   LIVE_RELOAD_STAGE=1 always stages, even with no copy running.
-# A running app is never replaced or quit: the new build goes beside it as .<Name>.app.staged (copied under another
-# name first, so the app never sees half a bundle). The app loads it by itself (LiveReload.start()) once nothing holds
-# it, at its next launch, or when it quits. With no copy running it is installed at once.
-set -e
-[ -d "$1" ] || { echo "usage: install-mac-app <built.app> [<dest.app>]"; exit 2; }
+#
+# A running app is never quit and its bundle is never written, moved or removed (one window is left: an app opened
+# between the last look and the swap's first rename keeps running from .<Name>.app.old, and the script says so): the new build goes beside it as
+# .<Name>.app.staged (copied under a name of its own first, then renamed, so the app never sees half a bundle), and the
+# app loads it by itself (LiveReload.start()) once nothing holds it, at its next launch, or when it quits. If staging
+# fails, the script stops with an error and the installed app is as it was. With no copy running the build is
+# installed at once, swapped in by renames, and put back if the swap fails.
+# "Running" is any process with a file of <dest.app> open, its executable included, found by the file itself (lsof),
+# so a copy opened by another spelling of the path (a symlink, a relative path, other letter case) counts; also any
+# process started by a path inside it; also a process of another user with the same executable name, whose files this
+# user can't see. When in doubt it stages.
+set -eu
+[ $# -ge 1 ] && [ -f "$1/Contents/Info.plist" ] || { echo "usage: install-mac-app <built.app> [<dest.app>]"; exit 2; }
 built="$1"
 dest="${2:-/Applications/$(basename "$built")}"
 dir="$(dirname "$dest")"
 mkdir -p "$dir"
-# The real path, as a running copy's process shows it (/tmp is /private/tmp).
+name="$(basename "$dest")"
+# A running copy shows the path it was opened by: the one given, or the real one (/tmp is /private/tmp). Both count.
+given="$(cd "$dir" && pwd -L)/$name"
 dir="$(cd "$dir" && pwd -P)"
-dest="$dir/$(basename "$dest")"
-exe="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$built/Contents/Info.plist")"
-staged="$dir/.$(basename "$dest").staged"
-if [ "${LIVE_RELOAD_STAGE:-0}" = 1 ] || /bin/ps -axo comm= | /usr/bin/grep -qxF "$dest/Contents/MacOS/$exe"; then
-    rm -rf "$staged.part"
-    cp -R "$built" "$staged.part"
-    rm -rf "$staged"
-    mv "$staged.part" "$staged"
+dest="$dir/$name"
+plist() { /usr/libexec/PlistBuddy -c "Print :$2" "$1/Contents/Info.plist" 2>/dev/null || true; }
+exe="$(plist "$built" CFBundleExecutable)"
+[ -n "$exe" ] && [ -x "$built/Contents/MacOS/$exe" ] || { echo "not installed: $built has no executable"; exit 1; }
+id="$(plist "$built" CFBundleIdentifier)"
+case "$dest" in *"~"*) echo "not installed: $dest has a literal ~ (use \$HOME)"; exit 1 ;; esac
+if [ -d "$dest" ] && [ "$(plist "$dest" CFBundleIdentifier)" != "$id" ]; then
+    echo "not installed: $dest is another app ($(plist "$dest" CFBundleIdentifier)), not $id"
+    exit 1
+fi
+staged="$dir/.$name.staged"
+
+running_at() {
+    # By executable path (ps's comm) and by command line (pgrep -f, which never matches itself), each anchored at the
+    # start so /System/Applications/X.app doesn't count as /Applications/X.app.
+    /bin/ps -axo comm= | P="$1/Contents/" /usr/bin/awk 'index($0, ENVIRON["P"]) == 1 { found = 1 } END { exit !found }' && return 0
+    pattern="$(printf '%s' "$1/Contents/" | /usr/bin/sed 's/[][\.*^$+?(){}|]/\\&/g')"
+    /usr/bin/pgrep -f "^$pattern" >/dev/null 2>&1
+}
+
+running() {
+    if [ -d "$dest" ] && /usr/sbin/lsof -t +D "$dest" 2>/dev/null | /usr/bin/grep -q .; then return 0; fi
+    running_at "$dest" && return 0
+    if [ "$given" != "$dest" ] && running_at "$given"; then return 0; fi
+    # Another user's copy: ps shows only its name.
+    /bin/ps -axo uid=,comm= | U="$(id -u)" E="$exe" /usr/bin/awk '
+        { uid = $1; sub(/^[ \t]*[0-9]+[ \t]+/, ""); n = split($0, parts, "/") }
+        uid != ENVIRON["U"] && parts[n] == ENVIRON["E"] { found = 1 } END { exit !found }'
+}
+
+stage() {
+    part="$(mktemp -d "$dir/.$name.staged.part.XXXXXX")"
+    trap 'rm -rf "$part"' EXIT
+    /usr/bin/ditto "$built" "$part/$name"
+    # An older staged build goes aside by a rename first, so the app never meets a half-removed one.
+    if [ -e "$staged" ]; then mv "$staged" "$part/old"; fi
+    mv "$part/$name" "$staged"
     echo "staged: $staged (the running app loads it by itself)"
+    exec_path="$dest/Contents/MacOS/$(plist "$dest" CFBundleExecutable)"
+    if [ -f "$exec_path" ] && ! /usr/bin/grep -qa "SharedUI.liveReload" "$exec_path"; then
+        echo "note: the running copy doesn't have LiveReload, so it won't load this by itself. It goes in when the app is"
+        echo "      not running and this script runs again (never quit it from a script)."
+    fi
+    exit 0
+}
+
+if [ "${LIVE_RELOAD_STAGE:-0}" = 1 ] || running; then stage; fi
+
+new="$dir/.$name.new"
+old="$dir/.$name.old"
+# A fresh install: nothing from an earlier reload may put an older build back at the next launch.
+rm -rf "$new" "$old" "$staged" "$dir/.$name.previous" "$dir/.$name.probation"
+/usr/bin/ditto "$built" "$new"
+# Looked at again right before the swap: an app opened while the copy ran is staged for, not replaced.
+if running; then rm -rf "$new"; stage; fi
+if [ -e "$dest" ]; then mv "$dest" "$old"; fi
+mv "$new" "$dest" || { if [ -e "$old" ]; then mv "$old" "$dest"; fi; echo "not installed: the swap failed"; exit 1; }
+if running; then
+    # Opened in the instant between the check and the swap: keep the old copy beside it rather than remove it.
+    echo "installed: $dest (a copy opened during the swap still runs from $old; remove it once that copy quits)"
     exit 0
 fi
-new="$dir/.$(basename "$dest").new"
-old="$dir/.$(basename "$dest").old"
-# A fresh install: nothing from an earlier reload may put an older build back at the next launch.
-rm -rf "$new" "$old" "$staged" "$dir/.$(basename "$dest").previous" "$dir/.$(basename "$dest").probation"
-cp -R "$built" "$new"
-[ -e "$dest" ] && mv "$dest" "$old"
-mv "$new" "$dest" || { [ -e "$old" ] && mv "$old" "$dest"; exit 1; }
 rm -rf "$old"
 echo "installed: $dest"

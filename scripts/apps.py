@@ -466,6 +466,66 @@ def cmd_sync_check(args):
     return 1 if failed else 0
 
 
+INSTALL_TEMPLATE = os.path.join(ROOT, "templates/install-mac")
+
+
+def cmd_sync_install(args):
+    """Puts templates/install-mac into each Mac app as scripts/install-mac (its build step stays in
+    scripts/install-mac.conf), checks that the conf defines mac_build, and with --commit commits it. Never installs
+    anything: run scripts/install-mac in the app for that."""
+    template = open(INSTALL_TEMPLATE).read()
+    failed = False
+    for a in pick(args.apps):
+        app, root, name = a["path"], a["root"], a["id"]
+        prefix = "" if os.path.relpath(root, app) == "." else os.path.relpath(root, app) + "/"
+        if not a.get("mac"):
+            print(f"{name:<14} skipped: no Mac app")
+            continue
+        target = os.path.join(root, "scripts/install-mac")
+        rel_target, rel_conf = f"{prefix}scripts/install-mac", f"{prefix}scripts/install-mac.conf"
+        existed = bool(git(app, "ls-files", "--", rel_target))
+        conf_tracked = bool(git(app, "ls-files", "--", rel_conf))
+        if os.path.exists(target) and not existed:
+            failed = True
+            print(f"{name:<14} skipped: an untracked {rel_target} is there (someone's work?); commit or move it first")
+            continue
+        if os.path.exists(target) and open(target).read() == template and conf_tracked:
+            print(f"{name:<14} already synced")
+            continue
+        why = f"on hold: {a['hold']}" if a.get("hold") else busy(app)
+        if why:
+            print(f"{name:<14} skipped, {why}")
+            continue
+        conf = os.path.join(root, "scripts/install-mac.conf")
+        if not os.path.exists(conf):
+            failed = True
+            print(f"{name:<14} needs {prefix}scripts/install-mac.conf first (mac_build; see docs/live-reload.md)")
+            continue
+        probe = run(["sh", "-c", '. "$1" && command -v mac_build >/dev/null', "sh", conf], cwd=root, check=False)
+        if probe.returncode != 0:
+            failed = True
+            print(f"{name:<14} {prefix}scripts/install-mac.conf doesn't define mac_build")
+            continue
+        if args.dry_run:
+            print(f"{name:<14} would write {prefix}scripts/install-mac")
+            continue
+        open(target, "w").write(template)
+        os.chmod(target, 0o755)
+        line = f"{name:<14} synced"
+        if args.commit:
+            try:
+                line += "; " + commit_and_push(app, [f"{prefix}scripts/install-mac", f"{prefix}scripts/install-mac.conf"],
+                                               "scripts/install-mac is shared-ui's templates/install-mac: a running app "
+                                               "is never quit or written, the build is staged for LiveReload")
+            except RuntimeError as e:
+                git(app, "reset", "-q", "--", rel_conf, check=False)  # the conf stays as it was, unstaged
+                revert(app, [rel_target] if existed else [], [] if existed else [rel_target])
+                failed = True
+                line += f"; not committed, put back: {e}"
+        print(line)
+    return 1 if failed else 0
+
+
 def cmd_adopt(args):
     app = os.path.abspath(os.path.expanduser(args.path))
     if not os.path.isdir(os.path.join(app, ".git")):
@@ -540,10 +600,14 @@ def main():
     p.add_argument("--mode", help="run the new check with this option (--no-build, say) instead of in full")
     p.add_argument("--commit", action="store_true", help="commit and push each app whose new check passes")
     p.add_argument("--timeout", type=int, default=1800, help="seconds one app's check may take")
+    p = sub.add_parser("sync-install", help="put templates/install-mac into Mac apps as scripts/install-mac")
+    p.add_argument("apps", nargs="*")
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--commit", action="store_true", help="commit and push each app synced")
     p = sub.add_parser("adopt", help="put a new app on SharedUI: the package pin and the lint files")
     p.add_argument("path")
     args = parser.parse_args()
-    return {"status": cmd_status, "update": cmd_update, "sync-check": cmd_sync_check, "adopt": cmd_adopt}[args.cmd](args)
+    return {"status": cmd_status, "update": cmd_update, "sync-check": cmd_sync_check, "sync-install": cmd_sync_install, "adopt": cmd_adopt}[args.cmd](args)
 
 
 if __name__ == "__main__":

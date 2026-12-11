@@ -103,10 +103,11 @@ running app's bundle yourself; the app does the swap.
 - The app calls `LiveReload.start()` first in its `App`'s `init()` (after `SharedTheme.appDefault`). A view with work
   he would lose (unsaved edits, a draft) adds `.holdsLiveReload(hasUnsavedEdits)`. Keep the selected screen and open
   item in `@AppStorage`, not `@State` or `@SceneStorage`, so they come back after a reload.
-- The install step runs `scripts/install-mac-app <built.app> /Applications/<Name>.app`, not `cp`, `rm` or `pkill`. With
-  the app running it stages the build beside it (`.<Name>.app.staged`); with none running it installs it at once.
-  From an app built with `-derivedDataPath build.noindex` the script is at
-  `build.noindex/SourcePackages/checkouts/shared-ui/scripts/install-mac-app`.
+- Install only with the app's `scripts/install-mac` (shared-ui's `templates/install-mac`, synced by
+  `scripts/sync-install`), never `cp`, `ditto`, `rsync`, `rm`, `pkill` or `osascript quit`. It runs SharedUI's
+  `install-mac-app` from the pinned revision: with the app running it stages the build beside it
+  (`.<Name>.app.staged`) and never writes the running bundle; with none running it installs it at once.
+  Everything in one place: [docs/live-reload.md](docs/live-reload.md).
 - The app reloads only when nothing holds it, no sheet is open and he isn't using it: it is in the background, or he
   hasn't touched the keyboard or mouse for two minutes. It comes back in the background if it was there, with its
   windows where they were. A build that quits at once is replaced by the previous one by itself.
