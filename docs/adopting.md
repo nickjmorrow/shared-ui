@@ -218,7 +218,7 @@ Three scripts, run from this checkout; the apps are the folders beside it listed
 
 | Command | What it does |
 |---|---|
-| `scripts/app-versions [app…]` | One row per app: the version its manifests pin (the lowest, if they disagree), its `Package.resolved`, its lint copy, and whether it is behind. `--json` prints `{"sharedUiLatest": tag, "apps": {id: version or "none"}}`, read from the real pins, never typed by hand: each app's version goes to the dashboard as `projects/<id>.sharedUi` |
+| `scripts/app-versions [app…]` | One row per app: the version its manifests pin (the lowest, if they disagree), its `Package.resolved`, whether its `scripts/check` is the shared template (`template`, `old template` or `own`), and whether it is behind. `--json` prints `{"sharedUiLatest": tag, "apps": {id: version or "none"}}`, read from the real pins, never typed by hand: each app's version goes to the dashboard as `projects/<id>.sharedUi` |
 | `scripts/update-apps [app…]` | Moves each app to the newest tag (`--to` for another) in every place it pins one (`Package.swift`, `project.yml`, `Package.resolved`), then runs the app's own `scripts/check` (`--fast` for format and lint only). One line per app: before → after, pass or FAIL with the first error and the log's path. A failing app is put back exactly as it was. `--commit` makes one bump-only commit per passing app (the pins and resolved files, nothing else; only with a GitHub no-reply commit email) and pushes it, except in a repo with no `origin`, which is committed only. `--dry-run` lists what it would change |
 | `scripts/sync-check [app…]` | Puts `templates/check` into each app as `scripts/check` (the app's own steps stay in `scripts/check.conf`, which must exist), takes out an old `lint/shared-ui` copy, and runs the new check (`--mode --no-build` to skip the build). An app that fails is put back as it was. `--commit` commits and pushes each that passes (only commits, in a repo with no `origin`) |
 | `scripts/adopt <app folder>` | A new app's first step (see 1 below) |
@@ -274,6 +274,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.7.9 | Cauldron, Coinbox, Forge, Practice, Sprig, and any app with a `CheckBox`, `CheckRow` or `CheckCircle` (clearer unticked outlines) | all others |
 | 0.8.0 | Every Mac app, to load new builds by itself (`LiveReload`); Forge first | iPhone- and Watch-only apps |
 | 0.8.1 | Daily (its theme, `.daily`) | all others |
+| 0.9.0 | Forge, Ledger, Stacks (to drop their own loggers for `AppLog`); every app for the shared check (`scripts/check` from `templates/check`) | none: every app moves to it, in a bump-only commit; the shared check goes in apart, with `scripts/sync-check` |
 
 ## Values that differ from the apps' originals
 
@@ -1405,4 +1406,47 @@ widget view: it would paint the screen ground over the plate. Text and marks use
 `ThemeExtra("bone")`, `ThemeExtra("brass")` and so on. In the tinted and clear home-screen styles the system drops the
 container background and tints the content itself; mark the parts that should take the tint (a title, a rule) with
 SwiftUI's own `.widgetAccentable()`. SharedUI adds nothing for this.
+
+## Moving from 0.8.1 to 0.9.0
+
+Additive: a small logging helper, `AppLog`, in a new library product `SharedLog` (Foundation and `os` only, so an
+app's Core package or CLI can use it without SwiftUI). `SharedUI` re-exports it, so UI code just uses it. Nothing
+drawn changed. The same release brings the shared check (`templates/check`, see 4 above), which isn't part of the
+package and goes into each app with `scripts/sync-check`.
+
+### Logging (`AppLog`)
+
+Three categories, the same in every app: `sync` (changes between devices or to a hub), `store` (the database and the
+files beside it) and `network` (other requests). The subsystem is the bundle id, so
+`log show --predicate 'subsystem == "<bundle id>"' --last 1h` reads one app's entries.
+
+```swift
+AppLog.store.failed("finishing workout", id: workout.id, error)   // finishing workout <id> failed: ForgeError.invalid
+AppLog.sync.note("synced")
+AppLog.sync.logger.info("pushed \(count, privacy: .public)")       // the Logger itself, for anything else
+```
+
+- Entries carry ids, counts and error kinds, never what someone typed or a server's text. `failed` and `note` take
+  the action as a `StaticString`, so it can't carry user content, and the error as `AppLog.kind(error)`.
+- `AppLog.kind` gives an enum error's type and case without its values (`APIError.server`), `URLError` its code, and
+  any other error its type, domain and code. An error that should say more (an HTTP status) conforms to `LogKind`
+  and returns its own `logKind`, still without text.
+- A package that doesn't depend on SharedUI adds `.product(name: "SharedLog", package: "shared-ui")`.
+
+What each app that wrote its own changes:
+
+| App | Today | To move |
+| --- | --- | --- |
+| Forge | `ForgeLog` in `Core/Sources/ForgeCore/Log.swift` (sync, store, `kind`); 15 uses in 4 files (`AppModel`, `DraftStore`, the Watch model, the phone's Watch link) | Add `SharedLog` to `ForgeCore` in `Core/Package.swift`; delete `Log.swift`; `ForgeLog.` → `AppLog.`. `ForgeError`'s kinds come out the same with no conformance. Optional: `ForgeLog.store.error("saving … failed: \(ForgeLog.kind(error), …)")` → `AppLog.store.failed("saving …", error)` |
+| Ledger | `Log` in `UI/Sources/LedgerUI/Log.swift` (sync, store, `kind` with GRDB and hub cases); 10 uses in 3 files | Delete `Log.swift`; `Log.` → `AppLog.` (SharedUI re-exports it). Keep the two richer kinds with conformances in LedgerUI: `extension SyncHTTPError: LogKind { "hub status \(code)" }` and `extension DatabaseError: @retroactive LogKind { "DatabaseError \(resultCode.rawValue)" }`. `LedgerError` needs none |
+| Stacks | `Log` in `app/StacksKit/Sources/StacksKit/Log.swift` (sync, store, `kind` with `APIError`); 19 uses in 7 files | Add `SharedLog` to `StacksKit` in its `Package.swift`; delete `Log.swift`; `Log.` → `AppLog.`. `APIError: LogKind` keeps "server 503": `case .server(let status, _): "server \(status)"`, `.offline` → `"offline"`, `.decoding` → `"unreadable response"` |
+
+Other apps: use `AppLog` where they log a failure, instead of `print` or a `Logger` of their own.
+
+### The shared check
+
+Every app's `scripts/check` is now `templates/check`, with the app's own steps in `scripts/check.conf`; the copied
+`lint/shared-ui` folder is gone. SharedUI's lint runs from the package at the revision the app resolves, fetched once
+into `~/Library/Caches/shared-ui`. SwiftLint runs `--strict`, and the check builds the app. CI jobs that build the app
+in a job of their own run `scripts/check --no-build`.
 

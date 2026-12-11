@@ -113,6 +113,12 @@ running app's bundle yourself; the app does the swap.
 - iPhone, iPad and Watch apps need nothing: installing a build there already replaces the app.
 - Changing this: `scripts/live-reload-probe` checks it end to end with a throwaway app, off screen, never one of his.
 
+## Logging
+
+Log failures with `AppLog` (categories `sync`, `store`, `network`): `AppLog.store.failed("saving the draft", id: draft.id, error)`.
+Ids, counts and error kinds only, never what someone typed or a server's text. An app's Core package gets it from the
+`SharedLog` product; SharedUI re-exports it. Details in docs/adopting.md ("Moving from 0.8.1 to 0.9.0").
+
 ## Motion
 
 - Use `.animate(Motion.standard, value: x)` instead of `.animation(_:value:)`, and `.enters(from: .bottom)` instead of a hand-made transition. Both fall back to a short fade under Reduce Motion.
