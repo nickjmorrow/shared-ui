@@ -60,7 +60,7 @@ mac_build() {
 # DEST="$HOME/Applications/Forge.app"   # only if it isn't /Applications/<Name>.app (Grimoire's is ~/Applications)
 ```
 
-`install-mac` gets `install-mac-app` through `scripts/check --shared-ui-path`: the SharedUI checkout at the revision
+`install-mac` fetches `install-mac-app` the way `scripts/check` fetches its lint (the same code, so an app whose check isn't synced yet works too): the SharedUI checkout at the revision
 the app pins, the same one its lint uses. It refuses to install with an `install-mac-app` older than 0.10.0's.
 
 An app's other scripts (`build-mac.sh`, `reload-mac.sh`) either call `scripts/install-mac` or only build. None copies

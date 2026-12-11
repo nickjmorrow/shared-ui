@@ -90,6 +90,13 @@ class TemplateTests(unittest.TestCase):
         self.assertIn("installed:", r.stdout)
         self.assertTrue(os.path.isfile(os.path.join(dest, "Contents/MacOS/Example")))
 
+    def test_install_mac_carries_the_checks_own_fetch(self):
+        def block(path):
+            s = open(os.path.join(ROOT, path)).read()
+            i = s.index("shared_ui_fetch() {")
+            return s[i:s.index("\n}\n", i)]
+        self.assertEqual(block("templates/install-mac"), block("templates/check"))
+
     def test_a_conf_without_build_fails(self):
         r = self.run_check('LINT_PATHS="Sources"\n')
         self.assertNotEqual(r.returncode, 0)
