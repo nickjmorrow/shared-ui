@@ -3,11 +3,10 @@ import SwiftUI
     import WidgetKit
 #endif
 
-// One family for every home-screen widget: the engraved plate (device-layout's docs/WIDGET-STYLE.md), with the app's
-// element shown as Layout shows it. The plate's ground follows the element, a brass hairline frame with four dots sits
-// 7 pt in, and the title row is the element mark (the app's plate icon in a ring of the element's colour, with the
-// element's sign) beside the brass eyebrow. Everything inside is a drawing at fixed sizes: no text roles, no
-// ThemeColor roles (those are for app screens).
+// One family for every home-screen widget: the engraved plate (device-layout's docs/WIDGET-STYLE.md). The plate's
+// ground follows the widget's element, a brass hairline frame with four dots sits 7 pt in, the element's sign sits on
+// the frame's top line at the centre, and the brass eyebrow is the first line. A widget shows no app icon. Everything
+// inside is a drawing at fixed sizes: no text roles, no ThemeColor roles (those are for app screens).
 
 /// The four elements of the plate icons. Each app's icon is a plate tinted by one; its widgets carry the same one.
 public enum PlateElement: String, CaseIterable, Sendable {
@@ -77,16 +76,16 @@ public enum WidgetPlateSize: String, CaseIterable, Sendable {
         }
     }
 
-    /// The content inset inside the frame. The top is less than a plain plate's 22, since the mark is taller than an
-    /// eyebrow: its ring starts 5 pt inside the frame's hairline.
+    /// The content inset inside the frame: the eyebrow (or the content) starts just under the element's sign, which
+    /// sits on the frame's top hairline.
     public var insets: EdgeInsets {
-        self == .small ? EdgeInsets(top: 12, leading: 13, bottom: 16, trailing: 14)
-            : EdgeInsets(top: 12, leading: 16, bottom: 18, trailing: 20)
+        self == .small ? EdgeInsets(top: 17, leading: 14, bottom: 16, trailing: 14)
+            : EdgeInsets(top: 17, leading: 18, bottom: 18, trailing: 18)
     }
 }
 
-/// A widget's element, as Layout marks it: the app's plate icon in a ring of the element's colour, the element's
-/// sign on a badge at its bottom trailing corner. In the tinted and clear home-screen modes the ring and sign take
+/// An app's element as Layout's catalogue marks it (never inside a widget, which shows no app icon): the app's plate
+/// icon in a ring of the element's colour, the element's sign on a badge at its bottom trailing corner. In the tinted and clear home-screen modes the ring and sign take
 /// the system's tint and the icon is desaturated.
 public struct ElementMark: View {
     let element: PlateElement
@@ -203,99 +202,79 @@ public struct WidgetEyebrow: View {
 /// A home-screen widget on its element's plate. Put it at the root of the widget's view, and give the configuration
 /// `.contentMarginsDisabled()`: the plate sets its own insets.
 ///
-///     WidgetFrame("Today", element: .earth, icon: Image("Plate"), size: .small) { TodayRows(entry) }
+///     WidgetFrame("Today", element: .earth, size: .small) { TodayRows(entry) }
 ///
-/// `icon` is the app's plate as an image asset in the widget target (an app icon can't be read as an image). Leave it
-/// out for no app mark: the eyebrow is then led by the element's sign in the element's colour, and the element shows
-/// by its ground and that sign. The
-/// ground is the widget's `containerBackground`, so in the tinted and clear home-screen modes the system removes it
-/// and the frame with it. Light and dark look the same: the plate is dark, like the icons.
+/// The element shows by the ground, the frame and the element's sign, small on the frame's top hairline at the
+/// centre; the eyebrow is the first line, and the content has the rest of the plate, full width. There is no app
+/// icon in a widget. The ground is the widget's `containerBackground`, so in the tinted and clear home-screen modes
+/// the system removes it and the frame with it; the sign stays, in the system's tint. Light and dark look the same:
+/// the plate is dark, like the icons.
 public struct WidgetFrame<Content: View>: View {
     let title: String?
     let element: PlateElement
-    let icon: Image?
     let size: WidgetPlateSize
     let content: Content
 
-    /// The mark and the eyebrow in a row over the content: most widgets.
-    public init(_ title: String, element: PlateElement, icon: Image, size: WidgetPlateSize,
-                @ViewBuilder content: () -> Content) {
-        self.title = title
-        self.element = element
-        self.icon = icon
-        self.size = size
-        self.content = content()
-    }
-
-    /// No app mark: the element's sign leads the eyebrow, over the content.
+    /// The eyebrow over the content: most widgets.
     public init(_ title: String, element: PlateElement, size: WidgetPlateSize, @ViewBuilder content: () -> Content) {
         self.title = title
         self.element = element
-        icon = nil
         self.size = size
         self.content = content()
     }
 
-    /// No app mark and no eyebrow: the content fills the plate (a widget that draws its own heading).
+    /// No eyebrow: the content has the whole plate (a widget whose content has headings of its own).
     public init(element: PlateElement, size: WidgetPlateSize, @ViewBuilder content: () -> Content) {
         title = nil
         self.element = element
-        icon = nil
         self.size = size
         self.content = content()
     }
 
-    /// The mark alone in a column at the leading edge, the content beside it at full height: a medium widget whose
-    /// content has headings of its own (columns, a card and its reading).
-    public init(element: PlateElement, icon: Image, size: WidgetPlateSize, @ViewBuilder content: () -> Content) {
-        title = nil
-        self.element = element
-        self.icon = icon
-        self.size = size
-        self.content = content()
+    @available(*, deprecated, message: "A widget shows no app icon: drop icon:. The icon is ignored.")
+    public init(_ title: String, element: PlateElement, icon _: Image, size: WidgetPlateSize,
+                @ViewBuilder content: () -> Content) {
+        self.init(title, element: element, size: size, content: content)
+    }
+
+    @available(*, deprecated, message: "A widget shows no app icon: drop icon:. The content now has the whole plate.")
+    public init(element: PlateElement, icon _: Image, size: WidgetPlateSize, @ViewBuilder content: () -> Content) {
+        self.init(element: element, size: size, content: content)
     }
 
     public var body: some View {
-        Group {
-            if let title {
-                VStack(alignment: .leading, spacing: Space.s) {
-                    HStack(spacing: Space.s) {
-                        if let icon {
-                            ElementMark(element, icon: icon)
-                        } else {
-                            WidgetSign(element: element)
-                        }
-                        WidgetEyebrow(title)
-                        Spacer(minLength: 0)
-                    }
-                    content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                }
-            } else if let icon {
-                HStack(alignment: .top, spacing: Space.m) {
-                    ElementMark(element, icon: icon)
-                    content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                }
-            } else {
-                content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            }
+        VStack(alignment: .leading, spacing: Space.s) {
+            if let title { WidgetEyebrow(title) }
+            content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .padding(size.insets)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .overlay(alignment: .top) { WidgetSign(element: element).offset(y: WidgetEdge.inset - WidgetSign.side / 2) }
         .environment(\.colorScheme, .dark)
         .environment(\.widgetElement, element)
         .widgetGround(element)
     }
 }
 
-/// The element's sign before a widget's eyebrow when there is no app mark, in the element's colour in the look.
+/// The element's sign on the frame's top hairline: small, in the element's colour, on a patch of the ground that
+/// breaks the line (in full colour only: the tinted and clear modes have no ground).
 struct WidgetSign: View {
+    static let side: CGFloat = 12
     let element: PlateElement
     @Environment(\.sharedLook) private var look
+    #if canImport(WidgetKit)
+        @Environment(\.widgetRenderingMode) private var mode
+        private var fullColor: Bool { mode == .fullColor }
+    #else
+        private let fullColor = true
+    #endif
 
     var body: some View {
-        ElementSign(element, size: 13)
+        ElementSign(element, size: Self.side)
             .foregroundStyle(element.ink(in: look).color)
             .accentable()
+            .padding(.horizontal, 4)
+            .background { if fullColor { element.ground(in: look).color } }
             .accessibilityHidden(true)
     }
 }
@@ -359,13 +338,13 @@ public struct WidgetPreview<Content: View>: View {
         ForEach(PlateElement.allCases, id: \.self) { element in
             HStack(spacing: Space.l) {
                 WidgetPreview(.small, element: element) {
-                    WidgetFrame("Up next", element: element, icon: icon, size: .small) {
+                    WidgetFrame("Up next", element: element, size: .small) {
                         Text("Field notes on moss").font(.drawing(size: 12.5, weight: .semibold, design: .serif))
                             .foregroundStyle(PlateInk.bone)
                     }
                 }
                 WidgetPreview(.medium, element: element) {
-                    WidgetFrame("Reading", element: element, icon: icon, size: .medium) {
+                    WidgetFrame("Reading", element: element, size: .medium) {
                         Text("The Glass Orchard").font(.drawing(size: 12.5, weight: .semibold, design: .serif))
                             .foregroundStyle(PlateInk.bone)
                     }
@@ -381,7 +360,7 @@ public struct WidgetPreview<Content: View>: View {
     VStack(spacing: Space.l) {
         ForEach(PlateElement.allCases, id: \.self) { element in
             WidgetPreview(.small, element: element) {
-                WidgetFrame("Up next", element: element, icon: icon, size: .small) {
+                WidgetFrame("Up next", element: element, size: .small) {
                     Text("Field notes on moss").font(.drawing(size: 12.5, weight: .semibold, design: .serif))
                         .foregroundStyle(PlateInk.bone(on: element))
                 }

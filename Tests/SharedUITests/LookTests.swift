@@ -93,14 +93,16 @@ import Testing
         for element in PlateElement.allCases {
             let size = WidgetPlateSize.small
             let view = WidgetPreview(size, element: element) {
-                WidgetFrame("Up next", element: element, icon: Image(systemName: "seal.fill"), size: size) { Color.clear }
+                WidgetFrame("Up next", element: element, size: size) { Color.clear }
             }
             .sharedLook(winter)
             let image = try Render.bitmap(view, size: size.size)
             #expect(image.color(at: CGPoint(x: size.size.width - 30, y: size.size.height - 4)).close(to: element.ground(in: winter)),
                     "\(element)")
-            let x = size.insets.leading + 1.5, y = size.insets.top + ElementMark.widgetSide / 2
-            #expect(image.color(at: CGPoint(x: x, y: y)).close(to: element.ink(in: winter)), "\(element) ring")
+            let mid = size.size.width / 2, signed = stride(from: mid - 6, through: mid + 6, by: 0.5).contains { x in
+                stride(from: 1.0, through: 13, by: 0.5).contains { image.color(at: CGPoint(x: x, y: $0)).close(to: element.ink(in: winter)) }
+            }
+            #expect(signed, "\(element): the winter sign in the winter colour")
         }
     }
 
@@ -118,7 +120,7 @@ import Testing
                             }
                         }
                         WidgetPreview(.small, element: element) {
-                            WidgetFrame("Up next", element: element, icon: Image(systemName: "seal.fill"), size: .small) {
+                            WidgetFrame("Up next", element: element, size: .small) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Field notes on moss").font(.drawing(size: 12.5, weight: .semibold, design: .serif))
                                         .foregroundStyle(look.plate.inks(on: element).text.color)

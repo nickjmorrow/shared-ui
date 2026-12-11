@@ -51,16 +51,23 @@ struct WidgetFrameTests {
         #expect(half.ring == 2 && half.icon > 15)
     }
 
-    @Test func theFrameDrawsAtTheWidgetsSizeWithTheRingInTheElementsColour() throws {
+    @Test func theFrameDrawsAtTheWidgetsSizeWithTheSignAndNoMark() throws {
         for element in PlateElement.allCases {
             for size in WidgetPlateSize.allCases {
                 let image = try Render.bitmap(Sample(element: element, size: size), size: size.size)
                 let width = Int(size.size.width * image.scale), height = Int(size.size.height * image.scale)
                 #expect(image.width == width)
                 #expect(image.height == height)
-                // The ring's left edge, half way down the mark: at the content inset plus half the ring.
-                let x = size.insets.leading + 1.5, y = size.insets.top + ElementMark.widgetSide / 2
-                #expect(image.color(at: CGPoint(x: x, y: y)).close(to: element.ink), "\(element) \(size)")
+                // The element's sign on the top hairline at the centre, in the element's colour.
+                let mid = size.size.width / 2, signed = stride(from: mid - 6, through: mid + 6, by: 0.5).contains { x in
+                    stride(from: 1.0, through: 13, by: 0.5).contains { y in
+                        image.color(at: CGPoint(x: x, y: y)).close(to: element.ink)
+                    }
+                }
+                #expect(signed, "\(element) \(size): no sign at the top centre")
+                // No app mark: where its ring was, the ground or text, never the element's colour.
+                let ring = CGPoint(x: size.insets.leading + 1.5, y: 12 + ElementMark.widgetSide / 2)
+                #expect(!image.color(at: ring).close(to: element.ink), "\(element) \(size): a ring is drawn")
                 // The ground, away from everything.
                 #expect(image.color(at: CGPoint(x: size.size.width - 30, y: size.size.height - 4)).close(to: element.ground))
             }
@@ -84,7 +91,7 @@ struct WidgetFrameTests {
         // by the home screen itself, so this shows the layout without the ground, not the real tint.
         let tinted = HStack(spacing: Space.l) {
             ForEach(PlateElement.allCases, id: \.self) { element in
-                WidgetFrame(Sample(element: element, size: .small).title, element: element, icon: SampleIcon.image(element), size: .small) {
+                WidgetFrame(Sample(element: element, size: .small).title, element: element, size: .small) {
                     Sample(element: element, size: .small).content
                 }
                 .frame(width: 158, height: 158)
@@ -98,7 +105,7 @@ struct WidgetFrameTests {
             .write(to: URL(fileURLWithPath: "\(dir)/widget-frames-tinted.png"))
         // A medium widget with headings of its own: the mark in a column, no title row.
         let column = WidgetPreview(.medium, element: .air) {
-            WidgetFrame(element: .air, icon: SampleIcon.image(.air), size: .medium) {
+            WidgetFrame(element: .air, size: .medium) {
                 HStack(alignment: .top, spacing: Space.l) {
                     VStack(alignment: .leading, spacing: 4) {
                         WidgetEyebrow("Reading")
@@ -137,7 +144,7 @@ struct Sample: View {
 
     var body: some View {
         WidgetPreview(size, element: element) {
-            WidgetFrame(title, element: element, icon: SampleIcon.image(element), size: size) { content }
+            WidgetFrame(title, element: element, size: size) { content }
         }
     }
 

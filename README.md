@@ -37,7 +37,7 @@ It is written for coding agents as much as people: [AGENTS.md](AGENTS.md) is the
 | `Scrubber`, `ScrubberPreview`, `ProgressLine` | A progress bar you drag, with a floating preview while dragging and a VoiceOver step; a 2 to 4 pt read-so-far line |
 | `UndoToast` | A raised floating capsule with one action and an optional X: undo, "Back to page 40" |
 | `FilterChip` | A filter or choice you tap on and off: solid or soft, capsule or rounded, with a count or a trailing symbol, or tinted with a theme extra; wraps at accessibility sizes |
-| `WidgetFrame`, `ElementMark`, `WidgetPreview` | A home-screen widget on its element's plate: the ground, the brass frame, and the app's plate icon in a ring of the element's colour beside the eyebrow (or, with no `icon:`, the element's sign); small, medium and large (`WidgetPlateSize`); tinted and clear home screens |
+| `WidgetFrame`, `WidgetPreview` | A home-screen widget on its element's plate: the ground, the brass frame, the element's sign on the frame's top line, the eyebrow, and the content at full width (no app icon in a widget); small, medium and large (`WidgetPlateSize`); tinted and clear home screens |
 | `PlateElement`, `PlateInk`, `WidgetEyebrow` | The four elements' grounds, colours and signs; the plate's brass, bone and muted ink; a plate's small-capitals heading |
 | `SharedLook`, `ElementSign` | A look: every theme and the plates, from one file in `looks/`; chosen per app at launch (`SharedLook.current`, from the app group so widgets follow); an element's sign as the look draws it (SF Symbols, or the winter forms: ember, sprig, snowflake, ice crystal) |
 | `SectionLabel` | Small-capitals group label with an optional count |

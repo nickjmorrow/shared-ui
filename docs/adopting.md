@@ -278,7 +278,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.9.0 | Forge, Ledger, Stacks (to drop their own loggers for `AppLog`); every app for the shared check (`scripts/check` from `templates/check`) | none: every app moves to it, in a bump-only commit; the shared check goes in apart, with `scripts/sync-check` |
 | 0.10.0 | Every Mac app: `scripts/install-mac` from `templates/install-mac`, and the hardened `install-mac-app` it runs from the pin | iPhone-, Watch- and web-only apps |
 | 0.11.0 | Every app with a home-screen widget (`WidgetFrame`): Ledger, Almanac, Practice, Haunt, Sprig, Stacks, Daily; Forge for its first one; Omen and Tarot once they depend on it | apps with no home-screen widget |
-| 0.12.0 | Apps that want to follow a look (`SharedLook`); apps with `RGB(0x…)` or `RGB(hex: "#…")` in their code (today Hecate 151, Chroma 6, Grimoire 2) fix or list them when they bump, for the new `shared_ui_rgb_literal` rule | the rest: nothing changes on screen until an app sets a look |
+| 0.12.0 | Every app with a home-screen widget: the app icon leaves every widget (`WidgetFrame` ignores `icon:`; drop it, and let content that sat beside the mark's column take the full width); apps that want to follow a look (`SharedLook`); apps with `RGB(0x…)` or `RGB(hex: "#…")` in their code (today Hecate 151, Chroma 6, Grimoire 2) fix or list them when they bump, for the new `shared_ui_rgb_literal` rule | the rest: nothing changes on screen until an app sets a look |
 
 ## Values that differ from the apps' originals
 
@@ -1519,9 +1519,16 @@ What follows the look: every theme (`SharedTheme.appDefault` is found again in t
 element than its app's (Practice's fire and earth widgets) uses `PlateInk.bone(on: .fire)`. `.sharedLook(look)` draws
 one view in another look (a preview, a settings screen showing both).
 
-`WidgetFrame` takes no `icon:` now if you want: `WidgetFrame("Today", element:, size:)` leads the eyebrow with the
-element's sign in its colour instead of the app's plate icon, and `WidgetFrame(element:size:)` draws no heading at all.
-The forms with `icon:` are unchanged.
+**No app icon in a widget.** `WidgetFrame` draws no mark: the element shows by the ground, the frame and the
+element's sign, small on the frame's top hairline at the centre. The eyebrow is the first line and the content has the
+rest of the plate at full width (the eyebrow row was the mark's 46 pt; it is now one line). Per widget:
+1. `WidgetFrame("Today", element: .earth, icon: Image("Plate"), size: .small)` becomes
+   `WidgetFrame("Today", element: .earth, size: .small)`; `WidgetFrame(element:icon:size:)` becomes
+   `WidgetFrame(element:size:)`, and its content now has the whole plate, not the space beside a mark column. The
+   `icon:` forms still compile, deprecated, and ignore the icon.
+2. Give the freed room to the content: more rows or lines on small, full-width rows on medium.
+3. The widget target's `Plate` image set is no longer used; remove it when convenient.
+`ElementMark` stays for Layout's own catalogue, never inside a widget.
 
 The lint has a new rule, `shared_ui_rgb_literal`: an `RGB(0x…)` or `RGB(hex: "#…")` in app code is a colour a reskin
 can't reach. Move it into the app's theme (`looks/standard.json`, as an extra) or, if it is data, read it from the
