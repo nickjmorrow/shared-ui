@@ -38,8 +38,9 @@ Read [AGENTS.md](../AGENTS.md) first. Run the app's `scripts/check` after every 
 ## 1. Add the dependency
 
 `scripts/adopt ../<app>` (from this checkout) does the mechanical part: it adds the newest tag to the app's
-`project.yml` `packages:` (or says the line to add to its `Package.swift`), copies the lint rules in with
-`lint/sync`, and prints what is left: the target dependencies, the check line, the theme, `SharedTheme.appDefault`,
+`project.yml` `packages:` (or says the line to add to its `Package.swift`), puts in `scripts/check` (the shared
+template) with a starting `scripts/check.conf`, and prints what is left: the target dependencies, the check's
+settings, the theme, `SharedTheme.appDefault`,
 and an entry in `scripts/apps.json`. It refuses an app with uncommitted changes or one already on SharedUI. By hand:
 
 In the app's UI package:
@@ -127,26 +128,38 @@ An app whose theme is data (a file the user edits) builds a `SharedTheme` from i
 
 ## 4. Turn on the lint rules for the whole app
 
-From a shared-ui checkout at the version the app depends on:
+Every app's `scripts/check` is this repo's `templates/check`, put in by `scripts/sync-check` (or `scripts/adopt`).
+Never edit it in the app: `scripts/app-versions` shows an edited one as "own". It runs, in order:
 
-```bash
-~/Projects/shared-ui/lint/sync ~/Projects/practice
-```
+1. the app's own non-Swift lint (`web_lint`), then SwiftFormat and SwiftLint `--strict` (a warning fails);
+2. SharedUI's lint rules on `LINT_PATHS`, from the package itself at the revision the app resolves (its
+   `Package.resolved`, else the version its manifest pins), fetched once into `~/Library/Caches/shared-ui`. No copy
+   of the rules lives in the app, so none can drift or be edited;
+3. `--fast` stops here; then the app's non-Swift tests (`web_tests`), `swift test` for each of `TEST_PACKAGES`, and
+   `more_tests`;
+4. `--no-build` and `--swift` stop here; then `build()`, which builds the app. `build_app <project> "<scheme>
+   <destination>"…` builds each unsigned into the app's own DerivedData folder.
 
-That writes `lint/shared-ui/` (the rules, the checker, a `VERSION` with a hash) and an empty `lint/suppressions.allow` in the app. Commit them. Never edit `lint/shared-ui/`: the checker fails when its files don't match the hash. Run `lint/sync` again after moving the app to a newer SharedUI.
-
-In the app's `scripts/check`, after the app's own SwiftLint step and before the `--fast` exit:
+What is the app's own goes in `scripts/check.conf`, for example Forge's:
 
 ```sh
-step "SharedUI lint rules and suppressions"
-lint/shared-ui/shared-ui-lint apple/UI/Sources apple/App
+LINT_PATHS="UI/Sources App/iOS App/Mac App/Shared App/Widgets App/Watch"
+TEST_PACKAGES="Core UI CLI"
+more_tests() {
+    step "MCP server tests (against the release CLI)"
+    swift build --package-path CLI -c release
+    python3 -m unittest discover -s mcp
+}
+build() {
+    scripts/generate-project.sh --quiet
+    build_app App/Forge.xcodeproj "Forge platform=macOS" "ForgeiOS generic/platform=iOS Simulator"
+}
 ```
 
-The paths are the folders the rules cover; test code is skipped. Give the whole app. If that is more findings than one change can fix, give the folders or files already clean and widen the list as screens are fixed; the goal is the whole app.
+`LINT_PATHS` are the folders the rules cover; test code is skipped. Give the whole app. If that is more findings than
+one change can fix, give the folders already clean and widen the list as screens are fixed.
 
-Forge, Coinbox and Ledger copied an older set of rules into `.swiftlint.yml` under `custom_rules`, scoped with `included:`. Delete that block there; `shared-ui-lint` replaces it.
-
-The app's own `.swiftlint.yml` must leave the vendored copy alone: add `lint/shared-ui` to its `excluded:`, and `--exclude lint/shared-ui` to `.swiftformat`.
+Forge, Coinbox and Ledger copied an older set of rules into `.swiftlint.yml` under `custom_rules`, scoped with `included:`. Delete that block there; SharedUI's lint replaces it.
 
 ## 5. Suppressions
 
@@ -194,7 +207,7 @@ Per screen, using the table in AGENTS.md: `Card` or `.cardSurface()`, `Chip`, `S
 
 ## Done means
 
-- `lint/shared-ui/shared-ui-lint` covers every folder of app UI code and passes.
+- `scripts/check` is the shared template, its `LINT_PATHS` cover every folder of app UI code, and it passes.
 - The app has no color values, fixed font sizes or literal radii of its own.
 - `lint/suppressions.allow` holds only entries with a real reason.
 - The app's `CLAUDE.md` tells agents to read SharedUI's AGENTS.md before writing UI.
@@ -207,6 +220,7 @@ Three scripts, run from this checkout; the apps are the folders beside it listed
 |---|---|
 | `scripts/app-versions [app…]` | One row per app: the version its manifests pin (the lowest, if they disagree), its `Package.resolved`, its lint copy, and whether it is behind. `--json` prints `{"sharedUiLatest": tag, "apps": {id: version or "none"}}`, read from the real pins, never typed by hand: each app's version goes to the dashboard as `projects/<id>.sharedUi` |
 | `scripts/update-apps [app…]` | Moves each app to the newest tag (`--to` for another) in every place it pins one (`Package.swift`, `project.yml`, `Package.resolved`), then runs the app's own `scripts/check` (`--fast` for format and lint only). One line per app: before → after, pass or FAIL with the first error and the log's path. A failing app is put back exactly as it was. `--commit` makes one bump-only commit per passing app (the pins and resolved files, nothing else; only with a GitHub no-reply commit email) and pushes it, except in a repo with no `origin`, which is committed only. `--dry-run` lists what it would change |
+| `scripts/sync-check [app…]` | Puts `templates/check` into each app as `scripts/check` (the app's own steps stay in `scripts/check.conf`, which must exist), takes out an old `lint/shared-ui` copy, and runs the new check (`--mode --no-build` to skip the build). An app that fails is put back as it was. `--commit` commits and pushes each that passes (only commits, in a repo with no `origin`) |
 | `scripts/adopt <app folder>` | A new app's first step (see 1 below) |
 
 `update-apps` never touches app code, and skips an app that is busy: uncommitted changes, another branch, or

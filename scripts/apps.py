@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Keeps the apps on SharedUI: which version each is on, moving them to the newest tag, and adopting a new app.
 
-Run through the wrappers: scripts/app-versions, scripts/update-apps, scripts/adopt. Standard library only.
-The apps are listed in scripts/apps.json, each a folder beside this checkout (../<dir>).
+Run through the wrappers: scripts/app-versions, scripts/update-apps, scripts/sync-check, scripts/adopt. Standard
+library only. The apps are listed in scripts/apps.json, each a folder beside this checkout (../<dir>); "root" is the
+folder inside it that holds the app's scripts/check, when that isn't the repo's top.
 """
 import argparse
 import json
@@ -53,7 +54,8 @@ def apps():
     with open(os.path.join(HERE, "apps.json")) as f:
         listed = json.load(f)
     parent = os.path.dirname(ROOT)
-    return [dict(a, path=os.path.join(parent, a["dir"])) for a in listed]
+    return [dict(a, path=os.path.join(parent, a["dir"]), root=os.path.join(parent, a["dir"], a.get("root", "")))
+            for a in listed]
 
 
 def pick(names):
@@ -120,20 +122,27 @@ def resolved_pins(app):
     return pins
 
 
-def lint_version(app):
-    path = os.path.join(app, "lint/shared-ui/VERSION")
+TEMPLATE = os.path.join(ROOT, "templates/check")
+
+
+def check_kind(root):
+    """'template' when the app's scripts/check is this checkout's templates/check, 'old template' when it is an
+    earlier one, 'own' when the app still has a hand-written check, None when it has none."""
+    path = os.path.join(root, "scripts/check")
     if not os.path.exists(path):
         return None
-    m = re.search(r"shared-ui:\s*(\S+)", open(path).read())
-    return m.group(1) if m else None
+    text = open(path).read()
+    if text == open(TEMPLATE).read():
+        return "template"
+    return "old template" if "shared-ui's templates/check" in text else "own"
 
 
-def status(app):
+def status(app, root=None):
     """What an app is on: the lowest version its manifests ask for, or None when it doesn't use SharedUI."""
     manifests = manifest_pins(app)
     resolved = resolved_pins(app)
     version = min((v for _, _, v in manifests), key=vkey) if manifests else None
-    return {"version": version, "manifests": manifests, "resolved": resolved, "lint": lint_version(app)}
+    return {"version": version, "manifests": manifests, "resolved": resolved, "check": check_kind(root or app)}
 
 
 def write_pins(app, version, revision):
@@ -184,15 +193,10 @@ def write_pins(app, version, revision):
     return changed
 
 
-def sync_lint(app, tag):
-    """Runs lint/sync from a checkout of `tag`, so the app's lint copy and VERSION match the version it pins."""
-    tmp = tempfile.mkdtemp(prefix="shared-ui-")
-    try:
-        run(["git", "-C", ROOT, "worktree", "add", "--detach", "-q", tmp, tag])
-        run([os.path.join(tmp, "lint/sync"), app])
-    finally:
-        run(["git", "-C", ROOT, "worktree", "remove", "--force", tmp], check=False)
-        shutil.rmtree(tmp, ignore_errors=True)
+ALLOW_HEADER = ("# Lint and format suppressions this app permits, one per line:\n#   file | directive | reason\n"
+                "# A file the SharedUI rules cannot apply to: file | exclude | reason   (no comment in the code)\n"
+                "# SharedUI's lint fails on any swiftlint:disable or swiftformat:disable in app code that is not listed here,\n"
+                "# and on any line here that is no longer in the code.\n")
 
 
 # Untracked files that mean a chat is mid-change; drafts, build output and agent worktrees don't count.
@@ -207,6 +211,7 @@ def new_files(app):
 
 def revert(app, before_new):
     """Puts the app back as it was: tracked files checked out, files the bump created removed (nothing that was there before)."""
+    git(app, "reset", "-q", check=False)
     git(app, "checkout", "--", ".", check=False)
     for rel in sorted(new_files(app) - before_new):
         path = os.path.join(app, rel)
@@ -256,26 +261,26 @@ def cmd_status(args):
     rows = []
     latest = latest_tag()
     for a in pick(args.apps):
-        s = status(a["path"]) if os.path.isdir(a["path"]) else {"version": None, "manifests": [], "resolved": [], "lint": None}
+        s = status(a["path"], a["root"]) if os.path.isdir(a["path"]) else {"version": None, "manifests": [], "resolved": [], "check": None}
         rows.append((a, s))
     if args.json:
         print(json.dumps({"sharedUiLatest": latest, "apps": {a["id"]: (s["version"] or "none") for a, s in rows}}, indent=2))
         return 0
     print(f"Newest SharedUI: {latest}\n")
-    print(f"{'app':<14} {'pins':<8} {'resolved':<9} {'lint':<8} note")
+    print(f"{'app':<14} {'pins':<8} {'resolved':<9} {'check':<13} note")
     for a, s in rows:
         resolved = ",".join(sorted({v for _, v in s["resolved"] if v})) or "-"
         notes = []
         versions = {v for _, _, v in s["manifests"]}
         if len(versions) > 1:
             notes.append("pins disagree: " + ", ".join(f"{f} {v}" for f, _, v in s["manifests"]))
-        if s["version"] and s["lint"] and s["lint"] != s["version"]:
-            notes.append("lint copy differs")
+        if s["version"] and s["check"] != "template":
+            notes.append("check not synced")
         if not s["version"]:
             notes.append(a.get("note", "not on SharedUI"))
         elif vkey(s["version"]) < vkey(latest):
             notes.append("behind")
-        print(f"{a['id']:<14} {s['version'] or 'none':<8} {resolved:<9} {s['lint'] or '-':<8} {'; '.join(notes)}")
+        print(f"{a['id']:<14} {s['version'] or 'none':<8} {resolved:<9} {s['check'] or '-':<13} {'; '.join(notes)}")
     return 0
 
 
@@ -316,8 +321,8 @@ def cmd_update(args):
         changed = []
         try:
             changed = write_pins(app, target, revision)
-            check = [os.path.join(app, "scripts/check")] + (["--fast"] if args.fast else [])
-            result = run(check, cwd=app, check=False, timeout=args.timeout)
+            check = [os.path.join(a["root"], "scripts/check")] + (["--fast"] if args.fast else [])
+            result = run(check, cwd=a["root"], check=False, timeout=args.timeout)
             log, ok = (result.stdout or "") + (result.stderr or ""), result.returncode == 0
         except subprocess.TimeoutExpired:
             log, ok = f"scripts/check took over {args.timeout} s", False
@@ -363,6 +368,77 @@ def cmd_update(args):
     return 1 if failed else 0
 
 
+def commit_and_push(app, paths, message):
+    """Commits `paths` (and nothing else staged) and pushes when the repo has an origin. Returns a line's tail."""
+    git(app, "add", "-A", "--", *paths)
+    git(app, "commit", "-q", "-m", message)
+    tail = f"committed {git(app, 'rev-parse', '--short', 'HEAD')}"
+    if not has_origin(app):
+        return tail + "; not pushed: a local-only repo"
+    push = run(["git", "-C", app, "push", "-q", "origin", "main"], check=False)
+    return tail if push.returncode == 0 else tail + f"; PUSH FAILED: {push.stderr.strip()[:120]}"
+
+
+def cmd_sync_check(args):
+    """Puts templates/check into each app as scripts/check (its own steps stay in scripts/check.conf), takes out the
+    old copied lint folder, runs the new check, and with --commit commits each app that passes."""
+    template = open(TEMPLATE).read()
+    failed = False
+    for a in pick(args.apps):
+        app, root, name = a["path"], a["root"], a["id"]
+        rel_root = os.path.relpath(root, app)
+        prefix = "" if rel_root == "." else rel_root + "/"
+        if not os.path.isdir(app) or not status(app)["version"]:
+            print(f"{name:<14} skipped: not on SharedUI")
+            continue
+        old_lint = [f for f in git(app, "ls-files", "--", f"{prefix}lint/shared-ui").splitlines() if f]
+        if check_kind(root) == "template" and not old_lint:
+            print(f"{name:<14} already synced")
+            continue
+        why = f"on hold: {a['hold']}" if a.get("hold") else busy(app)
+        if why:
+            print(f"{name:<14} skipped, {why}")
+            continue
+        if not os.path.exists(os.path.join(root, "scripts/check.conf")):
+            failed = True
+            print(f"{name:<14} needs {prefix}scripts/check.conf first (its own steps; see templates/check's header)")
+            continue
+        if args.dry_run:
+            print(f"{name:<14} would replace {prefix}scripts/check, remove {len(old_lint)} copied lint file(s), run it")
+            continue
+        before_new = new_files(app)
+        open(os.path.join(root, "scripts/check"), "w").write(template)
+        os.chmod(os.path.join(root, "scripts/check"), 0o755)
+        if old_lint:
+            git(app, "rm", "-r", "-q", "--", f"{prefix}lint/shared-ui")
+        allow = os.path.join(root, "lint/suppressions.allow")
+        if not os.path.exists(allow):
+            os.makedirs(os.path.dirname(allow), exist_ok=True)
+            open(allow, "w").write(ALLOW_HEADER)
+        try:
+            result = run([os.path.join(root, "scripts/check")] + ([args.mode] if args.mode else []), cwd=root,
+                         check=False, timeout=args.timeout)
+            log, ok = (result.stdout or "") + (result.stderr or ""), result.returncode == 0
+        except subprocess.TimeoutExpired:
+            log, ok = f"scripts/check took over {args.timeout} s", False
+        logfile = os.path.join(tempfile.gettempdir(), f"sync-check-{name}.log")
+        open(logfile, "w").write(log)
+        if not ok:
+            failed = True
+            revert(app, before_new)
+            print(f"{name:<14} FAIL (put back; check.conf kept): {first_error(log)}  [log: {logfile}]")
+            continue
+        line = f"{name:<14} pass"
+        if args.commit:
+            line += "; " + commit_and_push(app, [f"{prefix}scripts/check", f"{prefix}scripts/check.conf",
+                                                f"{prefix}lint"],
+                                           "scripts/check is shared-ui's templates/check, its own steps in scripts/check.conf; "
+                                           "SharedUI's lint runs from the package at the pinned revision, not a copy")
+            git(app, "checkout", "--", ".", check=False)
+        print(line)
+    return 1 if failed else 0
+
+
 def cmd_adopt(args):
     app = os.path.abspath(os.path.expanduser(args.path))
     if not os.path.isdir(os.path.join(app, ".git")):
@@ -393,10 +469,21 @@ def cmd_adopt(args):
         todo.append(f'in {manifests[0]}, add .package(url: "{URL}", from: "{target}") and .product(name: "SharedUI", package: "shared-ui") to the UI target')
     else:
         todo.append(f"add the package in Xcode (File > Add Package Dependencies…, {URL}, from {target}) to every target that draws UI")
-    sync_lint(app, target)
-    done.append("lint/shared-ui (the checker and its rules) and lint/suppressions.allow")
+    os.makedirs(os.path.join(app, "scripts"), exist_ok=True)
+    shutil.copy(TEMPLATE, os.path.join(app, "scripts/check"))
+    os.chmod(os.path.join(app, "scripts/check"), 0o755)
+    conf = os.path.join(app, "scripts/check.conf")
+    if not os.path.exists(conf):
+        open(conf, "w").write("# This app's own parts of scripts/check (shared-ui's templates/check says what each is).\n"
+                              "LINT_PATHS=\"UI/Sources App\"\nTEST_PACKAGES=\"UI\"\n"
+                              "build() {\n    echo \"scripts/check.conf: write build()\"; exit 1\n}\n")
+    allow = os.path.join(app, "lint/suppressions.allow")
+    if not os.path.exists(allow):
+        os.makedirs(os.path.dirname(allow), exist_ok=True)
+        open(allow, "w").write(ALLOW_HEADER)
+    done.append("scripts/check (shared-ui's template), a starting scripts/check.conf and lint/suppressions.allow")
     todo += [
-        "add `lint/shared-ui/shared-ui-lint <source folders>` to the app's scripts/check, and `lint/shared-ui` to .swiftlint.yml's excluded",
+        "in scripts/check.conf, set LINT_PATHS and TEST_PACKAGES and write build() (and web_lint, web_tests, more_tests if it has them)",
         "add the app's theme to shared-ui (Sources/SharedUI/Tokens/Themes.swift) from its current colors, and release it",
         "set the default theme once at launch in the app, widget and extensions: SharedTheme.appDefault = .<app>; and .sharedTheme(.<app>) on the root view",
         "add the app to shared-ui's scripts/apps.json so scripts/app-versions and scripts/update-apps see it",
@@ -420,10 +507,16 @@ def main():
     p.add_argument("--fast", action="store_true", help="run scripts/check --fast instead of the full check")
     p.add_argument("--commit", action="store_true", help="commit and push each app that passes")
     p.add_argument("--timeout", type=int, default=1800, help="seconds one app's check may take")
+    p = sub.add_parser("sync-check", help="put templates/check into apps as scripts/check and run it")
+    p.add_argument("apps", nargs="*")
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--mode", help="run the new check with this option (--no-build, say) instead of in full")
+    p.add_argument("--commit", action="store_true", help="commit and push each app whose new check passes")
+    p.add_argument("--timeout", type=int, default=1800, help="seconds one app's check may take")
     p = sub.add_parser("adopt", help="put a new app on SharedUI: the package pin and the lint files")
     p.add_argument("path")
     args = parser.parse_args()
-    return {"status": cmd_status, "update": cmd_update, "adopt": cmd_adopt}[args.cmd](args)
+    return {"status": cmd_status, "update": cmd_update, "sync-check": cmd_sync_check, "adopt": cmd_adopt}[args.cmd](args)
 
 
 if __name__ == "__main__":

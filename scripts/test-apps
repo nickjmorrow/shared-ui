@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Tests scripts/apps.py's update on throwaway apps: a bump commits only the pins and resolved files, a repo with no
-origin is committed but not pushed, and a failing check puts the app back. Run by scripts/check."""
+"""Tests scripts/apps.py on throwaway apps. update: a bump commits only the pins and resolved files, a repo with no
+origin is committed but not pushed, and a failing check puts the app back. sync-check: the app's scripts/check becomes
+templates/check, the copied lint folder goes, and an app whose new check fails is put back. Run by scripts/check."""
 import os
 import subprocess
 import sys
@@ -50,7 +51,7 @@ def make_app(parent, name, check_body, origin=False):
 
 class UpdateTests(unittest.TestCase):
     def update(self, app):
-        A.apps = lambda: [{"id": os.path.basename(app), "dir": os.path.basename(app), "path": app}]
+        A.apps = lambda: [{"id": os.path.basename(app), "dir": os.path.basename(app), "path": app, "root": app}]
         args = SimpleNamespace(apps=[], to=NEW, dry_run=False, fast=False, commit=True, timeout=60)
         return A.cmd_update(args)
 
@@ -79,6 +80,53 @@ class UpdateTests(unittest.TestCase):
             self.assertEqual(self.update(app), 1)
             self.assertEqual(sh(app, "git", "rev-parse", "HEAD"), head)
             self.assertEqual(sh(app, "git", "status", "--porcelain"), "")
+
+
+class SyncCheckTests(unittest.TestCase):
+    def sync(self, app, cache):
+        A.apps = lambda: [{"id": os.path.basename(app), "dir": os.path.basename(app), "path": app, "root": app}]
+        os.environ["SHARED_UI_CACHE"] = cache
+        try:
+            return A.cmd_sync_check(SimpleNamespace(apps=[], dry_run=False, mode=None, commit=True, timeout=120))
+        finally:
+            del os.environ["SHARED_UI_CACHE"]
+
+    def app_with_old_lint(self, tmp, build):
+        app = make_app(tmp, "synced", "exit 0")
+        os.makedirs(os.path.join(app, "lint/shared-ui"))
+        open(os.path.join(app, "lint/shared-ui/VERSION"), "w").write("shared-ui: 0.8.0\n")
+        os.makedirs(os.path.join(app, "Sources"))
+        open(os.path.join(app, "Sources/View.swift"), "w").write("let value = 1\n")
+        open(os.path.join(app, ".swiftformat"), "w").write("--exclude UI\n")  # the fixture's Package.swift
+        open(os.path.join(app, ".swiftlint.yml"), "w").write("excluded: [UI]\n")
+        sh(app, "git", "add", "-A")
+        sh(app, "git", "commit", "-q", "-m", "old lint copy")
+        open(os.path.join(app, "scripts/check.conf"), "w").write(f'LINT_PATHS="Sources"\nbuild() {{ {build}; }}\n')
+        cache = os.path.join(tmp, "cache")
+        os.makedirs(cache)
+        os.symlink(A.ROOT, os.path.join(cache, "0" * 40))  # the revision make_app's Package.resolved pins
+        return app, cache
+
+    def test_a_synced_app_runs_the_template_and_drops_the_copy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app, cache = self.app_with_old_lint(tmp, ":")
+            self.assertEqual(self.sync(app, cache), 0)
+            self.assertEqual(open(os.path.join(app, "scripts/check")).read(), open(A.TEMPLATE).read())
+            self.assertFalse(os.path.exists(os.path.join(app, "lint/shared-ui")))
+            files = sh(app, "git", "show", "--name-only", "--format=", "HEAD").split()
+            self.assertIn("scripts/check.conf", files)
+            self.assertIn("lint/shared-ui/VERSION", files)
+            self.assertEqual(A.check_kind(app), "template")
+
+    def test_an_app_whose_new_check_fails_is_put_back(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app, cache = self.app_with_old_lint(tmp, "exit 1")
+            head = sh(app, "git", "rev-parse", "HEAD")
+            self.assertEqual(self.sync(app, cache), 1)
+            self.assertEqual(sh(app, "git", "rev-parse", "HEAD"), head)
+            self.assertTrue(os.path.exists(os.path.join(app, "lint/shared-ui/VERSION")))
+            self.assertEqual(open(os.path.join(app, "scripts/check")).read(), "#!/bin/sh\nexit 0\n")
+            self.assertTrue(os.path.exists(os.path.join(app, "scripts/check.conf")))
 
 
 if __name__ == "__main__":

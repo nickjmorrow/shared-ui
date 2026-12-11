@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Tests templates/check in a throwaway app: it reads scripts/check.conf, runs SharedUI's lint from the package at the
+pinned revision (a cache entry pointing at this checkout), runs the build, and fails on a missing build or a lint
+finding. Run by scripts/check."""
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PIN = "1" * 40
+
+
+def sh(cwd, *args):
+    return subprocess.run(args, cwd=cwd, check=True, capture_output=True, text=True).stdout
+
+
+class TemplateTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.cache = os.path.join(self.tmp, "cache")
+        os.makedirs(self.cache)
+        os.symlink(ROOT, os.path.join(self.cache, PIN))
+        self.app = os.path.join(self.tmp, "app")
+        os.makedirs(os.path.join(self.app, "scripts"))
+        os.makedirs(os.path.join(self.app, "Sources"))
+        shutil.copy(os.path.join(ROOT, "templates/check"), os.path.join(self.app, "scripts/check"))
+        open(os.path.join(self.app, "Package.resolved"), "w").write(
+            '{"pins": [{"identity": "shared-ui", "state": {"revision": "%s", "version": "9.9.9"}}], "version": 3}\n' % PIN)
+        open(os.path.join(self.app, "Sources/View.swift"), "w").write("let value = 1\n")
+        os.makedirs(os.path.join(self.app, "lint"))
+        open(os.path.join(self.app, "lint/suppressions.allow"), "w").write("# none\n")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def run_check(self, conf, *args):
+        open(os.path.join(self.app, "scripts/check.conf"), "w").write(conf)
+        sh(self.app, "git", "init", "-q")
+        sh(self.app, "git", "add", "-A")
+        env = dict(os.environ, SHARED_UI_CACHE=self.cache)
+        return subprocess.run([os.path.join(self.app, "scripts/check"), *args], cwd=self.app, env=env,
+                              capture_output=True, text=True)
+
+    def test_it_lints_from_the_pinned_package_and_builds(self):
+        r = self.run_check('LINT_PATHS="Sources"\nbuild() { echo built > built.txt; }\n')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(f"SharedUI's rules at {PIN}", r.stdout)
+        self.assertTrue(os.path.exists(os.path.join(self.app, "built.txt")))
+
+    def test_no_build_and_fast_skip_the_build(self):
+        for mode in ["--no-build", "--fast"]:
+            r = self.run_check('LINT_PATHS="Sources"\nbuild() { echo built > built.txt; }\n', mode)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertFalse(os.path.exists(os.path.join(self.app, "built.txt")))
+
+    def test_a_conf_without_build_fails(self):
+        r = self.run_check('LINT_PATHS="Sources"\n')
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("must define build()", r.stdout)
+
+    def test_a_sharedui_finding_fails(self):
+        open(os.path.join(self.app, "Sources/Bad.swift"), "w").write(
+            "import SwiftUI\n\nlet label = Text(\"Hi\").font(.system(size: 13))\n")
+        r = self.run_check('LINT_PATHS="Sources"\nbuild() { :; }\n')
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("shared_ui_", r.stdout + r.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)
