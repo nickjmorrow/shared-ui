@@ -60,8 +60,35 @@ import Testing
         #expect(winter.plate.inks(on: .water).line == winter.plate.line)
         // The air frost keeps a hue of its own beside the silver line work.
         #expect(PlateElement.air.ink(in: winter) != winter.plate.line)
-        // App screens keep their colours: only plate extras change.
-        #expect(winter.theme("forge").dark == standard.theme("forge").dark)
+    }
+
+    /// Winter cools every app's screens: backgrounds, cards, lines and text inks turn toward blue at the same
+    /// lightness (one already cold, like Midnight Sun's navy, is kept); each app keeps its accent and its status
+    /// colours, and reads as well as it did.
+    @Test func winterCoolsTheScreensAndKeepsTheAccents() throws {
+        let winter = try #require(SharedLook.named(.winter)), standard = SharedLook.standard
+        for key in standard.order {
+            let pairs: [(Swatch, Swatch)] = [(winter.theme(key).dark, standard.theme(key).dark)]
+                + [winter.theme(key).light.flatMap { w in standard.theme(key).light.map { (w, $0) } }].compactMap { $0 }
+            for (w, s) in pairs {
+                #expect(w.accent == s.accent && w.onAccent == s.onAccent && w.danger == s.danger && w.done == s.done, "\(key)")
+                #expect(s.background.isCool || w.background != s.background, "\(key) kept a warm background")
+                #expect(w.background.isCool && w.card.isCool && w.line.isCool, "\(key) surfaces are not cool")
+                #expect(abs(w.background.luminance - s.background.luminance) < 0.05, "\(key) background changed lightness")
+                #expect(w.text.contrast(with: w.background) >= min(7, s.text.contrast(with: s.background) * 0.95), "\(key) text")
+                #expect(w.dim.contrast(with: w.card) >= min(4.5, s.dim.contrast(with: s.card) * 0.95), "\(key) dim")
+            }
+        }
+    }
+
+    @Test func winterTurnsTheWarmScreensAndKeepsTheColdOnes() throws {
+        let winter = try #require(SharedLook.named(.winter)), standard = SharedLook.standard
+        for key in ["forge", "ledger", "almanac", "stacks", "cauldron"] {
+            #expect(winter.theme(key).dark.background != standard.theme(key).dark.background, "\(key)")
+            #expect(!standard.theme(key).dark.background.isCool && winter.theme(key).dark.background.isCool, "\(key)")
+        }
+        #expect(winter.theme("midnightSun").dark.background == standard.theme("midnightSun").dark.background)
+        #expect(winter.theme("practice").dark.card == standard.theme("practice").dark.card)
     }
 
     @Test func aThemeIsFoundInAnotherLookByName() throws {
@@ -139,4 +166,9 @@ import Testing
         try Render.png(sheet, size: CGSize(width: 2 * 158 + 3 * 16, height: 4 * 158 + 5 * 16))
             .write(to: URL(fileURLWithPath: "\(dir)/widget-frames-looks.png"))
     }
+}
+
+private extension RGB {
+    /// Blue outweighs red: the colour leans cold.
+    var isCool: Bool { blue > red }
 }

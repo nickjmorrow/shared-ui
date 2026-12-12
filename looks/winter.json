@@ -1,7 +1,13 @@
 {
-  "_note": "Early winter: colder element grounds and colours (cranberry fire, snowy spruce, lilac frost, glacier ice), silver line work and snow text, the elements' winter signs (ember, evergreen sprig, snowflake, ice crystal), six snow sparkles on the plate icons' fine stipple rings. Earth keeps brass and cream: under silver it turns grey and reads as air. Vermilion stays the one warm spark. App screens keep their own colours; only the plates change.",
+  "_note": "Early winter: colder element grounds and colours (cranberry fire, snowy spruce, lilac frost, glacier ice), silver line work and snow text, the elements' winter signs (ember, evergreen sprig, snowflake, ice crystal), six snow sparkles on the plate icons' fine stipple rings. Earth keeps brass and cream: under silver it turns grey and reads as air. Vermilion stays the one warm spark. App screens turn cold at the same lightness: snow-white and slate grounds, blue-grey lines, ink-blue text (\"screens\"); each app keeps its accent and status colours.",
   "extends": "standard",
   "name": "Early winter",
+  "screens": {
+    "hue": 245,
+    "chroma": {"surface": [0.008, 0.016], "line": [0.014, 0.022], "ink": [0.025, 0.014]},
+    "floor": {"surface": [0, 0.13], "ink": [0.2, 0]},
+    "ceiling": {"surface": [0.99, 1], "ink": [1, 0.97]}
+  },
   "plate": {
     "elements": {
       "fire": {"ground": "#241018", "ink": "#c2536e"},

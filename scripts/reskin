@@ -9,6 +9,10 @@ names one in "extends" and sets only what changes:
   "plate":       the plates' values (merged into the base's)
   "themes":      per-theme values, by key (forge, ledger…), merged last
   "icons":       how plates.py draws the plate icons (sparkles, line weights; see dotfiles winter.py)
+  "screens":     turn every app's neutrals (backgrounds, cards, lines, text inks) to one hue at the same lightness:
+                 {"hue": 245, "chroma": {"surface": [light, dark], "line": [..], "ink": [..]}} (OKLCH hue in degrees,
+                 chroma 0 to about 0.03), "floor" and "ceiling": {"surface": [light, dark], "ink": [..]} the least and most OKLab lightness;
+                 accents and status colours are kept
 
 Each theme's plate extras (plateInk, brass, bone, plateMuted, ember, sage, lavender, moon; "plateExtras" in the
 standard look) follow the plate of that theme's element, so a new plate palette reaches every app's widgets.
@@ -68,6 +72,68 @@ def recolor(value, swaps):
     return value
 
 
+SURFACES = ("background", "bar", "card", "field", "raised")
+ROLES = {**{k: "surface" for k in SURFACES}, "line": "line", "text": "ink", "dim": "ink", "faint": "ink"}
+
+
+def _lin(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _srgb(c):
+    return 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+
+
+def oklch(hex_):
+    r, g, b = (_lin(int(hex_[i:i + 2], 16) / 255) for i in (1, 3, 5))
+    l, m, s = ((0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3),
+               (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3),
+               (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3))
+    return 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, (
+        1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s)
+
+
+def from_oklab(L, a, b):
+    l, m, s = ((L + 0.3963377774 * a + 0.2158037573 * b) ** 3, (L - 0.1055613458 * a - 0.0638541728 * b) ** 3,
+               (L - 0.0894841775 * a - 1.2914855480 * b) ** 3)
+    rgb = (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+           -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+           -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+    return [_srgb(c) for c in rgb]
+
+
+def tint(hex_, hue, chroma, floor=0.0, ceiling=1.0):
+    """hex_ at the same OKLab lightness (between floor and ceiling), turned to hue (a colour already cold is kept); chroma cut a step at a time to stay in sRGB."""
+    import math
+    L, (a0, b0) = oklch(hex_)
+    # A colour already cold (Midnight Sun's navy, Practice's violet) is winter enough: it keeps its own hue.
+    if math.hypot(a0, b0) >= chroma and 200 <= math.degrees(math.atan2(b0, a0)) % 360 <= 310 and floor <= L <= ceiling:
+        return hex_.lower()
+    L = min(max(L, floor), ceiling)
+    while True:
+        rgb = from_oklab(L, chroma * math.cos(math.radians(hue)), chroma * math.sin(math.radians(hue)))
+        if all(-1e-6 <= c <= 1 + 1e-6 for c in rgb) or chroma < 1e-4:
+            return "#" + "".join(f"{round(min(1, max(0, c)) * 255):02x}" for c in rgb)
+        chroma *= 0.9
+
+
+def screens(themes, rule):
+    """Every theme's neutrals at the rule's hue and chroma (light and dark), lightness kept."""
+    hue, chroma = rule["hue"], rule["chroma"]
+    for theme in themes.values():
+        for i, mode in enumerate(("light", "dark")):
+            swatch = theme.get(mode)
+            if not swatch:
+                continue
+            for key, role in ROLES.items():
+                if key in swatch:
+                    # Pure black and white have no hue to turn: grounds and text stop short of them.
+                    floor = rule.get("floor", {}).get(role, [0, 0])[i]
+                    ceiling = rule.get("ceiling", {}).get(role, [1, 1])[i]
+                    swatch[key] = tint(swatch[key], hue, chroma[role][i], floor, ceiling)
+    return themes
+
+
 def plate_role(plate, element, role):
     """A plate value by role: ground, ink, line, text, muted, eyebrow, accent, or "<element>.ink"."""
     if "." in role:
@@ -109,6 +175,8 @@ def resolve(name, seen=()):
             for extra, role in extras_map.items():
                 if extra in extras:
                     extras[extra] = {**extras[extra], "dark": plate_role(plate, element, role)}
+        if "screens" in raw:
+            themes = screens(themes, raw["screens"])
         themes = merge(themes, raw.get("themes", {}))
         order = base["order"] + sorted(k for k in themes if k not in base["order"])
         look = {"name": raw.get("name", name), "order": order, "themes": themes, "plate": plate,

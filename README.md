@@ -53,8 +53,8 @@ Every component has a `#Preview`. Tests check every theme's contrast for each te
 
 Every colour, font and plate value of every app is in one look file: `looks/standard.json` is today's. A new look is
 another file that names a base (`"extends": "standard"`) and sets only what changes: a colour swap across everything
-(`recolor`), the plates (element grounds and colours, line and text inks, accent, signs), any theme's values, and how
-the plate icons are drawn. [looks/winter.json](looks/winter.json) is the first.
+(`recolor`), the plates (element grounds and colours, line and text inks, accent, signs), every app's neutrals turned to
+one hue at the same lightness (`screens`), any theme's values, and how the plate icons are drawn. [looks/winter.json](looks/winter.json) is the first.
 
 ```sh
 scripts/reskin winter          # resolve the looks, redraw every plate icon in winter, list what changed

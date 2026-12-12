@@ -1506,7 +1506,10 @@ the same: `SharedTheme.ledger`, `PlateElement.ground`, `PlateInk.brass` still gi
 nothing on screen.
 
 A look is a reskin of everything: `looks/winter.json` is the first (colder plates, silver line work, snow text, the
-winter signs, vermilion kept as the one warm spark; earth keeps brass and cream, and app screens keep their colours).
+winter signs, vermilion kept as the one warm spark; earth keeps brass and cream). Its screens turn cold at the same
+lightness: warm and grey grounds, cards, lines and text inks move to a snow-white or slate blue, while each app keeps its
+accent and status colours; a theme already cold (Midnight Sun, Coinbox, Practice, Daily) stays as it is. Not yet in a
+release: an app on 0.12.0 sees winter's plates, not its screens.
 To follow the look:
 1. First in the app's `init()` and in the widget bundle's `init()`, before `SharedTheme.appDefault`:
    `SharedLook.current = SharedLook(appGroup: "<the app group>")`.
