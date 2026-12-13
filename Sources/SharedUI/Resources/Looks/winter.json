@@ -33,12 +33,12 @@
         "ink": "#b9c6ec"
       },
       "earth": {
-        "eyebrow": "#c9a85c",
+        "eyebrow": "#bdc6b6",
         "ground": "#0d1f22",
         "ink": "#6fa69a",
-        "line": "#c9a85c",
-        "muted": "#8d8a80",
-        "text": "#e8dcc0"
+        "line": "#a9b4a2",
+        "muted": "#8a948c",
+        "text": "#ecefe4"
       },
       "fire": {
         "ground": "#241018",
@@ -952,13 +952,13 @@
       },
       "extras": {
         "bone": {
-          "dark": "#e8dcc0",
+          "dark": "#ecefe4",
           "isSurface": false,
           "on": "plateInk",
           "opacity": 1
         },
         "brass": {
-          "dark": "#c9a85c",
+          "dark": "#a9b4a2",
           "isSurface": false,
           "on": "plateInk",
           "opacity": 1
@@ -969,7 +969,7 @@
           "opacity": 1
         },
         "plateMuted": {
-          "dark": "#8d8a80",
+          "dark": "#8a948c",
           "isSurface": false,
           "on": "plateInk",
           "opacity": 1
@@ -1265,13 +1265,13 @@
       },
       "extras": {
         "bone": {
-          "dark": "#e8dcc0",
+          "dark": "#ecefe4",
           "isSurface": false,
           "on": "plateInk",
           "opacity": 1
         },
         "brass": {
-          "dark": "#c9a85c",
+          "dark": "#a9b4a2",
           "isSurface": false,
           "on": "plateInk",
           "opacity": 1
@@ -1294,7 +1294,7 @@
           "opacity": 1
         },
         "plateMuted": {
-          "dark": "#8d8a80",
+          "dark": "#8a948c",
           "isSurface": false,
           "on": "plateInk",
           "opacity": 1
