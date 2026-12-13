@@ -70,6 +70,10 @@ app follows a look without a rebuild: `SharedLook.current = SharedLook(appGroup:
 The consumer lint keeps colours from creeping back into apps: `shared_ui_color_literal`, `shared_ui_named_color` and
 `shared_ui_rgb_literal` in Swift, `--web` for CSS and scripts.
 
+**Winter is for the icons only** (his decision, 2026-12-13): the winter colours go on the plate icons (app icons, Mac
+icons, iPhone bookmark images). The apps' and projects' own UI stays in the standard look: don't switch an app's
+`SharedLook` to winter or roll its `screens` and theme values out to app screens or widgets.
+
 ## Adding it to an app
 
 [docs/adopting.md](docs/adopting.md) is the full recipe. In short:
