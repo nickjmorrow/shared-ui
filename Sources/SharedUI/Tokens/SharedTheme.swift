@@ -220,12 +220,16 @@ public struct SharedTheme: Sendable, Hashable, Codable {
     public var ambient: Ambient?
     /// How the theme draws menu chips, dropdowns, the filter bar, sort menus, segmented controls and table chrome.
     public var controls: ControlLook
+    /// The smallest base size a text role takes under this theme, in points; nil keeps the platform's sizes. Hecate's
+    /// 11 lifts the Mac's 10 pt footnote, caption, fine and label roles. Dynamic Type and the app's text scale still
+    /// apply on top.
+    public var textFloor: CGFloat?
 
     public init(name: String, dark: Swatch, light: Swatch? = nil, titleDesign: TitleDesign = .standard,
                 figureDesign: TitleDesign = .standard, extras: [String: Extra] = [:], titleFace: TitleFace? = nil,
                 systemRoles: Set<ColorRole> = [], cardStyle: CardStyle = .flat, lightCardStyle: CardStyle? = nil,
                 band: BandTint? = nil, lightBand: BandTint? = nil, glass: Glass? = nil, ambient: Ambient? = nil,
-                controls: ControlLook = .standard) {
+                controls: ControlLook = .standard, textFloor: CGFloat? = nil) {
         self.name = name
         self.dark = dark
         self.light = light
@@ -241,6 +245,7 @@ public struct SharedTheme: Sendable, Hashable, Codable {
         self.glass = glass
         self.ambient = ambient
         self.controls = controls
+        self.textFloor = textFloor
     }
 
     /// What `ThemeOverlay.band` draws in an appearance: the theme's own tint, or its line color at 45%.

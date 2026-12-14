@@ -85,13 +85,17 @@ struct ThemeContrastTests {
     }
 
     @Test func surfacesGetLighterInDarkMode() {
-        // The screen ground and the bars may go either way (Ledger's sidebar sits darker than its content);
-        // both sit below cards, and cards < fields < raised < lines.
+        // The screen ground sits below cards, and cards < fields < raised < lines. The bars may go either way:
+        // Ledger's sidebar sits darker than its content, Hecate's lighter (cards never sit on it); a bar above the
+        // cards still reads text at 7:1 and dim at 4.5:1.
         for theme in SharedTheme.all {
             let d = theme.dark
             let order = [d.card, d.field, d.raised, d.line].map(\.luminance)
             #expect(order == order.sorted(), "\(theme.name): surfaces should go card < field < raised < line")
-            #expect(max(d.background.luminance, d.bar.luminance) < d.card.luminance, "\(theme.name): background and bar sit below card")
+            #expect(d.background.luminance < d.card.luminance, "\(theme.name): background sits below card")
+            if d.bar.luminance >= d.card.luminance {
+                #expect(d.text.contrast(with: d.bar) >= 7 && d.dim.contrast(with: d.bar) >= 4.5, "\(theme.name): text on a light bar")
+            }
         }
     }
 
@@ -289,7 +293,7 @@ struct SharedThemeTests {
 
     /// A role's text on its own soft fill over a card stays readable at every strength: a callout's title, a mark.
     @Test func rolesReadOnTheirSoftTints() {
-        #expect(SoftTint.allCases.map(\.opacity) == [0.12, 0.16, 0.18])
+        #expect(SoftTint.allCases.map(\.opacity) == [0.12, 0.16, 0.18, 0.35])
         #expect(SoftTint.mark.opacity == ThemeOverlay.selection.opacity)
         #expect(ThemeColor.warning.soft() == ThemeColor.warning.soft(.callout))
         #expect(ThemeColor.warning.soft().tint == .callout && ThemeColor.done.soft(.mark).role == .done)

@@ -153,7 +153,18 @@ struct RoleFont: ViewModifier {
                   baseSize: role.isFixedBase ? role.baseSize : nil)
     }
 
-    private var size: CGFloat { (fixedBase ?? style.baseSize(in: density)) * growth / 100 * scale }
+    /// The size at the default text size: the role's own base, else its style's under the density, never under the
+    /// theme's text floor.
+    static func base(_ style: Font.TextStyle, fixed: CGFloat?, density: TextDensity, floor: CGFloat?) -> CGFloat {
+        max(fixed ?? style.baseSize(in: density), floor ?? 0)
+    }
+
+    private var base: CGFloat { Self.base(style, fixed: fixedBase, density: density, floor: theme.textFloor) }
+
+    /// true when the theme's floor lifts this role above its style's size, so the font needs an explicit size.
+    private var isFloored: Bool { base > (fixedBase ?? style.baseSize(in: density)) }
+
+    private var size: CGFloat { base * growth / 100 * scale }
 
     private var font: Font {
         if family == .title, let face = theme.titleFace {
@@ -164,7 +175,9 @@ struct RoleFont: ViewModifier {
         case .title: theme.titleDesign.font
         case .figure: theme.figureDesign.font
         }
-        if fixedBase != nil || scale != 1 || density != .standard { return .system(size: size, weight: weight, design: design) }
+        if fixedBase != nil || scale != 1 || density != .standard || isFloored {
+            return .system(size: size, weight: weight, design: design)
+        }
         return .system(style, design: design, weight: weight)
     }
 

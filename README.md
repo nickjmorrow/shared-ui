@@ -10,12 +10,13 @@ It is written for coding agents as much as people: [AGENTS.md](AGENTS.md) is the
 
 | | |
 | --- | --- |
-| `SharedTheme` | An app's look: `dark` and optional `light` `Swatch`es, a title design or named title face, and a figure design. Themes: `.midnightSun`, `.forge`, `.coinbox`, `.ledger`, `.grimoire`, `.practice`, `.almanac`, `.omen`, `.sprig`, `.tend`, `.haunt`, `.cauldron`, `.stacks`; seven have light and dark. All color values live in the look files: `looks/standard.json` is today's look (see Reskinning, below). |
+| `SharedTheme` | An app's look: `dark` and optional `light` `Swatch`es, a title design or named title face, and a figure design. Themes: `.midnightSun`, `.forge`, `.coinbox`, `.ledger`, `.grimoire`, `.practice`, `.almanac`, `.omen`, `.sprig`, `.tend`, `.haunt`, `.cauldron`, `.stacks`; nine have light and dark. All color values live in the look files: `looks/standard.json` is today's look (see Reskinning, below). |
 | `SharedTheme.system(name:dark:light:)` | A theme for an app that keeps the system look: grounds, separators and labels are the platform's semantic colors (they follow Increase Contrast), the app supplies its accent. `.sprig`, `.tend` and `.haunt` are built on it |
 | `ThemeColor` | A color role resolved against the theme and appearance: `ThemeColor.text`, `.dim`, `.card`, `.accent`, `.warning`… |
 | `ThemeExtra` | One of a theme's own colors beyond the roles (`extras`): a kind tint, a highlight, a chart stop, a widget plate (`plateInk`, `brass`, `bone`…); an extra can be see-through |
 | `ThemeOverlay` | The see-through fills: `.selection`, `.scrim`, `.shadow`, `.lift` |
-| `ThemeColor.<role>.soft(_:)`, `SoftTint` | A role as a soft fill behind its own text: callout 12%, chip 16%, mark 18% |
+| `ThemeColor.<role>.soft(_:)`, `ThemeExtra.soft(_:)`, `SoftTint` | A role or an extra as a soft fill behind its own text: callout 12%, chip 16%, mark 18%; `.edge` (35%) for the tinted outline around one |
+| `SharedTheme.textFloor` | The smallest base size a text role takes under a theme (Hecate: 11, lifting the Mac's 10 pt roles); nil for the others |
 | `theme.color(_:)`, `RGB.platformColor` | A role as a plain `Color`, for APIs that take one and for an app's old `Theme` enum while it moves over; the value for AppKit and UIKit text |
 | `RGB(hex:)`, `RGB.color`, `RGB.ink`, `RGB.readable(on:toward:)` | A stored, user-picked color from its hex text (`#RGB`, `#RRGGBB`, with an optional alpha that is dropped); black or white, whichever reads on it; a color nudged toward an ink until it reads |
 | `SharedTheme.appDefault` | The theme drawn wherever no `.sharedTheme` reaches (a widget's container background, a new window); set once at launch |
@@ -78,7 +79,7 @@ icons, iPhone bookmark images). The apps' and projects' own UI stays in the stan
 
 [docs/adopting.md](docs/adopting.md) is the full recipe. In short:
 
-1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.12.0")`, or `packages:` in an XcodeGen `project.yml`.
+1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.13.0")`, or `packages:` in an XcodeGen `project.yml`.
 2. Set `.sharedTheme(.<app>)` on the root view.
 3. Make the app's old `Theme` enum pass through to the shared values (`SharedTheme.<app>.color(.background)`), so every screen draws from SharedUI at once with nothing changing on screen.
 4. Put in the shared check with `scripts/sync-check <app>` (or `scripts/adopt`): the app's `scripts/check` is [templates/check](templates/check), and its own steps go in `scripts/check.conf`. It runs format, SwiftLint `--strict`, SharedUI's lint rules from the package at the pinned revision ([the rules](lint/consumer.swiftlint.yml); suppressions must be listed in the app's `lint/suppressions.allow`, which can also leave a file out with `file | exclude | reason`), the tests, then builds the app.

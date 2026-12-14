@@ -1,0 +1,6 @@
+{
+  "_note": "Themes changed on purpose since the 0.11.0 baseline. scripts/reskin --prove checks every other theme against the baseline value for value, and lists these as changed.",
+  "themes": {
+    "hecate": "0.13.0: dark only, its own greys instead of the platform's, its extras, an 11 pt text floor"
+  }
+}

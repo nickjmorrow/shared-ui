@@ -46,17 +46,18 @@ import Testing
         }
     }
 
-    @Test func winterRecoloursThePlatesAndKeepsEarthsBrass() throws {
+    @Test func winterRecoloursThePlatesAndGivesEarthAPewter() throws {
         let winter = try #require(SharedLook.named(.winter)), standard = SharedLook.standard
         #expect(winter.plate.signs == .winter)
         #expect(standard.plate.signs == .symbols)
-        // Ledger is earth: its plate extras keep brass and bone. Forge is fire: silver and snow. Ember stays warm.
-        #expect(winter.theme("ledger").extras["brass"]?.dark == RGB(0xC9A85C))
+        // Ledger is earth: its line work is a green pewter of its own (his call, 2026-12-13), not brass and not the
+        // silver of the other plates. Forge is fire: silver and snow. Ember stays warm.
+        #expect(winter.theme("ledger").extras["brass"]?.dark == RGB(0xA9B4A2))
         #expect(winter.theme("ledger").extras["plateInk"]?.dark == PlateElement.earth.ground(in: winter))
         #expect(winter.theme("forge").extras["brass"]?.dark == winter.plate.line)
         #expect(winter.theme("forge").extras["bone"]?.dark == winter.plate.text)
         #expect(winter.theme("forge").extras["ember"]?.dark == standard.theme("forge").extras["ember"]?.dark)
-        #expect(winter.plate.inks(on: .earth).line == RGB(0xC9A85C))
+        #expect(winter.plate.inks(on: .earth).line == RGB(0xA9B4A2) && winter.plate.inks(on: .earth).line != winter.plate.line)
         #expect(winter.plate.inks(on: .water).line == winter.plate.line)
         // The air frost keeps a hue of its own beside the silver line work.
         #expect(PlateElement.air.ink(in: winter) != winter.plate.line)

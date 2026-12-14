@@ -703,20 +703,20 @@
       "dark": {
         "accent": "#a893f0",
         "accentBright": "#bcabf5",
-        "background": "#03080d",
-        "bar": "#03080d",
-        "card": "#161d23",
+        "background": "#080e14",
+        "bar": "#161e24",
+        "card": "#0d1319",
         "danger": "#ff453a",
-        "dim": "#8d959c",
+        "dim": "#8b939a",
         "done": "#30d158",
-        "faint": "#636a71",
-        "field": "#262d34",
+        "faint": "#71787f",
+        "field": "#171e25",
         "info": "#0a84ff",
-        "line": "#2f3a43",
+        "line": "#1d2730",
         "onAccent": "#140b2e",
-        "raised": "#30373e",
+        "raised": "#1e252c",
         "record": "#ffd60a",
-        "text": "#eef6fe",
+        "text": "#e7eff7",
         "warning": "#ff9f0a"
       },
       "extras": {
@@ -733,7 +733,6 @@
         "aCosts": {
           "dark": "#8a8a8a",
           "isSurface": false,
-          "light": "#606060",
           "opacity": 1
         },
         "aDenyBorder": {
@@ -754,7 +753,6 @@
         "aHeader": {
           "dark": "#8e8e8e",
           "isSurface": false,
-          "light": "#5e5e5e",
           "opacity": 1
         },
         "aHeaderRule": {
@@ -770,7 +768,6 @@
         "aInk": {
           "dark": "#eeeeee",
           "isSurface": false,
-          "light": "#1a1a1a",
           "opacity": 1
         },
         "aInput": {
@@ -791,13 +788,11 @@
         "aLabel": {
           "dark": "#929292",
           "isSurface": false,
-          "light": "#5c5c5c",
           "opacity": 1
         },
         "aMuted": {
           "dark": "#777777",
           "isSurface": false,
-          "light": "#6e6e6e",
           "opacity": 1
         },
         "aNewButton": {
@@ -808,7 +803,6 @@
         "aPlaceholder": {
           "dark": "#858585",
           "isSurface": false,
-          "light": "#646464",
           "opacity": 1
         },
         "aPressed": {
@@ -819,7 +813,6 @@
         "aRowText": {
           "dark": "#c4c4c4",
           "isSurface": false,
-          "light": "#333333",
           "opacity": 1
         },
         "aRule": {
@@ -830,7 +823,6 @@
         "aSecondary": {
           "dark": "#999999",
           "isSurface": false,
-          "light": "#595959",
           "opacity": 1
         },
         "aSidebar": {
@@ -861,13 +853,11 @@
         "aTime": {
           "dark": "#7b7b7b",
           "isSurface": false,
-          "light": "#6a6a6a",
           "opacity": 1
         },
         "aWaiting": {
           "dark": "#d4a72c",
           "isSurface": false,
-          "light": "#8a6400",
           "opacity": 1
         },
         "aWhite": {
@@ -883,42 +873,88 @@
         "aWorking": {
           "dark": "#0098d6",
           "isSurface": false,
-          "light": "#0072a3",
+          "opacity": 1
+        },
+        "hover": {
+          "dark": "#ffffff",
+          "isSurface": true,
+          "opacity": 0.04
+        },
+        "lineStrong": {
+          "dark": "#383b3a",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "projectBlue": {
+          "dark": "#4c6fa5",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "projectGreen": {
+          "dark": "#4f8a74",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "projectGrey": {
+          "dark": "#6b7280",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "projectOchre": {
+          "dark": "#9a7a2e",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "projectPlum": {
+          "dark": "#8a5fa0",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "projectRose": {
+          "dark": "#a0566b",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "projectRust": {
+          "dark": "#a5694f",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "projectTeal": {
+          "dark": "#3f8a93",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "rowText": {
+          "dark": "#c4c4c4",
+          "isSurface": false,
+          "opacity": 1
+        },
+        "rule": {
+          "dark": "#191b1a",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "waiting": {
+          "dark": "#d4a72c",
+          "isSurface": false,
+          "opacity": 1
+        },
+        "well": {
+          "dark": "#171918",
+          "isSurface": true,
+          "opacity": 1
+        },
+        "working": {
+          "dark": "#0098d6",
+          "isSurface": false,
           "opacity": 1
         }
       },
       "figureDesign": "standard",
-      "light": {
-        "accent": "#6b4fbf",
-        "accentBright": "#7c62cc",
-        "background": "#f9fcff",
-        "bar": "#f9fcff",
-        "card": "#eef3f8",
-        "danger": "#d70015",
-        "dim": "#606d79",
-        "done": "#207e39",
-        "faint": "#7e8c99",
-        "field": "#eaeff3",
-        "info": "#0040dd",
-        "line": "#bfc8cf",
-        "onAccent": "#ffffff",
-        "raised": "#e1e6eb",
-        "record": "#916600",
-        "text": "#0c1721",
-        "warning": "#b45100"
-      },
       "name": "Hecate",
-      "systemRoles": [
-        "background",
-        "bar",
-        "card",
-        "dim",
-        "faint",
-        "field",
-        "line",
-        "raised",
-        "text"
-      ],
+      "systemRoles": [],
+      "textFloor": 11,
       "titleDesign": "standard"
     },
     "ledger": {

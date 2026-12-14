@@ -50,7 +50,7 @@ public struct ThemeColor: ShapeStyle, Sendable, Hashable {
     public func soft(_ tint: SoftTint = .callout) -> ThemeTint { ThemeTint(role: role, tint: tint) }
 }
 
-/// How strong a role's see-through fill is. Three steps, so no app writes its own opacity.
+/// How strong a role's see-through fill is, so no app writes its own opacity: three fills, and the outline around one.
 public enum SoftTint: Double, Sendable, CaseIterable {
     /// A callout, banner or quote block: 12%.
     case callout = 0.12
@@ -58,6 +58,8 @@ public enum SoftTint: Double, Sendable, CaseIterable {
     case chip = 0.16
     /// A marked run in reading text, a search hit, a selected chip: 18%, the same as `ThemeOverlay.selection`.
     case mark = 0.18
+    /// The tinted outline around a soft fill (a status pill's edge): 35%. An edge, not a fill: nothing reads on it.
+    case edge = 0.35
 
     /// For code that needs the number (an attributed string's background): `color.opacity(SoftTint.mark.opacity)`.
     public var opacity: Double { rawValue }
@@ -93,6 +95,23 @@ public struct ThemeExtra: ShapeStyle, Sendable, Hashable {
     }
 
     /// The color as a view filling its space, for APIs that take a view.
+    public var view: some View { Rectangle().fill(self) }
+
+    /// The extra at a `SoftTint` strength, as `ThemeColor.<role>.soft(_:)` is for a role: Hecate's working and
+    /// waiting pills and their edges.
+    public func soft(_ tint: SoftTint = .callout) -> ThemeExtraTint { ThemeExtraTint(extra: self, tint: tint) }
+}
+
+/// An extra at a `SoftTint` strength. Made with `ThemeExtra.<name>.soft(_:)`.
+public struct ThemeExtraTint: ShapeStyle, Sendable, Hashable {
+    public let extra: ThemeExtra
+    public let tint: SoftTint
+
+    public func resolve(in environment: EnvironmentValues) -> Color {
+        extra.resolve(in: environment).opacity(tint.opacity)
+    }
+
+    /// The tint as a view filling its space, for APIs that take a view.
     public var view: some View { Rectangle().fill(self) }
 }
 

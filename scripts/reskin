@@ -300,12 +300,18 @@ def main(argv):
 
 
 def prove():
-    """Today's look must give today's values: the themes and plates as the Swift had them, and the plate icons."""
+    """Today's look must give today's values: the themes and plates as the Swift had them (but for the themes
+    looks/baseline/changes.json names), and the plate icons."""
     ok = True
     # The baseline is what 0.11.0's hand-written Swift held, dumped before the values moved: comparing with a dump
     # taken now would compare the look file with itself.
     drawn = canonical(json.loads((LOOKS / "baseline/0.11.0.json").read_text()))
     resolved = json.loads((OUT / "standard.json").read_text())
+    changed = json.loads((LOOKS / "baseline/changes.json").read_text())["themes"]
+    for key, why in changed.items():
+        print(f"changed on purpose: theme {key} ({why})")
+        drawn["themes"].pop(key, None)
+        resolved = {**resolved, "themes": {k: v for k, v in resolved["themes"].items() if k != key}}
     for key in ("order", "themes", "plate"):
         same = drawn[key] == resolved[key]
         ok &= same

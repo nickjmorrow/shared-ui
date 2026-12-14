@@ -278,6 +278,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.9.0 | Forge, Ledger, Stacks (to drop their own loggers for `AppLog`); every app for the shared check (`scripts/check` from `templates/check`) | none: every app moves to it, in a bump-only commit; the shared check goes in apart, with `scripts/sync-check` |
 | 0.10.0 | Every Mac app: `scripts/install-mac` from `templates/install-mac`, and the hardened `install-mac-app` it runs from the pin | iPhone-, Watch- and web-only apps |
 | 0.11.0 | Every app with a home-screen widget (`WidgetFrame`): Ledger, Almanac, Practice, Haunt, Sprig, Stacks, Daily; Forge for its first one; Omen and Tarot once they depend on it | apps with no home-screen widget |
+| 0.13.0 | Hecate (its own palette, dark only; it moves off the `a…` extras before 0.14.0 removes them) | every other app: nothing changes on screen. Optional: `ThemeExtra.soft(_:)` and `SoftTint.edge` for any app with a tinted extra |
 | 0.12.0 | Every app with a home-screen widget: the app icon leaves every widget (`WidgetFrame` ignores `icon:`; drop it, and let content that sat beside the mark's column take the full width); apps that want to follow a look (`SharedLook`); apps with `RGB(0x…)` or `RGB(hex: "#…")` in their code (today Hecate 151, Chroma 6, Grimoire 2) fix or list them when they bump, for the new `shared_ui_rgb_literal` rule | the rest: nothing changes on screen until an app sets a look |
 
 ## Values that differ from the apps' originals
@@ -948,7 +949,7 @@ Each app, from the survey (`design/juice/gaps.md`; grep counts, so check each sc
 
 ## Moving from 0.6.0 to 0.6.1
 
-- `.hecate`: the system look with a deep violet accent (`#6B4FBF` light, `#A893F0` dark), for Hecate.
+- `.hecate`: dark only, its own near-black greys with a violet accent (`#A893F0`), for Hecate (0.13.0; before, the system look).
 - Chips are roomier, as both overhaul sheets drew them: `Space.m` at the sides and `Space.xs` above and below (was
   `Space.s` and `Space.xxs`), so on iPhone a regular chip is about 24 pt tall instead of 20. A row that fitted its chips with
   nothing to spare may now wrap or truncate one: look at each screen with chips.
@@ -1508,8 +1509,8 @@ nothing on screen.
 A look is a reskin of everything: `looks/winter.json` is the first (colder plates, silver line work, snow text, the
 winter signs, vermilion kept as the one warm spark; earth keeps brass and cream). Its screens turn cold at the same
 lightness: warm and grey grounds, cards, lines and text inks move to a snow-white or slate blue, while each app keeps its
-accent and status colours; a theme already cold (Midnight Sun, Coinbox, Practice, Daily) stays as it is. Not yet in a
-release: an app on 0.12.0 sees winter's plates, not its screens.
+accent and status colours; a theme already cold (Midnight Sun, Coinbox, Practice, Daily) stays as it is (the screens
+rule ships in 0.13.0). Winter is for the plate icons only, by his decision: no app sets it (see the README).
 To follow the look:
 1. First in the app's `init()` and in the widget bundle's `init()`, before `SharedTheme.appDefault`:
    `SharedLook.current = SharedLook(appGroup: "<the app group>")`.
@@ -1537,3 +1538,29 @@ The lint has a new rule, `shared_ui_rgb_literal`: an `RGB(0x…)` or `RGB(hex: "
 can't reach. Move it into the app's theme (`looks/standard.json`, as an extra) or, if it is data, read it from the
 data. `shared-ui-lint --web <folders>` does the same for hex colours in CSS and scripts (generated files, which say
 "do not edit" in their first lines, are skipped; another is listed as `file | web-colors | reason`).
+
+## Moving from 0.12.0 to 0.13.0
+
+Only Hecate's theme changes; every other theme is value for value what 0.12.0 had (`scripts/reskin --prove`).
+
+**Hecate** is dark only with its own palette: no `light` swatch, no system roles (its grounds and labels are its own
+greys, not the platform's), new extras and an 11 pt text floor.
+- Grounds and inks: background `#0b0e0d`, bar `#1b1d1e`, card `#111312`, field `#1c1e1d`, raised `#222524`, line
+  `#242625`, text `#eeeeee`, dim `#929292`, faint `#777777`. Accent and status colours are as before.
+- New extras: `working`, `waiting`, `rowText`, `hover` (white at 4%), `well`, `rule`, `lineStrong`, and the project
+  colours `projectBlue`, `projectGreen`, `projectRust`, `projectPlum`, `projectOchre`, `projectTeal`, `projectRose`,
+  `projectGrey`.
+- The 31 `a…` extras (`aWorking`, `aWindow`…) stay in 0.13.0 with their dark values, so the bump draws no magenta.
+  Move every use to a role or a new extra; 0.14.0 removes them.
+- A system theme painted the platform's grounds; this one paints its own. `.listSurface()` now draws the background,
+  and a `List`'s rows need `.listRowBackground(ThemeColor.card.view)`. `.sharedTheme(.hecate)` forces dark, so the
+  `.preferredColorScheme(.dark)` calls go, except where only `.themeOnly(.hecate)` reaches (the `MenuBarExtra`):
+  `.themeOnly` sets no colour scheme, for any theme, and keeps that.
+
+**Text floor.** `SharedTheme.textFloor` (`"textFloor"` in a look file) is the smallest base size a text role takes.
+Hecate's 11 lifts the Mac's 10 pt footnote, caption, fine, label, column header and small figures to 11; Dynamic Type
+and `.sharedTextScale` still apply on top. Other themes have none, so their sizes don't change.
+
+**Tints on extras.** `ThemeExtra("working").soft(.callout)` is an extra at a soft-fill strength, as
+`ThemeColor.<role>.soft(_:)` is for a role. `SoftTint.edge` (35%) is the tinted outline around a soft fill; nothing
+reads on it.
