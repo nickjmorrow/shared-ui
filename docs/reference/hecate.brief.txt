@@ -16,7 +16,7 @@ Open, propose freely:
 
 Current Hecate values, as the starting point:
 - Dark: background #0B0E0D, bar #1B1D1E, card #111312, field #1C1E1D, raised #222524, line #242625, text #EEEEEE, dim #929292, faint #777777, accent #A893F0, accentBright #BCABF5, onAccent #140B2E, done #30D158, danger #FF453A, warning #FF9F0A, info #0A84FF, record #FFD60A
-- Extra colors: aActiveRow #000000, aBubble #1C1D1E, aCosts #8A8A8A, aDenyBorder #3A3D3C, aDone #00875A, aFailed #D63039, aHeader #8E8E8E, aHeaderRule #161817, aHoverRow #FFFFFF, aInk #EEEEEE, aInput #1C1E1D, aInputBorder #242625, aInputFocus #383B3A, aLabel #929292, aMuted #777777, aNewButton #191B1B, aPlaceholder #858585, aPressed #252827, aRowText #C4C4C4, aRule #242424, aSecondary #999999, aSidebar #1B1D1E, aStopBorder #2E302F, aStopPressed #555857, aTaskCard #111312, aTaskCardBorder #1E201F, aTime #7B7B7B, aWaiting #D4A72C, aWhite #FFFFFF, aWindow #0B0E0D, aWorking #0098D6, hover #FFFFFF, lineStrong #383B3A, projectBlue #4C6FA5, projectGreen #4F8A74, projectGrey #6B7280, projectOchre #9A7A2E, projectPlum #8A5FA0, projectRose #A0566B, projectRust #A5694F, projectTeal #3F8A93, rowText #C4C4C4, rule #191B1A, waiting #D4A72C, well #171918, working #0098D6
+- Extra colors: hover #FFFFFF, lineStrong #383B3A, projectBlue #4C6FA5, projectGreen #4F8A74, projectGrey #6B7280, projectOchre #9A7A2E, projectPlum #8A5FA0, projectRose #A0566B, projectRust #A5694F, projectTeal #3F8A93, rowText #C4C4C4, rule #191B1A, waiting #D4A72C, well #171918, working #0098D6
 - Title face: system sans. Figure face: system sans.
 
 In the HTML you return, declare the palette as CSS custom properties named --color-<role> (for example --color-accent, --color-on-accent) on :root, so the values can be read back.

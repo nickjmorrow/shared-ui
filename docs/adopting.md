@@ -280,6 +280,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.11.0 | Every app with a home-screen widget (`WidgetFrame`): Ledger, Almanac, Practice, Haunt, Sprig, Stacks, Daily; Forge for its first one; Omen and Tarot once they depend on it | apps with no home-screen widget |
 | 0.12.0 | Every app with a home-screen widget: the app icon leaves every widget (`WidgetFrame` ignores `icon:`; drop it, and let content that sat beside the mark's column take the full width); apps that want to follow a look (`SharedLook`); apps with `RGB(0x…)` or `RGB(hex: "#…")` in their code (today Hecate 151, Chroma 6, Grimoire 2) fix or list them when they bump, for the new `shared_ui_rgb_literal` rule | the rest: nothing changes on screen until an app sets a look |
 | 0.13.0 | Hecate (its own palette, dark only; it moves off the `a…` extras before 0.14.0 removes them) | every other app: nothing changes on screen. Optional: `ThemeExtra.soft(_:)` and `SoftTint.edge` for any app with a tinted extra |
+| 0.14.0 | Hecate, once it reads no `ThemeExtra("a…")` (true from its 901f748) | every other app: nothing changes |
 
 ## Values that differ from the apps' originals
 
@@ -1300,7 +1301,8 @@ The grounds and lines are surfaces (`aWindow`, `aSidebar`, `aBubble`, `aInput`, 
 the greys and the four status colors (`aInk` down to `aMuted`, then `aWorking`, `aWaiting`, `aDone`, `aFailed`) are
 text and reach 3:1 on a card in both appearances. Nothing else changes, so every other app can skip it.
 
-Moving over (Hecate): bump `from:` to 0.7.8 and read look A's colors as `ThemeExtra("a…")`.
+Moving over (Hecate): bump `from:` to 0.7.8 and read look A's colors as `ThemeExtra("a…")`. (0.14.0 removes them; see
+there.)
 
 ## Moving from 0.7.8 to 0.7.9
 
@@ -1564,3 +1566,9 @@ and `.sharedTextScale` still apply on top. Other themes have none, so their size
 **Tints on extras.** `ThemeExtra("working").soft(.callout)` is an extra at a soft-fill strength, as
 `ThemeColor.<role>.soft(_:)` is for a role. `SoftTint.edge` (35%) is the tinted outline around a soft fill; nothing
 reads on it.
+
+## Moving from 0.13.0 to 0.14.0
+
+Hecate's 31 `a…` extras (`aWorking`, `aWindow`…) are gone; its theme is otherwise what 0.13.0 had. A name it still
+read would draw magenta, so bump only once `ThemeExtra("a…")` appears nowhere in the app (Hecate has read none since
+its 901f748). Every other theme is unchanged (`scripts/reskin --prove`).

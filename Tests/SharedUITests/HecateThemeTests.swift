@@ -3,8 +3,7 @@ import Testing
 @testable import SharedUI
 
 /// Hecate's own palette (0.13.0): dark only, its own greys instead of the platform's, the extras its screens draw,
-/// an 11 pt text floor, and soft tints on extras. The old `a…` extras stay one more release, so a bump draws no
-/// magenta.
+/// an 11 pt text floor, and soft tints on extras. The old `a…` extras went in 0.14.0, once Hecate had moved off them.
 @MainActor struct HecateThemeTests {
     let hecate = SharedLook.standard.theme("hecate")
 
@@ -20,7 +19,7 @@ import Testing
         #expect(hecate.contrastProblems().isEmpty, "\(hecate.contrastProblems())")
     }
 
-    @Test func hecateHasItsNewExtrasAndKeepsTheOldOnesForNow() {
+    @Test func hecateHasExactlyItsNewExtras() {
         let new: [String: (UInt32, Bool, Double)] = [
             "working": (0x0098D6, false, 1), "waiting": (0xD4A72C, false, 1), "rowText": (0xC4C4C4, false, 1),
             "hover": (0xFFFFFF, true, 0.04), "well": (0x171918, true, 1), "rule": (0x191B1A, true, 1),
@@ -33,8 +32,7 @@ import Testing
             #expect(extra?.dark == RGB(hex) && extra?.isSurface == surface && extra?.opacity == opacity, "\(name)")
             #expect(extra?.light == nil, "\(name) has a light value in a dark-only theme")
         }
-        let old = hecate.extras.keys.filter { $0.hasPrefix("a") && $0.dropFirst().first?.isUppercase == true }
-        #expect(old.count == 31, "the a… extras go in the release after Hecate has moved")
+        #expect(Set(hecate.extras.keys) == Set(new.keys), "the old a… extras are gone (0.14.0)")
         #expect(hecate.extras.values.allSatisfy { $0.light == nil })
     }
 
