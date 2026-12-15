@@ -281,6 +281,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.12.0 | Every app with a home-screen widget: the app icon leaves every widget (`WidgetFrame` ignores `icon:`; drop it, and let content that sat beside the mark's column take the full width); apps that want to follow a look (`SharedLook`); apps with `RGB(0x…)` or `RGB(hex: "#…")` in their code (today Hecate 151, Chroma 6, Grimoire 2) fix or list them when they bump, for the new `shared_ui_rgb_literal` rule | the rest: nothing changes on screen until an app sets a look |
 | 0.13.0 | Hecate (its own palette, dark only; it moves off the `a…` extras before 0.14.0 removes them) | every other app: nothing changes on screen. Optional: `ThemeExtra.soft(_:)` and `SoftTint.edge` for any app with a tinted extra |
 | 0.14.0 | Hecate, once it reads no `ThemeExtra("a…")` (true from its 901f748) | every other app: nothing changes |
+| 0.14.1 | Any app with a `FilterChip` in a wrapping bar (Sprig first): chips no longer change width when selected | apps without `FilterChip`: nothing changes |
 
 ## Values that differ from the apps' originals
 
@@ -1572,3 +1573,10 @@ reads on it.
 Hecate's 31 `a…` extras (`aWorking`, `aWindow`…) are gone; its theme is otherwise what 0.13.0 had. A name it still
 read would draw magenta, so bump only once `ThemeExtra("a…")` appears nowhere in the app (Hecate has read none since
 its 901f748). Every other theme is unchanged (`scripts/reskin --prove`).
+
+## Moving from 0.14.0 to 0.14.1
+
+A `FilterChip` keeps one size on and off. Its label still turns semibold when on, but the chip now always takes the
+semibold label's width, so selecting a chip no longer pushes the chips after it along a `.filterBarStyle(.wrapping)`
+bar. An off chip is a few points wider than before. No API changes; bump and look at any row whose chips sat right at
+the edge of the space they have.

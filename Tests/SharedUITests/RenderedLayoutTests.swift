@@ -24,6 +24,26 @@ struct RenderedLayoutTests {
         #endif
     }
 
+    /// Selecting a chip draws its label semibold, but the chip keeps the size it had, so a wrapping bar of chips
+    /// doesn't reflow as you tap them: with an icon, a count, a trailing symbol, in every look and at large text.
+    @Test func aFilterChipKeepsItsSizeOnAndOff() {
+        typealias Make = (Bool) -> FilterChip
+        let chips: [(String, Make)] = [
+            ("plain", { FilterChip("Wednesday", isOn: $0) {} }),
+            ("icon", { FilterChip("Starred", systemImage: "star.fill", isOn: $0) {} }),
+            ("count", { FilterChip("Produce", detail: "14", isOn: $0, look: .soft, strikesWhenOff: true) {} }),
+            ("trailing", { FilterChip("Sort by name", trailingSystemImage: "chevron.down", isOn: $0, look: .outlined) {} }),
+            ("tint", { FilterChip("Art and craft", isOn: $0) {}.tint("topicMaking") }),
+        ]
+        for typeSize in [DynamicTypeSize.xSmall, .large, .xxxLarge, .accessibility3] {
+            for (name, make) in chips {
+                let off = size(make(false).fixedSize(), typeSize: typeSize)
+                let on = size(make(true).fixedSize(), typeSize: typeSize)
+                #expect(on == off, "\(name) at \(typeSize): off \(off), on \(on)")
+            }
+        }
+    }
+
     @Test func buttonsAreAtLeastATargetTall() {
         for style in [PrimaryButtonStyle(), PrimaryButtonStyle(compact: true), PrimaryButtonStyle(compact: true, capsule: true)] {
             #expect(size(Button("Start") {}.buttonStyle(style)).height >= Target.minimum)

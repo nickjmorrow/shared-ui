@@ -164,7 +164,8 @@ public struct FilterChip: View {
     /// The drawn height: the theme's control height, or the small size's.
     private var drawnHeight: CGFloat { ButtonMetrics.isSmall(controlSize) ? Self.height(controlSize) : controlLook.height }
 
-    private var label: some View {
+    /// The label's content at one weight.
+    private func content(_ weight: Font.Weight) -> some View {
         HStack(spacing: Space.xs) {
             if let systemImage { Image(systemName: systemImage).imageScale(.small) }
             Text(title)
@@ -174,8 +175,17 @@ public struct FilterChip: View {
             if let detail { Text(detail).monospacedDigit().opacity(0.75) }
             if let trailingSystemImage { Image(systemName: trailingSystemImage).imageScale(.small).fontWeight(.semibold) }
         }
-        .modifier(RoleFont(style: .subheadline, weight: isOn ? .semibold : .regular))
-        .foregroundStyle(labelStyle)
+        .modifier(RoleFont(style: .subheadline, weight: weight))
+    }
+
+    private var label: some View {
+        // An on chip's label is semibold. A hidden semibold copy holds the chip at that size in both states, so
+        // selecting never makes it wider and a wrapping bar doesn't reflow the chips after it.
+        content(.semibold)
+            .hidden()
+            .accessibilityHidden(true)
+            .overlay { content(isOn ? .semibold : .regular) }
+            .foregroundStyle(labelStyle)
         .padding(.horizontal, Space.m)
         .padding(.vertical, Space.xs)
         .frame(minHeight: drawnHeight)
