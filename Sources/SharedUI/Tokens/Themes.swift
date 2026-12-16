@@ -86,6 +86,10 @@ public extension SharedTheme {
     /// and the widget's plate.
     static var haunt: SharedTheme { SharedLook.current.theme("haunt") }
 
+    /// Lore: the system look with the vermilion of its plate icon as the accent (the research library's Mac app,
+    /// 16 Dec 2026). Dark `#E08A62` with a deep plum label on it, light `#A8492A` with white. No extras.
+    static var lore: SharedTheme { SharedLook.current.theme("lore") }
+
     /// Cauldron's fire plate: oxblood ground, cream text, brass as the one accent. Dark only. The bar, field, faint,
     /// done, warning and info values are new: the app had none. Cards are outlined with a 1 pt line, as its Juice pick
     /// (direction B, one-line rows, 5 Dec 2026) draws them. Extras: reason1 to reason6, the muted tag colors for a

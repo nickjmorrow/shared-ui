@@ -186,7 +186,7 @@ extension SharedLook {
     /// The values the code draws with now, as a look (the dump test's source).
     static func dumpSource() -> SharedLook {
         let keys = ["midnightSun", "forge", "coinbox", "ledger", "grimoire", "practice", "almanac", "omen", "sprig", "tend",
-                    "haunt", "cauldron", "stacks", "hecate", "daily"]
+                    "haunt", "cauldron", "stacks", "hecate", "daily", "lore"]
         var elements: [String: Plate.Element] = [:]
         for element in PlateElement.allCases {
             let v = SharedTheme.plateValues(element)

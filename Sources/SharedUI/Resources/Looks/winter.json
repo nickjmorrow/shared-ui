@@ -23,7 +23,8 @@
     "cauldron",
     "stacks",
     "hecate",
-    "daily"
+    "daily",
+    "lore"
   ],
   "plate": {
     "accent": "#cf6f45",
@@ -866,6 +867,70 @@
       "name": "Ledger",
       "systemRoles": [],
       "titleDesign": "serif"
+    },
+    "lore": {
+      "cardStyle": "flat",
+      "controls": {
+        "active": "solid",
+        "density": "regular",
+        "indicator": "chevron",
+        "resting": "filled",
+        "shape": "capsule",
+        "tableStripes": true
+      },
+      "dark": {
+        "accent": "#e08a62",
+        "accentBright": "#e08a62",
+        "background": "#03080d",
+        "bar": "#03080d",
+        "card": "#161d23",
+        "danger": "#ff453a",
+        "dim": "#8d959c",
+        "done": "#30d158",
+        "faint": "#636a71",
+        "field": "#262d34",
+        "info": "#0a84ff",
+        "line": "#2f3a43",
+        "onAccent": "#2a1518",
+        "raised": "#30373e",
+        "record": "#ffd60a",
+        "text": "#eef6fe",
+        "warning": "#ff9f0a"
+      },
+      "extras": {},
+      "figureDesign": "standard",
+      "light": {
+        "accent": "#a8492a",
+        "accentBright": "#a8492a",
+        "background": "#f9fcff",
+        "bar": "#f9fcff",
+        "card": "#eef3f8",
+        "danger": "#d70015",
+        "dim": "#606d79",
+        "done": "#207e39",
+        "faint": "#7e8c99",
+        "field": "#eaeff3",
+        "info": "#0040dd",
+        "line": "#bfc8cf",
+        "onAccent": "#ffffff",
+        "raised": "#e1e6eb",
+        "record": "#916600",
+        "text": "#0c1721",
+        "warning": "#b45100"
+      },
+      "name": "Lore",
+      "systemRoles": [
+        "background",
+        "bar",
+        "card",
+        "dim",
+        "faint",
+        "field",
+        "line",
+        "raised",
+        "text"
+      ],
+      "titleDesign": "standard"
     },
     "midnightSun": {
       "cardStyle": "flat",

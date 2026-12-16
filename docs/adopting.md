@@ -18,13 +18,14 @@ Read [AGENTS.md](../AGENTS.md) first. Run the app's `scripts/check` after every 
 | Sprig | `.sprig` (system look) | dark, light | |
 | Tend | `.tend` (system look) | dark, light | |
 | Haunt | `.haunt` (system look) | dark, light | `sun`, `teal`, `sky` |
+| Lore | `.lore` (system look) | dark, light | |
 | Cauldron | `.cauldron` | dark | |
 | Stacks | `.stacks` (Night in dark, Paper in light) | dark, light | `highlightYellow`, `highlightBlue`, `highlightGreen`, `highlightPink`, `highlightPurple`, `marigold` |
 | Daily | `.daily` (Midnight Sun's grounds and roles) | dark, light | air plate: `plateInk` (bronze), `brass`, `bone`, `ember`, `plateMuted`, `lavender` |
 
 `.midnightSun` is the default and Stacks' third reader theme. Each theme's doc comment in `Sources/SharedUI/Tokens/Themes.swift` says which role holds which of the app's old names and which values are new.
 
-## System-look apps (Sprig, Tend, Haunt)
+## System-look apps (Sprig, Tend, Haunt, Lore)
 
 `SharedTheme.system(name:dark:light:)` makes a theme for an app that keeps the platform's look. The app gives its accent for each appearance (`Accent(RGB(0x1F6F62), on: RGB(0xFFFFFF))`); `.sprig`, `.tend` and `.haunt` were built this way; their values are now in `looks/standard.json` like every theme's.
 
@@ -282,6 +283,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.13.0 | Hecate (its own palette, dark only; it moves off the `a…` extras before 0.14.0 removes them) | every other app: nothing changes on screen. Optional: `ThemeExtra.soft(_:)` and `SoftTint.edge` for any app with a tinted extra |
 | 0.14.0 | Hecate, once it reads no `ThemeExtra("a…")` (true from its 901f748) | every other app: nothing changes |
 | 0.14.1 | Any app with a `FilterChip` in a wrapping bar (Sprig first): chips no longer change width when selected | apps without `FilterChip`: nothing changes |
+| 0.14.2 | Lore (its theme, `.lore`, in place of the one it builds itself) | all others: nothing changes |
 
 ## Values that differ from the apps' originals
 
@@ -1580,3 +1582,10 @@ A `FilterChip` keeps one size on and off. Its label still turns semibold when on
 semibold label's width, so selecting a chip no longer pushes the chips after it along a `.filterBarStyle(.wrapping)`
 bar. An off chip is a few points wider than before. No API changes; bump and look at any row whose chips sat right at
 the edge of the space they have.
+
+## Moving from 0.14.1 to 0.14.2
+
+A new system theme, `.lore`, for Lore: the platform's grounds, lines and text with the vermilion of its plate icon
+as the accent (dark `#E08A62` with `#2A1518` on it, light `#A8492A` with white). It is exactly what
+`SharedTheme.system(name:dark:light:)` makes from those accents, so Lore can swap its own for `.sharedTheme(.lore)`
+and drop the `RGB(0x…)` literals with nothing changing on screen. Every other theme is unchanged.

@@ -11,6 +11,7 @@
   {"id": "hecate", "dir": "hecate", "root": "app", "mac": true},
   {"id": "hoard", "dir": "hoard-apple", "note": "not on SharedUI: the Apple apps are an Xcode project (a Swiftfin fork); the web app can take docs/reference/tokens.css"},
   {"id": "ledger", "dir": "ledger", "mac": true},
+  {"id": "lore", "dir": "lore", "root": "app", "mac": true},
   {"id": "omen", "dir": "omen"},
   {"id": "practice", "dir": "practice", "mac": true},
   {"id": "sit", "dir": "sit"},

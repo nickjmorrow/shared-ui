@@ -312,6 +312,8 @@ def prove():
         print(f"changed on purpose: theme {key} ({why})")
         drawn["themes"].pop(key, None)
         resolved = {**resolved, "themes": {k: v for k, v in resolved["themes"].items() if k != key}}
+        if key not in drawn["order"]:  # added since the baseline, so it was in no order then
+            resolved = {**resolved, "order": [k for k in resolved["order"] if k != key]}
     for key in ("order", "themes", "plate"):
         same = drawn[key] == resolved[key]
         ok &= same

@@ -184,7 +184,7 @@ struct SharedThemeTests {
     /// A system theme leaves grounds and labels to the platform and keeps its accent and status roles as values, so
     /// those are what the contrast tests above hold to the minimums (against the system's standard grounds).
     @Test func systemThemesLeaveGroundsAndLabelsToThePlatform() {
-        for theme in [SharedTheme.sprig, .tend, .haunt] {
+        for theme in [SharedTheme.sprig, .tend, .haunt, .lore] {
             #expect(theme.usesSystemColors && !theme.isDarkOnly, "\(theme.name)")
             #expect(theme.systemRoles == SharedTheme.platformRoles)
             #expect(theme.systemRoles.isDisjoint(with: [.accent, .accentBright, .onAccent, .done, .danger, .warning, .info, .record]))
@@ -193,6 +193,11 @@ struct SharedThemeTests {
         #expect(SharedTheme.sprig.dark.accent == RGB(0x6AA89A))
         #expect(SharedTheme.tend.light?.accent == RGB(0x226B44))
         #expect(SharedTheme.haunt.light?.accent == RGB(0x5759D6))
+        // Lore is exactly what `system(name:dark:light:)` makes from its plate's vermilion, so its bump draws the same.
+        let lore = SharedTheme.system(name: "Lore", dark: .init(RGB(0xE08A62), on: RGB(0x2A1518)),
+                                      light: .init(RGB(0xA8492A), on: RGB(0xFFFFFF)))
+        #expect(SharedTheme.lore.dark == lore.dark && SharedTheme.lore.light == lore.light)
+        #expect(SharedTheme.lore.extras.isEmpty)
         let made = SharedTheme.system(name: "x", dark: .init(RGB(0x8E90F5), on: RGB(0x0F1030)), light: .init(RGB(0x5C5EDB), on: RGB(0xFFFFFF)))
         #expect(made.dark.accentBright == made.dark.accent, "bright defaults to the accent")
         #expect(made.light?.onAccent == RGB(0xFFFFFF))
