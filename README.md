@@ -10,7 +10,7 @@ It is written for coding agents as much as people: [AGENTS.md](AGENTS.md) is the
 
 | | |
 | --- | --- |
-| `SharedTheme` | An app's look: `dark` and optional `light` `Swatch`es, a title design or named title face, and a figure design. Themes: `.midnightSun`, `.forge`, `.coinbox`, `.ledger`, `.grimoire`, `.practice`, `.almanac`, `.omen`, `.sprig`, `.tend`, `.haunt`, `.cauldron`, `.stacks`, `.hecate`, `.daily`, `.lore`; ten have light and dark. All color values live in the look files: `looks/standard.json` is today's look (see Reskinning, below). |
+| `SharedTheme` | An app's look: `dark` and optional `light` `Swatch`es, a title design or named title face, and a figure design. Themes: `.midnightSun`, `.forge`, `.coinbox`, `.ledger`, `.grimoire`, `.practice`, `.almanac`, `.omen`, `.sprig`, `.tend`, `.haunt`, `.cauldron`, `.stacks`, `.hecate`, `.daily`, `.lore`, `.lantern`; eleven have light and dark. All color values live in the look files: `looks/standard.json` is today's look (see Reskinning, below). |
 | `SharedTheme.system(name:dark:light:)` | A theme for an app that keeps the system look: grounds, separators and labels are the platform's semantic colors (they follow Increase Contrast), the app supplies its accent. `.sprig`, `.tend` and `.haunt` are built on it |
 | `ThemeColor` | A color role resolved against the theme and appearance: `ThemeColor.text`, `.dim`, `.card`, `.accent`, `.warning`… |
 | `ThemeExtra` | One of a theme's own colors beyond the roles (`extras`): a kind tint, a highlight, a chart stop, a widget plate (`plateInk`, `brass`, `bone`…); an extra can be see-through |

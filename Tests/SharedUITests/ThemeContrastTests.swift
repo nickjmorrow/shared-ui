@@ -368,6 +368,16 @@ struct SharedThemeTests {
         #expect(theme.extra("accentFill", for: .dark) == theme.dark.accent)
     }
 
+    /// Lantern is its Juice pick as drawn (scheme B), but for the four values the contrast tests moved.
+    @Test func lanternIsItsJuicePick() throws {
+        let dark = SharedTheme.lantern.dark, light = try #require(SharedTheme.lantern.light)
+        #expect(dark.background == RGB(0x0B090D) && dark.card == RGB(0x17131B) && dark.line == RGB(0x2C2634))
+        #expect(dark.accent == RGB(0xC9AE90) && dark.onAccent == RGB(0x141018) && dark.raised == RGB(0x2A2431))
+        #expect(light.background == RGB(0xF4F1EC) && light.card == RGB(0xFFFFFF) && light.text == RGB(0x1B1720))
+        #expect(light.accent == RGB(0x84613C) && light.accentBright == RGB(0x8F6C49) && light.warning == RGB(0xAC500A))
+        #expect(SharedTheme.lantern.extras.isEmpty && !SharedTheme.lantern.usesSystemColors)
+    }
+
     @Test func theOutlinedThemesAreTheseAndOnlyForgesAreGlass() {
         #expect(SharedTheme.almanac.cardStyle(for: .light) == .outlined)
         #expect(SharedTheme.almanac.cardStyle(for: .dark) == .flat)
@@ -375,8 +385,9 @@ struct SharedThemeTests {
         #expect(SharedTheme.ledger.cardStyle(for: .dark) == .outlined)
         #expect(SharedTheme.cauldron.cardStyle(for: .dark) == .outlined)
         #expect(SharedTheme.hecate.cardStyle(for: .dark) == .outlined && SharedTheme.hecate.cardStyle(for: .light) == .outlined)
+        #expect(SharedTheme.lantern.cardStyle(for: .dark) == .outlined && SharedTheme.lantern.cardStyle(for: .light) == .outlined)
         #expect(SharedTheme.forge.cardStyle(for: .dark) == .glass && SharedTheme.forge.cardStyle(for: .light) == .glass)
-        for theme in SharedTheme.all where !["Almanac", "Forge", "Grimoire", "Ledger", "Cauldron", "Hecate"].contains(theme.name) {
+        for theme in SharedTheme.all where !["Almanac", "Forge", "Grimoire", "Ledger", "Cauldron", "Hecate", "Lantern"].contains(theme.name) {
             #expect(theme.cardStyle(for: .light) == .flat && theme.cardStyle(for: .dark) == .flat, "\(theme.name)")
             #expect(theme.glass == nil && theme.ambient == nil, "\(theme.name)")
         }

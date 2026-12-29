@@ -20,7 +20,7 @@ import Testing
                 #expect(look.plate.elements[element.rawValue] != nil, "\(look.id) has no \(element)")
             }
         }
-        #expect(SharedLook.standard.order.count == 16)
+        #expect(SharedLook.standard.order.count == 17)
     }
 
     @Test func everyThemeReadsInEveryLook() {

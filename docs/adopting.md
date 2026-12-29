@@ -19,6 +19,7 @@ Read [AGENTS.md](../AGENTS.md) first. Run the app's `scripts/check` after every 
 | Tend | `.tend` (system look) | dark, light | |
 | Haunt | `.haunt` (system look) | dark, light | `sun`, `teal`, `sky` |
 | Lore | `.lore` (system look) | dark, light | |
+| Lantern | `.lantern` (outlined cards in both) | dark, light | |
 | Cauldron | `.cauldron` | dark | |
 | Stacks | `.stacks` (Night in dark, Paper in light) | dark, light | `highlightYellow`, `highlightBlue`, `highlightGreen`, `highlightPink`, `highlightPurple`, `marigold` |
 | Daily | `.daily` (Midnight Sun's grounds and roles) | dark, light | air plate: `plateInk` (bronze), `brass`, `bone`, `ember`, `plateMuted`, `lavender` |
@@ -285,7 +286,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.14.1 | Any app with a `FilterChip` in a wrapping bar (Sprig first): chips no longer change width when selected | apps without `FilterChip`: nothing changes |
 | 0.14.2 | Lore (its theme, `.lore`, in place of the one it builds itself) | all others: nothing changes |
 | 0.15.0 | Forge (its winter screens: slate grounds, an ice-blue glow, cold glass) | all others: nothing changes; the standard look is the same value for value |
-| 0.15.1 | Forge, if it took 0.15.0: winter no longer has screen colours for it | all others: nothing changes |
+| 0.15.1 | Lantern (its own theme, `.lantern`, in place of `.midnightSun`); Forge, if it took 0.15.0: winter no longer has screen colours for it | all others: nothing changes |
 
 ## Values that differ from the apps' originals
 
@@ -1610,5 +1611,10 @@ Forge: bump; nothing in code. Other apps: nothing changes (the standard look is 
 
 Winter is for icons and widgets only, Forge included (his call, 2026-12-28), so 0.15.0's cold Forge screens are gone:
 `looks/winter.json` is what 0.14.2 had, byte for byte. Forge draws its screens in the standard look whatever look is
-picked. `SharedTheme.Ambient.glowColor` stays (unset everywhere, so every glow is its theme's accent). Nothing changes
-on any app's screens.
+picked. `SharedTheme.Ambient.glowColor` stays (unset everywhere, so every glow is its theme's accent).
+
+New theme `.lantern` for Lantern, from its Juice pick (scheme B, "Obsidian & warm brass"): violet-black grounds and a
+warm brass accent in dark, warm paper and a deep bronze in light, cards outlined in both. Four values moved from the
+drawing for contrast: dark raised `#2A2431`, light accent `#84613C`, accentBright `#8F6C49`, warning `#AC500A`. Lantern
+swaps `.sharedTheme(.midnightSun)` for `.sharedTheme(.lantern)`. New: `scripts/juice-theme`, which writes a mockup's
+palette into a theme. Nothing changes on any other app's screens.

@@ -106,7 +106,12 @@ Before building, the app chat sends the shared-ui chat (a cross-session message,
 ```bash
 scripts/juice-palette ~/Projects/<app>/design/juice/a.html           # light, or the only appearance
 scripts/juice-palette dark.html --map dim=muted-2                    # name a role's variable when the guess is wrong
+scripts/juice-theme <theme> mockup.html     # write its --color-<role>s, :root as dark and [data-theme="light"] as light
 ```
+
+`scripts/juice-theme` writes the 17 roles into an existing theme in `looks/standard.json`, both appearances at once
+(`--dark-only` for one), and leaves the rest of the theme alone; swapping to another scheme is that one command, then
+`scripts/reskin` and the contrast tests, which say what to nudge.
 
 It reads the mockup's custom properties (`--color-<role>`, or common names such as `--ink`, `--muted`, `--rule`,
 which it marks as guessed), checks every pair `SharedTheme.contrastPairs` checks, and proposes for each failing role
@@ -150,6 +155,7 @@ of a pick is not allowed: the lint rules fail most of it, and the rest is review
 | Ledger | A, vault compact rows (`gen_e1r2pRE3Uue3-upWp8pyakzU`) | Palette unchanged; cards outlined from 0.5.14 |
 | Cauldron | B, one-line rows | Palette unchanged; outlined cards and `reason1`–`reason6` tag colors in 0.5.17 |
 | Haunt | A, Nocturne (`gen_PkrK5TlfvroO_HG3L4liAauH`) | Palette unchanged but `accentBright` `#B3B6F9` (0.5.17); its month grid stays in the app |
+| Lantern | B, "Obsidian & warm brass" (`gen_yBRVoxbrcNi-b33xAZk29QDy`; the default on his open question, 28 Dec) | `.lantern` in 0.15.1, written by `scripts/juice-theme`; four values nudged for contrast (dark raised; light accent, accentBright, warning: see `Themes.swift`). Outlined cards in both |
 | Coinbox | C, readable rows | Palette unchanged; `ProgressLine(tone:)` in 0.5.17 |
 | Practice | B, edged cards (`gen_KroJTo-kMBUEURoX2AI4izeY`) | Dark redrawn in 0.5.18 (as drawn but for raised); light unchanged |
 | Tend | C, One clear Keep (`gen_h5glJwzeB4nv6QlXxCw5GRZY`) | Accent and status colors in 0.5.18, as drawn | Each app chat runs the steps above |

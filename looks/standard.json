@@ -25,7 +25,8 @@
     "stacks",
     "hecate",
     "daily",
-    "lore"
+    "lore",
+    "lantern"
   ],
   "plate": {
     "accent": "#cf6f45",
@@ -808,6 +809,60 @@
       "name": "Hecate",
       "systemRoles": [],
       "textFloor": 11,
+      "titleDesign": "standard"
+    },
+    "lantern": {
+      "cardStyle": "outlined",
+      "controls": {
+        "active": "solid",
+        "density": "regular",
+        "indicator": "chevron",
+        "resting": "filled",
+        "shape": "capsule",
+        "tableStripes": true
+      },
+      "dark": {
+        "accent": "#c9ae90",
+        "accentBright": "#dfc8ae",
+        "background": "#0b090d",
+        "bar": "#110e15",
+        "card": "#17131b",
+        "danger": "#f87171",
+        "dim": "#9d97a3",
+        "done": "#4ade80",
+        "faint": "#6e6875",
+        "field": "#221d28",
+        "info": "#60a5fa",
+        "line": "#2c2634",
+        "onAccent": "#141018",
+        "raised": "#2a2431",
+        "record": "#fb7185",
+        "text": "#ece9ef",
+        "warning": "#fbbf24"
+      },
+      "extras": {},
+      "figureDesign": "standard",
+      "light": {
+        "accent": "#84613c",
+        "accentBright": "#8f6c49",
+        "background": "#f4f1ec",
+        "bar": "#faf8f5",
+        "card": "#ffffff",
+        "danger": "#dc2626",
+        "dim": "#615a68",
+        "done": "#15803d",
+        "faint": "#8c8494",
+        "field": "#ebe6df",
+        "info": "#2563eb",
+        "line": "#dfd9d0",
+        "onAccent": "#ffffff",
+        "raised": "#e1dad0",
+        "record": "#e11d48",
+        "text": "#1b1720",
+        "warning": "#ac500a"
+      },
+      "name": "Lantern",
+      "systemRoles": [],
       "titleDesign": "standard"
     },
     "ledger": {

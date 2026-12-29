@@ -90,6 +90,14 @@ public extension SharedTheme {
     /// 16 Dec 2026). Dark `#E08A62` with a deep plum label on it, light `#A8492A` with white. No extras.
     static var lore: SharedTheme { SharedLook.current.theme("lore") }
 
+    /// Lantern (the lights app): its Juice pick, scheme B "Obsidian & warm brass" (28 Dec 2026). Violet-black grounds
+    /// with a warm brass accent in dark, warm paper with a deep bronze in light; cards outlined with a 1 pt line in
+    /// both. No extras. The palette is written by `scripts/juice-theme lantern <mockup.html>`, so another scheme is one
+    /// command away; then the contrast tests say what to nudge. Nudged from the drawing: dark raised `#2A2431` (drawn
+    /// `#2D2735`, above the line); light accent `#84613C` (`#8A653E`, 4.2:1 on a field), accentBright `#8F6C49`
+    /// (`#A37B50`, white on it 3.8:1) and warning `#AC500A` (`#B45309`, 4.46:1 on the background).
+    static var lantern: SharedTheme { SharedLook.current.theme("lantern") }
+
     /// Cauldron's fire plate: oxblood ground, cream text, brass as the one accent. Dark only. The bar, field, faint,
     /// done, warning and info values are new: the app had none. Cards are outlined with a 1 pt line, as its Juice pick
     /// (direction B, one-line rows, 5 Dec 2026) draws them. Extras: reason1 to reason6, the muted tag colors for a
