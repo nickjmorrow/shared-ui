@@ -303,6 +303,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.14.2 | Lore (its theme, `.lore`, in place of the one it builds itself) | all others: nothing changes |
 | 0.15.0 | Forge (its winter screens: slate grounds, an ice-blue glow, cold glass) | all others: nothing changes; the standard look is the same value for value |
 | 0.15.1 | Lantern (its own theme, `.lantern`, in place of `.midnightSun`); Forge, if it took 0.15.0: winter no longer has screen colours for it | all others: nothing changes |
+| 0.15.2 | Every app with an iPhone plate icon, to switch its icon with the chosen look: `LookIcons`, `.followsLookIcons(appGroup:)` and `SeasonIconsRow` (see [Season icons](#season-icons-iphone)) | nothing changes on any screen; apps that don't adopt just bump |
 
 ## Values that differ from the apps' originals
 
@@ -1634,3 +1635,16 @@ warm brass accent in dark, warm paper and a deep bronze in light, cards outlined
 drawing for contrast: dark raised `#2A2431`, light accent `#84613C`, accentBright `#8F6C49`, warning `#AC500A`. Lantern
 swaps `.sharedTheme(.midnightSun)` for `.sharedTheme(.lantern)`. New: `scripts/juice-theme`, which writes a mockup's
 palette into a theme. Nothing changes on any other app's screens.
+
+## Moving from 0.15.1 to 0.15.2
+
+Nothing to change: bump and every screen looks as before. New, for apps with an iPhone plate icon:
+
+- `LookIcons`: the look chosen for icons and widgets, kept in the shared app group `group.com.nicholai.looks`, and
+  the name of each look's icon set (`AppIcon-<look>`).
+- `.followsLookIcons(appGroup:)`: switches the iPhone app to the chosen look's icon each time it comes to the front
+  (iOS shows its own notice once per switch). It does nothing on the Mac, whose icons switch from the look file.
+- `SeasonIconsRow(appGroup:)`: a settings row that picks the look; every adopted app follows it the next time it opens.
+- `scripts/deploy-apps`: builds the apps side by side and installs them on the iPhone and the Mac in one command.
+
+Adopting takes the steps in [Season icons](#season-icons-iphone).
