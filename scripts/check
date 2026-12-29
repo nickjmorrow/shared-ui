@@ -72,6 +72,10 @@ step "scripts/update-apps and sync-check on throwaway apps"
 out=$(python3 -W ignore scripts/test-apps 2>&1) || { echo "$out"; exit 1; }
 echo "$out" | tail -1
 
+step "scripts/deploy-apps on throwaway apps, with fake build and device tools"
+out=$(python3 -W ignore scripts/test-deploy-apps 2>&1) || { echo "$out"; exit 1; }
+echo "$out" | tail -1
+
 step "templates/check on a throwaway app: reads check.conf, lints from the pinned package, builds"
 out=$(python3 -W ignore scripts/test-template 2>&1) || { echo "$out"; exit 1; }
 echo "$out" | tail -1

@@ -1,0 +1,423 @@
+#!/usr/bin/env python3
+"""Builds the apps side by side and installs them on the iPhone and the Mac in one go.
+
+Usage: scripts/deploy-apps [app ...] [--phone] [--mac] [-j N] [--device NAME] [--dry-run] [--include-busy]
+
+A job is one app on one side. The phone side is the app's "ios" entry in scripts/apps.json: generate, xcodebuild
+(Release), then devicectl install, one install at a time. Its paths are relative to the app's root; "teamFrom" names a
+.env to take DEVELOPMENT_TEAM from, for an app that has none of its own. The Mac side is the
+app's own `scripts/install-mac Release`, which never quits a running app (it stages the build beside it), and nothing
+else. Nothing is launched or opened. Two jobs of one app never run at once: both rewrite the same generated project.
+Standard library only; the app list and the "is it busy" rules are scripts/apps.py's.
+"""
+import argparse
+import concurrent.futures
+import os
+import queue
+import re
+import shlex
+import signal
+import subprocess
+import sys
+import threading
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+import apps as A  # noqa: E402
+
+LOG_ROOT = os.path.expanduser("~/Library/Logs/shared-ui/deploy-apps")
+BUILD_TIMEOUT = 3600
+INSTALL_TIMEOUT = 600
+INSTALL_TRIES = 3
+RETRY_WAIT = 20  # a locked or sleeping phone refuses the install
+SIDES = {"phone": "iPhone", "mac": "Mac"}
+DEVICE_ID_RE = re.compile(r"\b(?:[0-9A-F]{8}-[0-9A-F]{16}|[0-9A-F]{8}(?:-[0-9A-F]{4}){3}-[0-9A-F]{12})\b")
+LOCKED_RE = re.compile(r"\b(?:un)?locked\b|DeviceLocked|passcode", re.IGNORECASE)
+
+
+class Job:
+    def __init__(self, app, side, steps, built=None):
+        self.app, self.side, self.steps, self.built = app, side, steps, built  # steps: (label, argv, cwd)
+        self.log = None
+        self.state = "not started"
+        self.seconds = 0.0
+        self.build_seconds = 0.0
+        self.outcome = None  # "ok", "failed" or "not installed"
+
+    @property
+    def name(self):
+        return self.app["id"]
+
+
+def short(path):
+    home = os.path.expanduser("~")
+    return "~" + path[len(home):] if path == home or path.startswith(home + os.sep) else path
+
+
+def duration(seconds):
+    s = int(round(seconds))
+    if s >= 3600:
+        return f"{s // 3600}h{s % 3600 // 60:02d}m"
+    return f"{s // 60}m{s % 60:02d}s" if s >= 60 else f"{s}s"
+
+
+def line(name, side, text):
+    print(f"{name:<14}{SIDES[side]:<8}{text}", flush=True)
+
+
+# MARK: planning
+
+def team_from(path):
+    """DEVELOPMENT_TEAM as another checkout's .env sets it, for an app that keeps none; None when it isn't there."""
+    try:
+        with open(path) as f:
+            found = re.search(r"^\s*(?:export\s+)?DEVELOPMENT_TEAM=[\"']?(\w+)", f.read(), re.MULTILINE)
+    except OSError:
+        return None
+    return found.group(1) if found else None
+
+
+def phone_job(app):
+    ios = app["ios"]
+    root = os.path.normpath(app["root"])
+    steps = []
+    if ios.get("generate"):
+        command, *args = shlex.split(ios["generate"])
+        script = os.path.join(root, command)
+        steps.append(("generate", [script if os.path.isfile(script) else command, *args], root))
+    team = ios.get("teamFrom") and team_from(os.path.join(root, ios["teamFrom"]))
+    settings = [f"DEVELOPMENT_TEAM={team}"] if team else []
+    kind = "workspace" if "workspace" in ios else "project"
+    steps.append(("build", ["xcodebuild", f"-{kind}", ios[kind], "-scheme", ios["scheme"], "-configuration", "Release",
+                            "-destination", "generic/platform=iOS", "-derivedDataPath", ios["derivedData"],
+                            *ios.get("extra", []), *settings, "-allowProvisioningUpdates", "build"], root))
+    return Job(app, "phone", steps, built=os.path.join(root, ios["app"]))
+
+
+def mac_job(app):
+    """The app's install-mac, beside its scripts/check (its root) or at the repo's top; None when it has neither."""
+    for folder in (app["root"], app["path"]):
+        folder = os.path.normpath(folder)
+        script = os.path.join(folder, "scripts/install-mac")
+        if os.path.isfile(script):
+            return Job(app, "mac", [("install-mac", [script, "Release"], folder)])
+    return None
+
+
+def why_busy(app):
+    try:
+        return A.busy(app["path"])
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+        return f"could not tell whether it is busy ({error})"
+
+
+def plan(names, sides, include_busy):
+    """(jobs, skipped as (name, side, why), warnings)."""
+    wanted, skipped, warnings = [], [], []
+    for app in A.pick(names):
+        if not names and not app.get("ios") and mac_job(app) is None:
+            continue
+        found = []
+        if "phone" in sides:
+            if app.get("ios"):
+                found.append(phone_job(app))
+            elif names:
+                skipped.append((app["id"], "phone", 'no "ios" entry in apps.json, skipped'))
+        if "mac" in sides:
+            job = mac_job(app)
+            if job:
+                found.append(job)
+            else:
+                skipped.append((app["id"], "mac", "no scripts/install-mac, skipped"))
+        if found:
+            wanted.append((app, found))
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        reasons = list(pool.map(lambda pair: why_busy(pair[0]), wanted))
+    jobs = []
+    for (app, found), reason in zip(wanted, reasons):
+        if reason and (not include_busy or not os.path.isdir(app["path"])):
+            skipped += [(app["id"], job.side, f"skipped: {reason}") for job in found]
+            continue
+        if reason:
+            warnings.append(f"warning: {app['id']} ships its working tree as it is ({reason})")
+        jobs += found
+    return jobs, skipped, warnings
+
+
+def find_iphone(name, env=None):
+    """(id, None) for the first physical iPhone that is available or connected (or the one called `name`), else
+    (None, why)."""
+    none = f"no iPhone found{f' called {name}' if name else ''}"
+    try:
+        result = A.run(["xcrun", "devicectl", "list", "devices"], check=False, timeout=60)
+    except (OSError, subprocess.SubprocessError) as error:
+        return None, f"{none} ({error})"
+    for row in result.stdout.splitlines():
+        match = DEVICE_ID_RE.search(row)
+        if not match or "physical" not in row or not re.search(r"\(iPhone\d+,\d+\)", row):
+            continue
+        if not re.match(r"\s+(\(UDID\)\s+)?(available|connected)\b", row[match.end():]):
+            continue
+        called = re.split(r"\s{2,}", row.strip())[0]
+        if name is None or name.lower() in (called.lower(), match.group().lower()):
+            return match.group(), None
+    return None, none
+
+
+# MARK: running
+
+class Runner:
+    def __init__(self, jobs, cap, device, no_device, install):
+        self.jobs, self.cap, self.device, self.no_device, self.install = jobs, cap, device, no_device, install
+        self.stop = threading.Event()
+        self.lock = threading.Lock()
+        self.changed = threading.Condition()
+        self.processes = set()
+        self.installs = queue.Queue()
+        self.building = set()  # app ids with a build running
+        self.finished = 0
+
+    def call(self, argv, cwd, log, timeout):
+        """The exit code, output appended to the log. Its own process group, so a timeout or Ctrl-C ends the whole
+        build."""
+        with open(log, "a") as out:
+            out.write(f"\n$ (cd {shlex.quote(cwd)} && {shlex.join(argv)})\n")
+            out.flush()
+            with self.lock:
+                if self.stop.is_set():
+                    return -1
+                try:
+                    process = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=out,
+                                               stderr=subprocess.STDOUT, start_new_session=True)
+                except OSError as error:
+                    out.write(f"error: {error}\n")
+                    return 127
+                self.processes.add(process)
+            try:
+                return process.wait(timeout)
+            except subprocess.TimeoutExpired:
+                out.write(f"error: timed out after {duration(timeout)}\n")
+                out.flush()
+                signal_group(process, signal.SIGKILL)
+                process.wait()
+                return -9
+            finally:
+                with self.lock:
+                    self.processes.discard(process)
+
+    def kill(self):
+        self.stop.set()
+        with self.lock:
+            running = list(self.processes)
+        for process in running:
+            signal_group(process, signal.SIGTERM)
+        deadline = time.monotonic() + 3
+        for process in running:
+            try:
+                process.wait(max(0, deadline - time.monotonic()))
+            except subprocess.TimeoutExpired:
+                pass
+        for process in running:
+            signal_group(process, signal.SIGKILL)  # whatever in the group outlived its leader
+
+    def done(self, job, outcome, text):
+        if self.stop.is_set():
+            return
+        job.outcome, job.state = outcome, "done"
+        line(job.name, job.side, text)
+        with self.changed:
+            self.finished += 1
+            self.changed.notify_all()
+
+    def failed(self, job, stage, extra=""):
+        with open(job.log, errors="replace") as f:
+            output = "\n".join(row for row in f.read().splitlines() if not row.startswith("$ "))
+        self.done(job, "failed", f"FAILED at {stage}{extra}: {A.first_error(output)} (log: {short(job.log)})")
+
+    def build(self, job):
+        start = time.monotonic()
+        stage, code = None, 0
+        for stage, argv, cwd in job.steps:
+            job.state = f"in {stage}"
+            code = self.call(argv, cwd, job.log, BUILD_TIMEOUT)
+            if code != 0:
+                break
+        job.seconds = job.build_seconds = time.monotonic() - start
+        with self.changed:
+            self.building.discard(job.name)
+            self.changed.notify_all()
+        if self.stop.is_set():
+            return
+        with open(job.log, errors="replace") as f:
+            output = f.read()
+        if job.side == "mac":
+            # Some apps pipe xcodebuild through grep, so a failed build can exit 0 with the last build still there.
+            if code != 0 or "** BUILD FAILED **" in output:
+                self.failed(job, stage)
+            else:
+                how = "installed (staged: running)" if re.search(r"^staged: ", output, re.MULTILINE) else "installed"
+                self.done(job, "ok", f"{how} {duration(job.seconds)}")
+        elif code != 0:
+            self.failed(job, stage)
+        elif not os.path.isdir(job.built):
+            with open(job.log, "a") as f:
+                f.write(f"error: the build succeeded but there is no app at {job.built}\n")
+            self.failed(job, "build")
+        elif not self.install:
+            self.done(job, "ok", f"built {duration(job.seconds)}")
+        elif not self.device:
+            self.done(job, "not installed",
+                      f"built {duration(job.seconds)} · not installed: {self.no_device}")
+        else:
+            job.state = "waiting to install"
+            self.installs.put(job)
+
+    def install_queue(self):
+        while True:
+            job = self.installs.get()
+            if job is None or self.stop.is_set():
+                return
+            job.state = "installing"
+            start = time.monotonic()
+            argv = ["xcrun", "devicectl", "device", "install", "app", "--device", self.device, job.built]
+            locked = False
+            for attempt in range(INSTALL_TRIES):
+                before = os.path.getsize(job.log)
+                code = self.call(argv, job.app["root"], job.log, INSTALL_TIMEOUT)
+                if code == 0 or self.stop.is_set():
+                    break
+                with open(job.log, errors="replace") as f:
+                    f.seek(before)
+                    output = "".join(row for row in f if not row.startswith("$ "))
+                locked = locked or bool(LOCKED_RE.search(output))
+                if attempt + 1 < INSTALL_TRIES and self.stop.wait(RETRY_WAIT):
+                    break
+            job.seconds += time.monotonic() - start
+            if code == 0:
+                self.done(job, "ok", f"built {duration(job.build_seconds)} · installed")
+            else:
+                self.failed(job, "install", " (phone locked?)" if locked else "")
+
+    def run(self, log_dir):
+        for job in self.jobs:
+            job.log = os.path.join(log_dir, f"{job.name}-{SIDES[job.side].lower()}.log")
+            open(job.log, "w").close()
+        installer = threading.Thread(target=self.install_queue, daemon=True)
+        installer.start()
+        pending, threads = list(self.jobs), []
+        while self.finished < len(self.jobs) and not self.stop.is_set():
+            with self.changed:
+                for job in list(pending):
+                    if len(self.building) >= self.cap:
+                        break
+                    if job.name not in self.building:
+                        pending.remove(job)
+                        self.building.add(job.name)
+                        job.state = "starting"
+                        threads.append(threading.Thread(target=self.build, args=(job,), daemon=True))
+                        threads[-1].start()
+                if self.finished < len(self.jobs):
+                    self.changed.wait(0.2)
+        if self.stop.is_set():
+            self.kill()  # before waiting for the threads that are waiting on those processes
+        self.installs.put(None)
+        for thread in [*threads, installer]:
+            thread.join(10)
+
+
+def signal_group(process, number):
+    try:
+        os.killpg(process.pid, number)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+# MARK: command
+
+def parse(argv):
+    parser = argparse.ArgumentParser(prog="scripts/deploy-apps",
+                                     description="Build the apps side by side and install them on the iPhone and Mac.")
+    parser.add_argument("apps", nargs="*", help="ids from scripts/apps.json (default: every app)")
+    parser.add_argument("--phone", action="store_true", help="only the iPhone")
+    parser.add_argument("--mac", action="store_true", help="only the Mac")
+    parser.add_argument("-j", type=int, default=4, metavar="N", help="builds at once (default 4)")
+    parser.add_argument("--device", metavar="NAME", help="the iPhone to install on (default: the first available)")
+    parser.add_argument("--dry-run", action="store_true", help="print the plan, run nothing")
+    parser.add_argument("--include-busy", action="store_true", help="ship a busy repo's working tree")
+    parser.add_argument("--no-install", action="store_true", help=argparse.SUPPRESS)  # phone builds only, to test
+    args = parser.parse_args(argv)
+    if args.j < 1:
+        parser.error("-j must be at least 1")
+    if args.no_install and (args.mac or not args.phone):
+        parser.error("--no-install goes with --phone only: install-mac always installs")
+    return args
+
+
+def show_plan(args, jobs):
+    print(f"Plan: {len(jobs)} job(s), {args.j} at once, one job per app at a time.")
+    for job in jobs:
+        line(job.name, job.side, "")
+        for _, argv, cwd in job.steps:
+            command = re.sub(r"DEVELOPMENT_TEAM=\w+", "DEVELOPMENT_TEAM=...", shlex.join(argv))
+            print(f"    (cd {short(cwd)} && {command.replace(os.path.expanduser('~') + os.sep, '~/')})")
+        if job.side == "phone" and not args.no_install:
+            device = shlex.quote(args.device) if args.device else "<first available iPhone>"
+            print(f"    xcrun devicectl device install app --device {device} {short(job.built)}")
+
+
+def main(argv=None):
+    args = parse(argv)
+    sides = [s for s, on in (("phone", args.phone), ("mac", args.mac)) if on] or list(SIDES)
+    start = time.monotonic()
+    jobs, skipped, warnings = plan(args.apps, sides, args.include_busy)
+    for warning in warnings:
+        print(warning)
+    for name, side, why in skipped:
+        line(name, side, why)
+    if args.dry_run:
+        show_plan(args, jobs)
+        return 0
+    if not jobs:
+        print("Nothing to do.")
+        return 0
+
+    device, no_device = None, None
+    if not args.no_install and any(job.side == "phone" for job in jobs):
+        device, no_device = find_iphone(args.device)
+        if not device:
+            print(f"{no_device}: the phone builds run, nothing is installed on it")
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    log_dir = os.path.join(LOG_ROOT, stamp)
+    os.makedirs(log_dir, exist_ok=True)
+
+    runner = Runner(jobs, args.j, device, no_device, not args.no_install)
+    interrupted = threading.Event()
+
+    def interrupt(*_):
+        interrupted.set()
+        runner.stop.set()
+
+    before = {s: signal.signal(s, interrupt) for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
+    try:
+        runner.run(log_dir)
+    finally:
+        runner.kill()
+        for number, handler in before.items():
+            signal.signal(number, handler)
+
+    count = {k: sum(j.outcome == k for j in jobs) for k in ("ok", "failed", "not installed")}
+    print(f"\n{duration(time.monotonic() - start)} in all (one at a time: about "
+          f"{duration(sum(j.seconds for j in jobs))}) · {count['ok']} done, {count['failed']} failed, "
+          f"{count['not installed']} not installed, {len(skipped)} skipped · logs: {short(log_dir)}")
+    if interrupted.is_set():
+        print("Interrupted. Left undone:")
+        for job in jobs:
+            if job.outcome is None:
+                line(job.name, job.side, "not started" if job.state == "not started" else f"stopped {job.state}")
+        return 130
+    return 1 if count["failed"] or count["not installed"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

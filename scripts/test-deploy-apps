@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Tests scripts/deploy-apps on throwaway apps, with a fake xcodebuild, xcrun and install-mac that only sleep and
+print: builds overlap and keep to the cap, one app's two sides never do, busy repos are skipped, a failure is reported
+and the rest finish, installs go one at a time and are retried, --dry-run runs nothing, no iPhone means built but not
+installed, and Ctrl-C ends the builds. No device, Xcode or /Applications is touched. Run by scripts/check."""
+import contextlib
+import importlib.machinery
+import importlib.util
+import io
+import json
+import os
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+
+sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.abspath(__file__))
+loader = importlib.machinery.SourceFileLoader("deploy_apps", os.path.join(HERE, "deploy-apps"))
+D = importlib.util.module_from_spec(importlib.util.spec_from_loader("deploy_apps", loader))
+loader.exec_module(D)
+
+SLEEP = 0.6
+PHONE_ID = "00000000-0000000000000000"
+
+# Every fake writes "start|end <kind> <app> <time> <pid>" to $EVENTS. Marker files in the app's folder steer it.
+COMMON = f"""#!{sys.executable}
+import os, sys, time
+def event(word, kind, app):
+    with open(os.environ["EVENTS"], "a") as f:
+        f.write(f"{{word}} {{kind}} {{app}} {{time.time()}} {{os.getpid()}}\\n")
+def work(kind, app, seconds={SLEEP}):
+    event("start", kind, app); time.sleep(seconds); event("end", kind, app)
+"""
+XCODEBUILD = COMMON + """
+args = sys.argv[1:]
+app = os.path.basename(os.getcwd())
+work("phone", app, 30 if os.path.exists("hang") else """ + str(SLEEP) + """)
+if os.path.exists("fail"):
+    print("Sources/Thing.swift:3:1: error: cannot find 'x' in scope\\n** BUILD FAILED **"); sys.exit(65)
+dd = args[args.index("-derivedDataPath") + 1]
+os.makedirs(os.path.join(dd, "Fake.app"), exist_ok=True)
+print("** BUILD SUCCEEDED **")
+"""
+XCRUN = COMMON + """
+args = sys.argv[1:]
+if args[:3] == ["devicectl", "list", "devices"]:
+    print(os.environ.get("DEVICES", ""))
+    sys.exit(0)
+app = os.path.basename(os.getcwd())
+work("install", app, 0.3)
+tries = open("tries", "a+"); tries.write("x"); tries.seek(0)
+if os.path.exists("locked") and len(tries.read()) <= int(open("locked").read()):
+    print("ERROR: The operation failed because the device was locked."); sys.exit(1)
+print("App installed")
+"""
+INSTALL_MAC = COMMON + """
+app = os.path.basename(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if sys.argv[1:] != ["Release"]:
+    sys.exit("usage")
+work("mac", app)
+if os.path.exists("running"):
+    print("staged: /Applications/.Fake.app.staged (the running app loads it by itself)")
+print("** BUILD SUCCEEDED **")
+"""
+DEVICES = (f"Old Phone   host.local   11111111-1111111111111111 (UDID)   unavailable          iPhone 11 (iPhone12,1)   physical\n"
+           f"Sim         host.local   22222222-2222222222222222 (UDID)   available            iPhone 17 (iPhone18,3)   simulated\n"
+           f"Test Phone  host.local   {PHONE_ID} (UDID)   available (paired)   iPhone 15 (iPhone16,1)   physical\n")
+
+
+def write(path, text, executable=False):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        f.write(text)
+    if executable:
+        os.chmod(path, 0o755)
+
+
+class DeployTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = os.path.realpath(tmp.name)
+        self.events_file = os.path.join(self.tmp, "events")
+        write(self.events_file, "")
+        bin_dir = os.path.join(self.tmp, "bin")
+        write(os.path.join(bin_dir, "xcodebuild"), XCODEBUILD, True)
+        write(os.path.join(bin_dir, "xcrun"), XCRUN, True)
+        saved_env = dict(os.environ)
+        saved = D.A.apps, D.LOG_ROOT, D.RETRY_WAIT
+
+        def restore():
+            os.environ.clear()
+            os.environ.update(saved_env)
+            D.A.apps, D.LOG_ROOT, D.RETRY_WAIT = saved
+
+        self.addCleanup(restore)
+        os.environ.update(PATH=bin_dir + os.pathsep + os.environ["PATH"], EVENTS=self.events_file, DEVICES=DEVICES)
+        D.LOG_ROOT, D.RETRY_WAIT = os.path.join(self.tmp, "logs"), 0.1
+        self.apps = []
+        D.A.apps = lambda: self.apps
+
+    def app(self, name, phone=True, mac=False, **markers):
+        path = os.path.join(self.tmp, name)
+        write(os.path.join(path, ".gitignore"), "*\n!.gitignore\n!source.swift\n")
+        write(os.path.join(path, "source.swift"), "one\n")
+        for command in (["init", "-q", "-b", "main"], ["add", "-A"],
+                        ["-c", "user.name=Test", "-c", "user.email=test@users.noreply.github.com",
+                         "commit", "-q", "-m", "start"]):
+            subprocess.run(["git", "-C", path, *command], check=True)
+        entry = {"id": name, "dir": name, "path": path, "root": path}
+        if phone:
+            entry["ios"] = {"generate": "scripts/generate", "project": "X.xcodeproj", "scheme": "X",
+                            "derivedData": "dd", "app": "dd/Fake.app"}
+            write(os.path.join(path, "scripts/generate"), "#!/bin/sh\ntouch generated\n", True)
+        if mac:
+            write(os.path.join(path, "scripts/install-mac"), INSTALL_MAC, True)
+        for marker, text in markers.items():
+            write(os.path.join(path, marker), str(text))
+        self.apps.append(entry)
+        return path
+
+    def deploy(self, *args):
+        out = io.StringIO()
+        start = time.monotonic()
+        with contextlib.redirect_stdout(out):
+            code = D.main(list(args))
+        self.seconds = time.monotonic() - start
+        return code, out.getvalue()
+
+    def events(self):
+        with open(self.events_file) as f:
+            return [(w, k, a, float(t), int(p)) for w, k, a, t, p in (row.split() for row in f)]
+
+    def peak(self, *kinds, app=None):
+        now = high = 0
+        for word, kind, name, _, _ in sorted(self.events(), key=lambda e: e[3]):
+            if kind in kinds and app in (None, name):
+                now += 1 if word == "start" else -1
+                high = max(high, now)
+        return high
+
+    def test_builds_overlap_and_keep_to_the_cap(self):
+        for n in range(5):
+            self.app(f"app{n}")
+        code, out = self.deploy("--phone", "--no-install", "-j", "2")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.peak("phone"), 2)
+        self.assertLess(self.seconds, 5 * SLEEP)
+        self.assertIn("5 done, 0 failed", out)
+
+    def test_one_apps_two_sides_never_run_at_once(self):
+        self.app("both", mac=True)
+        self.app("other", mac=True, running="")
+        code, out = self.deploy()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.peak("phone", "mac", app="both"), 1)
+        self.assertEqual(self.peak("phone", "mac", app="other"), 1)
+        self.assertGreater(self.peak("phone", "mac"), 1)
+        self.assertRegex(out, r"both +Mac +installed \d")
+        self.assertRegex(out, r"other +Mac +installed \(staged: running\)")
+        self.assertRegex(out, r"both +iPhone +built \d+s · installed")
+
+    def test_a_busy_repo_is_skipped_unless_asked(self):
+        path = self.app("dirty", mac=True)
+        write(os.path.join(path, "source.swift"), "two\n")
+        code, out = self.deploy()
+        self.assertEqual(code, 0, out)
+        self.assertRegex(out, r"dirty +iPhone +skipped: busy: uncommitted changes")
+        self.assertRegex(out, r"dirty +Mac +skipped: busy")
+        self.assertEqual(self.events(), [])
+        code, out = self.deploy("--include-busy")
+        self.assertEqual(code, 0, out)
+        self.assertIn("warning: dirty ships its working tree", out)
+        self.assertTrue(self.events())
+
+    def test_a_failed_build_is_reported_and_the_others_finish(self):
+        self.app("bad", fail="")
+        self.app("good")
+        self.app("nomac")
+        code, out = self.deploy("bad", "good", "nomac")
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out, r"bad +iPhone +FAILED at build: .*cannot find 'x' in scope \(log: .*bad-iphone\.log\)")
+        self.assertRegex(out, r"good +iPhone +built \d+s · installed")
+        self.assertRegex(out, r"good +Mac +no scripts/install-mac, skipped")
+        self.assertIn("2 done, 1 failed", out)
+        self.assertNotIn(("start", "install", "bad"), [e[:3] for e in self.events()])
+
+    def test_installs_go_one_at_a_time_and_are_retried(self):
+        self.app("a", locked=2)
+        self.app("b")
+        self.app("c", locked=9)
+        code, out = self.deploy("--phone")
+        self.assertEqual(code, 1, out)
+        self.assertEqual(self.peak("install"), 1)
+        tries = [e[2] for e in self.events() if e[0] == "start" and e[1] == "install"]
+        self.assertEqual({name: tries.count(name) for name in "abc"}, {"a": 3, "b": 1, "c": 3})
+        self.assertRegex(out, r"a +iPhone +built \d+s · installed")
+        self.assertRegex(out, r"c +iPhone +FAILED at install \(phone locked\?\)")
+
+    def test_a_dry_run_runs_nothing(self):
+        path = self.app("a", mac=True)
+        code, out = self.deploy("--dry-run")
+        self.assertEqual(code, 0, out)
+        self.assertIn("scripts/install-mac Release", out)
+        self.assertIn("xcodebuild -project X.xcodeproj -scheme X", out)
+        self.assertEqual(self.events(), [])
+        self.assertFalse(os.path.exists(os.path.join(path, "generated")))
+        self.assertFalse(os.path.exists(D.LOG_ROOT))
+
+    def test_no_iphone_builds_and_says_it_did_not_install(self):
+        self.app("a")
+        os.environ["DEVICES"] = DEVICES.replace("Test Phone", "Away").replace("available (paired)", "unavailable")
+        code, out = self.deploy("--phone")
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out, r"a +iPhone +built \d+s · not installed: no iPhone found")
+        self.assertEqual([e[1] for e in self.events()], ["phone", "phone"])
+
+    def test_the_iphone_is_found_or_picked_by_name(self):
+        self.assertEqual(D.find_iphone(None), (PHONE_ID, None))
+        self.assertEqual(D.find_iphone("test phone"), (PHONE_ID, None))
+        self.assertEqual(D.find_iphone("Old Phone"), (None, "no iPhone found called Old Phone"))
+
+    def test_ctrl_c_ends_the_builds_and_says_what_was_left(self):
+        self.app("slow", hang="")
+        self.app("later")
+        threading.Timer(1.5, os.kill, (os.getpid(), signal.SIGINT)).start()
+        code, out = self.deploy("--phone", "-j", "1")
+        self.assertEqual(code, 130, out)
+        self.assertLess(self.seconds, 6)
+        self.assertRegex(out, r"slow +iPhone +stopped in build")
+        self.assertRegex(out, r"later +iPhone +not started")
+        with self.assertRaises(ProcessLookupError):
+            os.kill(self.events()[0][4], 0)
+
+    def test_the_app_list_names_every_ios_build_in_full(self):
+        with open(os.path.join(HERE, "apps.json")) as f:
+            for app in json.load(f):
+                ios = app.get("ios")
+                if ios:
+                    self.assertTrue({"scheme", "derivedData", "app"} <= set(ios), app["id"])
+                    self.assertTrue(("project" in ios) != ("workspace" in ios), app["id"])
+                    self.assertTrue(ios["app"].startswith(ios["derivedData"] + "/"), app["id"])
+
+
+if __name__ == "__main__":
+    unittest.main()
