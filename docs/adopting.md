@@ -225,11 +225,27 @@ Three scripts, run from this checkout; the apps are the folders beside it listed
 | `scripts/sync-check [app…]` | Puts `templates/check` into each app as `scripts/check` (the app's own steps stay in `scripts/check.conf`, which must exist), takes out an old `lint/shared-ui` copy, and runs the new check (`--mode --no-build` to skip the build). An app that fails is put back as it was. `--commit` commits and pushes each that passes (only commits, in a repo with no `origin`) |
 | `scripts/sync-install [app…]` | Puts `templates/install-mac` into each Mac app (`"mac": true` in apps.json) as `scripts/install-mac`. The app's `scripts/install-mac.conf` must exist and define `mac_build`. It installs nothing. `--commit` commits the two files. See [live-reload.md](live-reload.md) |
 | `scripts/adopt <app folder>` | A new app's first step (see 1 below) |
+| `scripts/deploy-apps [app…]` | Builds the apps' iPhone and Mac versions side by side (`-j`, 4 at once; one job per app at a time, each with its own derived-data folder from `ios` in apps.json) and installs them: iPhone through `xcrun devicectl`, one install at a time, retried three times 20 s apart while the phone is locked; Mac only through the app's `scripts/install-mac`, so a running app is never quit or overwritten (it is staged for live reload). `--phone` / `--mac` for one side, `--device NAME`, `--dry-run` for the plan. One line per job (built, installed, staged, FAILED with the log's path) and the wall-clock time against the jobs' sum; logs in `~/Library/Logs/shared-ui/deploy-apps/<time>/`. It skips busy apps like `update-apps`; name the apps when a chat is building one. It never opens an app or takes focus |
 
 `update-apps` never touches app code, and skips an app that is busy: uncommitted changes, another branch, or
 commits not yet pushed or pulled. A chat mid-build shows up that way; one between commits does not, so leave out
 apps whose chats are building (name the others). An app whose `scripts/apps.json` entry has `"hold": "<why>"` is always skipped; remove the field when
-the hold ends. Installing on devices stays with each app's chat.
+the hold ends. Installing on devices is each app's chat's, or `deploy-apps` when he asks for every app at once.
+
+### Season icons (iPhone)
+
+An app that follows the season icons switches its iPhone icon to the look chosen once for every app (standard, winter, any later look) with no reinstall. iOS lets an app change its icon only while it is open and shows its own short alert each time, so each app switches the next time it is opened. The Mac is not covered: its icons switch outside the apps, through the look file (dotfiles' `mac/apply-icons.sh`). Nothing here recolours screens: winter is for icons and widgets only.
+
+Once per app (needs SharedUI 0.15.2 or later):
+
+1. In dotfiles' `themes/midnight-sun`, `./plates.py alternates <app>` writes `AppIcon-<look>.appiconset` beside the app's iPhone `AppIcon` set, one per look. Commit them in the app.
+2. On the iOS target in `project.yml`: `ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES`, and the `group.com.nicholai.looks` app group in its entitlements (`LookIcons.sharedGroup`).
+3. `.followsLookIcons(appGroup: "<the app's own group>")` once on the root view (leave `appGroup` out for an app with no widgets); `SeasonIconsRow(appGroup: …)` in its settings. With a group, the choice is copied there too so the app's widgets follow it.
+4. Build and install it once (`scripts/deploy-apps <app>`).
+
+Pick standard by name, never by going back to the app's primary icon: some apps' primary `AppIcon` is already the winter one.
+
+**A new look:** add its look file here (`scripts/reskin`), run `./plates.py alternates` (every app at once), commit each app's new sets, then `scripts/deploy-apps` once. From then on, switching to it is the settings row.
 
 **The release routine:** push the release commit and wait for its GitHub CI run to pass (`gh run watch <id> --exit-status`). Never tag before that run is green: a Mac's newer Xcode can build what GitHub's runner can't (0.7.0 to 0.7.3 shipped red that way). Then tag and push; `scripts/update-apps --commit` for the apps the release is for and any idle
 app that is behind; `scripts/app-versions --json`, written to the dashboard (the shared-ui chat writes it with the

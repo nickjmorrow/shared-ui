@@ -11,6 +11,7 @@ Rules for any agent writing SwiftUI in an app that depends on SharedUI. Follow t
 - Moving an app over, or wiring the lint rules into one: follow [docs/adopting.md](docs/adopting.md).
 - A redesign from a design tool (Juice): brief it from `docs/reference/<theme>.brief.txt` and send the pick here before building it; follow [docs/juice.md](docs/juice.md). A picked look lands in this package, never as app-local styling.
 - Moving an app to a newer SharedUI: `scripts/update-apps <app>` from a shared-ui checkout, not by hand; `scripts/app-versions` says where each app is.
+- Building and installing many apps at once: `scripts/deploy-apps [app…]` (side by side; Mac only through each app's `scripts/install-mac`). Season icons on iPhone: `.followsLookIcons()` on the root view and `SeasonIconsRow` in settings, never an icon switcher of the app's own; see [Season icons](docs/adopting.md#season-icons-iphone).
 
 ## Tokens, never literals
 

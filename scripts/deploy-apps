@@ -106,6 +106,8 @@ def mac_job(app):
 
 
 def why_busy(app):
+    if app.get("hold"):
+        return f"on hold: {app['hold']}"
     try:
         return A.busy(app["path"])
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
@@ -136,7 +138,7 @@ def plan(names, sides, include_busy):
         reasons = list(pool.map(lambda pair: why_busy(pair[0]), wanted))
     jobs = []
     for (app, found), reason in zip(wanted, reasons):
-        if reason and (not include_busy or not os.path.isdir(app["path"])):
+        if reason and (not include_busy or app.get("hold") or not os.path.isdir(app["path"])):
             skipped += [(app["id"], job.side, f"skipped: {reason}") for job in found]
             continue
         if reason:
