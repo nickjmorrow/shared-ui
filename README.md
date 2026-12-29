@@ -72,9 +72,9 @@ The consumer lint keeps colours from creeping back into apps: `shared_ui_color_l
 `shared_ui_rgb_literal` in Swift, `--web` for CSS and scripts.
 
 **Winter on screens is opt-in, app by app.** The winter colours go on the plate icons (app icons, Mac icons, iPhone
-bookmark images; his decision, 2026-12-13). An app's screens follow a look only where he asked for it: Forge has a look
-picker in Settings and its own cold winter values (his answer, 2026-12-28). Don't set another app's `SharedLook` to
-winter or give it a picker unless he asks.
+bookmark images; his decision, 2026-12-13). Forge's own cold winter values ship in 0.15.0 but are held: his answers
+on 28 Dec disagree (yes to Forge screen themes, then "icons and widgets only"), and Forge waits for him to settle it.
+Don't set another app's `SharedLook` to winter or give it a picker unless he asks.
 
 ## Adding it to an app
 
