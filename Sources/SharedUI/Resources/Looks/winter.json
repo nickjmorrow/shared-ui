@@ -379,13 +379,12 @@
     },
     "forge": {
       "ambient": {
-        "bottom": "#010710",
-        "glow": 0.09,
-        "glowColor": "#7aa8d8",
+        "bottom": "#070606",
+        "glow": 0.13,
         "glowX": 0.82,
         "glowY": 0.08,
         "reach": 0.46,
-        "top": "#030e1c"
+        "top": "#100d0c"
       },
       "cardStyle": "glass",
       "controls": {
@@ -400,18 +399,18 @@
         "accent": "#ff4b0c",
         "accentBright": "#ff5b21",
         "accentPressed": "#dc440a",
-        "background": "#010a17",
-        "bar": "#04111f",
-        "card": "#0c1521",
+        "background": "#050a10",
+        "bar": "#0b1117",
+        "card": "#0e151b",
         "danger": "#ff6b8f",
         "dim": "#c6cfd6",
         "done": "#ff4b0c",
         "faint": "#7d858c",
-        "field": "#121a27",
+        "field": "#141b21",
         "info": "#86b9d8",
-        "line": "#2d3b4a",
+        "line": "#313b45",
         "onAccent": "#0b0908",
-        "raised": "#162534",
+        "raised": "#1d252b",
         "record": "#dcb565",
         "text": "#e8f1f9",
         "warning": "#dcb565"
@@ -452,7 +451,7 @@
         "fill": 0.045,
         "radius": 22,
         "tileFill": 0.07,
-        "tint": "#eef5ff"
+        "tint": "#fff8f0"
       },
       "name": "Forge",
       "systemRoles": [],

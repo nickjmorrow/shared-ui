@@ -3,8 +3,8 @@ import Testing
 @testable import SharedUI
 
 /// Forge's Studio Glass: a see-through card must read as well as the opaque card it stands for, wherever on the
-/// screen's ground it sits, including under the glow. Checked for Forge in every look (winter gives it its own cold
-/// ground, glow and glass).
+/// screen's ground it sits, including under the glow. Checked in the looks an app's screens are drawn in: only the
+/// standard one, since winter is for icons and widgets.
 struct GlassTests {
     /// Forge as each look draws it.
     struct Forge: CustomTestStringConvertible, Sendable {
@@ -23,7 +23,7 @@ struct GlassTests {
         }
     }
 
-    static let forges = SharedLook.all.map { Forge(look: $0.id) }
+    static let forges = [Forge(look: .standard)]
     let theme = SharedTheme.forge
     var swatch: Swatch { theme.dark }
     var ambient: SharedTheme.Ambient { theme.ambient! }

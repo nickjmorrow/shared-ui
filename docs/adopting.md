@@ -285,6 +285,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.14.1 | Any app with a `FilterChip` in a wrapping bar (Sprig first): chips no longer change width when selected | apps without `FilterChip`: nothing changes |
 | 0.14.2 | Lore (its theme, `.lore`, in place of the one it builds itself) | all others: nothing changes |
 | 0.15.0 | Forge (its winter screens: slate grounds, an ice-blue glow, cold glass) | all others: nothing changes; the standard look is the same value for value |
+| 0.15.1 | Forge, if it took 0.15.0: winter no longer has screen colours for it | all others: nothing changes |
 
 ## Values that differ from the apps' originals
 
@@ -1516,8 +1517,8 @@ A look is a reskin of everything: `looks/winter.json` is the first (colder plate
 winter signs, vermilion kept as the one warm spark; earth keeps brass and cream). Its screens turn cold at the same
 lightness: warm and grey grounds, cards, lines and text inks move to a snow-white or slate blue, while each app keeps its
 accent and status colours; a theme already cold (Midnight Sun, Coinbox, Practice, Daily) stays as it is (the screens
-rule ships in 0.13.0). Winter on screens is opt-in, app by app (see the README): Forge follows the look, with its own
-cold winter values (0.15.0).
+rule ships in 0.13.0). Winter is for icons and widgets only, Forge included (see the README): an app's screens stay
+in the standard look.
 To follow the look:
 1. First in the app's `init()` and in the widget bundle's `init()`, before `SharedTheme.appDefault`:
    `SharedLook.current = SharedLook(appGroup: "<the app group>")`.
@@ -1604,3 +1605,10 @@ New: `SharedTheme.Ambient.glowColor` (`"glowColor"` in a look file), the glow's 
 `Ambient.glow(accent:)`, the colour drawn. Every theme today leaves it unset and glows in its accent as before.
 
 Forge: bump; nothing in code. Other apps: nothing changes (the standard look is unchanged).
+
+## Moving from 0.15.0 to 0.15.1
+
+Winter is for icons and widgets only, Forge included (his call, 2026-12-28), so 0.15.0's cold Forge screens are gone:
+`looks/winter.json` is what 0.14.2 had, byte for byte. Forge draws its screens in the standard look whatever look is
+picked. `SharedTheme.Ambient.glowColor` stays (unset everywhere, so every glow is its theme's accent). Nothing changes
+on any app's screens.

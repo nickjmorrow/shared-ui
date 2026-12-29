@@ -71,16 +71,16 @@ app follows a look without a rebuild: `SharedLook.current = SharedLook(appGroup:
 The consumer lint keeps colours from creeping back into apps: `shared_ui_color_literal`, `shared_ui_named_color` and
 `shared_ui_rgb_literal` in Swift, `--web` for CSS and scripts.
 
-**Winter on screens is opt-in, app by app.** The winter colours go on the plate icons (app icons, Mac icons, iPhone
-bookmark images; his decision, 2026-12-13). Forge's own cold winter values ship in 0.15.0 but are held: his answers
-on 28 Dec disagree (yes to Forge screen themes, then "icons and widgets only"), and Forge waits for him to settle it.
-Don't set another app's `SharedLook` to winter or give it a picker unless he asks.
+**Winter is for icons and widgets only, Forge included** (his decisions, 2026-12-13 and 2026-12-28). The winter
+colours go on the plate icons (app icons, Mac icons, iPhone bookmark images) and on widgets. No app's screens use them:
+an app draws its screens in the standard look whatever look is picked, and Forge has no winter screen colours (0.15.0
+had some; 0.15.1 took them out).
 
 ## Adding it to an app
 
 [docs/adopting.md](docs/adopting.md) is the full recipe. In short:
 
-1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.15.0")`, or `packages:` in an XcodeGen `project.yml`.
+1. Depend on a tagged release: `.package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.15.1")`, or `packages:` in an XcodeGen `project.yml`.
 2. Set `.sharedTheme(.<app>)` on the root view.
 3. Make the app's old `Theme` enum pass through to the shared values (`SharedTheme.<app>.color(.background)`), so every screen draws from SharedUI at once with nothing changing on screen.
 4. Put in the shared check with `scripts/sync-check <app>` (or `scripts/adopt`): the app's `scripts/check` is [templates/check](templates/check), and its own steps go in `scripts/check.conf`. It runs format, SwiftLint `--strict`, SharedUI's lint rules from the package at the pinned revision ([the rules](lint/consumer.swiftlint.yml); suppressions must be listed in the app's `lint/suppressions.allow`, which can also leave a file out with `file | exclude | reason`), the tests, then builds the app.

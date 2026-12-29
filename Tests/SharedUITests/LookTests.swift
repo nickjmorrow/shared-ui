@@ -82,19 +82,12 @@ import Testing
         }
     }
 
-    /// Forge is drawn on its ambient ground behind glass, so winter gives it its own cold values: slate grounds, an
-    /// ice-blue glow, a cold white glass, and its orange accent kept. The glow's colour is winter's alone.
-    @Test func winterForgeIsColdBehindItsGlassAndKeepsItsOrange() throws {
+    /// Winter is for icons and widgets only, Forge included (his call, 2026-12-28): it gives no theme values of its
+    /// own, so Forge's glow, gradient and glass are the standard ones. A glow with no colour of its own is the accent.
+    @Test func winterGivesForgeNoScreenColoursOfItsOwn() throws {
         let winter = try #require(SharedLook.named(.winter)).theme("forge"), standard = SharedTheme.forge
-        let ambient = try #require(winter.ambient), glass = try #require(winter.glass)
-        for color in [winter.dark.background, winter.dark.bar, winter.dark.card, winter.dark.field, winter.dark.raised,
-                      winter.dark.line, ambient.top, ambient.bottom, glass.tint] {
-            #expect(color.blue > color.red + 0.02, "\(color) is not cold")
-        }
-        let glow = ambient.glow(accent: winter.dark.accent)
-        #expect(glow.blue > glow.red && ambient.glowColor != nil)
-        #expect(winter.dark.accent == standard.dark.accent && winter.dark.done == standard.dark.done)
-        #expect(standard.ambient?.glowColor == nil, "the standard look glows in the accent")
+        #expect(winter.ambient == standard.ambient && winter.glass == standard.glass)
+        #expect(standard.ambient?.glowColor == nil, "every theme glows in its accent")
         #expect(standard.ambient?.glow(accent: standard.dark.accent) == standard.dark.accent)
     }
 
