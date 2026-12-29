@@ -259,7 +259,7 @@ enum DesignReference {
             }
         }
         if let ambient = theme.ambient(for: scheme) {
-            out += "  --screen-ground: radial-gradient(circle at \(percent(ambient.glowX)) \(percent(ambient.glowY)), color-mix(in srgb, \(accent) \(percent(ambient.glow)), transparent), transparent \(percent(ambient.reach))), linear-gradient(180deg, \(hex(ambient.top)), \(hex(ambient.bottom)));\n"
+            out += "  --screen-ground: radial-gradient(circle at \(percent(ambient.glowX)) \(percent(ambient.glowY)), color-mix(in srgb, \(hex(ambient.glow(accent: theme.swatch(for: scheme).accent))) \(percent(ambient.glow)), transparent), transparent \(percent(ambient.reach))), linear-gradient(180deg, \(hex(ambient.top)), \(hex(ambient.bottom)));\n"
         }
         return out
     }

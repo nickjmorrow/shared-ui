@@ -82,6 +82,22 @@ import Testing
         }
     }
 
+    /// Forge is drawn on its ambient ground behind glass, so winter gives it its own cold values: slate grounds, an
+    /// ice-blue glow, a cold white glass, and its orange accent kept. The glow's colour is winter's alone.
+    @Test func winterForgeIsColdBehindItsGlassAndKeepsItsOrange() throws {
+        let winter = try #require(SharedLook.named(.winter)).theme("forge"), standard = SharedTheme.forge
+        let ambient = try #require(winter.ambient), glass = try #require(winter.glass)
+        for color in [winter.dark.background, winter.dark.bar, winter.dark.card, winter.dark.field, winter.dark.raised,
+                      winter.dark.line, ambient.top, ambient.bottom, glass.tint] {
+            #expect(color.blue > color.red + 0.02, "\(color) is not cold")
+        }
+        let glow = ambient.glow(accent: winter.dark.accent)
+        #expect(glow.blue > glow.red && ambient.glowColor != nil)
+        #expect(winter.dark.accent == standard.dark.accent && winter.dark.done == standard.dark.done)
+        #expect(standard.ambient?.glowColor == nil, "the standard look glows in the accent")
+        #expect(standard.ambient?.glow(accent: standard.dark.accent) == standard.dark.accent)
+    }
+
     @Test func winterTurnsTheWarmScreensAndKeepsTheColdOnes() throws {
         let winter = try #require(SharedLook.named(.winter)), standard = SharedLook.standard
         for key in ["forge", "ledger", "almanac", "stacks", "cauldron"] {

@@ -71,19 +71,27 @@ public extension SharedTheme {
         /// Where the glow has faded out: a fraction of the distance from its center to the farthest corner (CSS
         /// `radial-gradient(circle at x y, …, transparent reach)`).
         public var reach: Double
+        /// The glow's color when it isn't the accent (`"glowColor"` in a look file): winter's Forge glows ice blue
+        /// and keeps its orange accent. Nil, as in every theme today, glows in the accent.
+        public var glowColor: RGB?
 
-        public init(top: RGB, bottom: RGB, glow: Double, glowX: Double, glowY: Double, reach: Double) {
+        public init(top: RGB, bottom: RGB, glow: Double, glowX: Double, glowY: Double, reach: Double,
+                    glowColor: RGB? = nil) {
             self.top = top
             self.bottom = bottom
             self.glow = glow
             self.glowX = glowX
             self.glowY = glowY
             self.reach = reach
+            self.glowColor = glowColor
         }
 
         /// The brightest point of the ground: the glow's center over the gradient's top. Text on the ground, and on a
         /// glass card, is checked here as well as on `top` and `bottom`.
-        public func peak(accent: RGB) -> RGB { accent.blended(over: top, opacity: glow) }
+        public func peak(accent: RGB) -> RGB { glow(accent: accent).blended(over: top, opacity: glow) }
+
+        /// The glow's color: `glowColor`, else the accent.
+        public func glow(accent: RGB) -> RGB { glowColor ?? accent }
 
         /// The glow's end radius in a screen of a size.
         public func endRadius(in size: CGSize) -> CGFloat {
@@ -143,7 +151,8 @@ struct AmbientGround: View {
         GeometryReader { geo in
             ZStack {
                 LinearGradient(colors: [ambient.top.color, ambient.bottom.color], startPoint: .top, endPoint: .bottom)
-                RadialGradient(colors: [accent.color.opacity(ambient.glow), accent.color.opacity(0)],
+                RadialGradient(colors: [ambient.glow(accent: accent).color.opacity(ambient.glow),
+                                        ambient.glow(accent: accent).color.opacity(0)],
                                center: UnitPoint(x: ambient.glowX, y: ambient.glowY),
                                startRadius: 0, endRadius: ambient.endRadius(in: geo.size))
             }

@@ -3,19 +3,30 @@ import Testing
 @testable import SharedUI
 
 /// Forge's Studio Glass: a see-through card must read as well as the opaque card it stands for, wherever on the
-/// screen's ground it sits, including under the accent glow.
+/// screen's ground it sits, including under the glow. Checked for Forge in every look (winter gives it its own cold
+/// ground, glow and glass).
 struct GlassTests {
+    /// Forge as each look draws it.
+    struct Forge: CustomTestStringConvertible, Sendable {
+        let look: SharedLook.ID
+        var theme: SharedTheme { (SharedLook.named(look) ?? .standard).theme("forge") }
+        var swatch: Swatch { theme.dark }
+        var glass: SharedTheme.Glass { theme.glass! }
+        var ambient: SharedTheme.Ambient { theme.ambient! }
+        var testDescription: String { "Forge in \(look)" }
+
+        /// Every ground a card or a screen's text can sit on: the flat background, both ends of the gradient and
+        /// the glow's center over the gradient's top (the brightest point).
+        var grounds: [(String, RGB)] {
+            [("background", swatch.background), ("top", ambient.top), ("bottom", ambient.bottom),
+             ("glow", ambient.peak(accent: swatch.accent))]
+        }
+    }
+
+    static let forges = SharedLook.all.map { Forge(look: $0.id) }
     let theme = SharedTheme.forge
     var swatch: Swatch { theme.dark }
-    var glass: SharedTheme.Glass { theme.glass! }
     var ambient: SharedTheme.Ambient { theme.ambient! }
-
-    /// Every ground a card or a screen's text can sit on: the flat background, both ends of the gradient and the
-    /// glow's center over the gradient's top (the brightest point).
-    var grounds: [(String, RGB)] {
-        [("background", swatch.background), ("top", ambient.top), ("bottom", ambient.bottom),
-         ("glow", ambient.peak(accent: swatch.accent))]
-    }
 
     /// Every theme whose cards are glass describes the glass; Forge's are glass in every appearance.
     @Test func aGlassStyleHasItsGlass() {
@@ -29,13 +40,15 @@ struct GlassTests {
 
     /// The swatch's opaque surfaces are what the glass fills come to over the background, so code that needs one
     /// value (a sheet, a widget, the contrast tests) draws what the glass looks like.
-    @Test func theOpaqueSurfacesMatchTheGlass() {
+    @Test(arguments: forges) func theOpaqueSurfacesMatchTheGlass(_ forge: Forge) {
+        let (theme, swatch, glass, grounds) = (forge.theme, forge.swatch, forge.glass, forge.grounds)
         #expect(close(glass.card(over: swatch.background), swatch.card))
         #expect(close(glass.tint.blended(over: swatch.background, opacity: glass.tileFill), swatch.field))
     }
 
     /// Every pair `SharedTheme.contrastPairs` holds on the card, held on a glass card over every ground.
-    @Test func aGlassCardReadsOverEveryGround() {
+    @Test(arguments: forges) func aGlassCardReadsOverEveryGround(_ forge: Forge) {
+        let (theme, swatch, glass, grounds) = (forge.theme, forge.swatch, forge.glass, forge.grounds)
         let onCard = SharedTheme.contrastPairs.filter { $0.bg == .card }
         for (name, ground) in grounds {
             let card = glass.card(over: ground)
@@ -47,7 +60,8 @@ struct GlassTests {
     }
 
     /// A stat tile's figure and caption read on the tile inside a glass card, over every ground.
-    @Test func aGlassTileReadsOverEveryGround() {
+    @Test(arguments: forges) func aGlassTileReadsOverEveryGround(_ forge: Forge) {
+        let (theme, swatch, glass, grounds) = (forge.theme, forge.swatch, forge.glass, forge.grounds)
         for (name, ground) in grounds {
             let tile = glass.tile(over: ground)
             #expect(swatch.text.contrast(with: tile) >= 7, "text on a tile over \(name)")
@@ -57,7 +71,8 @@ struct GlassTests {
 
     /// What a field carries (an input's text, a secondary button's accent label, a placeholder) reads on the
     /// see-through field inside a glass card, over every ground.
-    @Test func aGlassFieldReadsOverEveryGround() {
+    @Test(arguments: forges) func aGlassFieldReadsOverEveryGround(_ forge: Forge) {
+        let (theme, swatch, glass, grounds) = (forge.theme, forge.swatch, forge.glass, forge.grounds)
         let onField = SharedTheme.contrastPairs.filter { $0.bg == .field }
         #expect(!onField.isEmpty)
         for (name, ground) in grounds {
@@ -82,7 +97,8 @@ struct GlassTests {
     }
 
     /// What sits on the screen's own ground (section labels, the title, warnings) reads on all of it.
-    @Test func theAmbientGroundReads() {
+    @Test(arguments: forges) func theAmbientGroundReads(_ forge: Forge) {
+        let (theme, swatch, glass, grounds) = (forge.theme, forge.swatch, forge.glass, forge.grounds)
         let onGround = SharedTheme.contrastPairs.filter { $0.bg == .background }
         for (name, ground) in grounds {
             for pair in onGround {
@@ -93,7 +109,8 @@ struct GlassTests {
     }
 
     /// The surfaces still step up from the ground: card, field, raised, line.
-    @Test func theSurfacesStillStepUp() {
+    @Test(arguments: forges) func theSurfacesStillStepUp(_ forge: Forge) {
+        let (theme, swatch, glass, grounds) = (forge.theme, forge.swatch, forge.glass, forge.grounds)
         let order: [ColorRole] = [.background, .card, .field, .raised, .line]
         let lum = order.map { swatch[$0].luminance }
         #expect(lum == lum.sorted())
@@ -109,7 +126,8 @@ struct GlassTests {
     }
 
     /// Cards round to the glass corners: 22 for a card, 16 for a compact card and a stat tile.
-    @Test func glassCornersAreFromTheScale() {
+    @Test(arguments: forges) func glassCornersAreFromTheScale(_ forge: Forge) {
+        let (theme, swatch, glass, grounds) = (forge.theme, forge.swatch, forge.glass, forge.grounds)
         #expect(glass.radius(for: .regular) == Radius.widget && glass.radius(for: .rows) == Radius.widget)
         #expect(glass.radius(for: .compact) == Radius.widgetInset)
     }

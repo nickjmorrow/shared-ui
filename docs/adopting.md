@@ -284,6 +284,7 @@ saying which apps must take it ("bump") and which need nothing.
 | 0.14.0 | Hecate, once it reads no `ThemeExtra("a…")` (true from its 901f748) | every other app: nothing changes |
 | 0.14.1 | Any app with a `FilterChip` in a wrapping bar (Sprig first): chips no longer change width when selected | apps without `FilterChip`: nothing changes |
 | 0.14.2 | Lore (its theme, `.lore`, in place of the one it builds itself) | all others: nothing changes |
+| 0.15.0 | Forge (its winter screens: slate grounds, an ice-blue glow, cold glass) | all others: nothing changes; the standard look is the same value for value |
 
 ## Values that differ from the apps' originals
 
@@ -1515,7 +1516,8 @@ A look is a reskin of everything: `looks/winter.json` is the first (colder plate
 winter signs, vermilion kept as the one warm spark; earth keeps brass and cream). Its screens turn cold at the same
 lightness: warm and grey grounds, cards, lines and text inks move to a snow-white or slate blue, while each app keeps its
 accent and status colours; a theme already cold (Midnight Sun, Coinbox, Practice, Daily) stays as it is (the screens
-rule ships in 0.13.0). Winter is for the plate icons only, by his decision: no app sets it (see the README).
+rule ships in 0.13.0). Winter on screens is opt-in, app by app (see the README): Forge follows the look, with its own
+cold winter values (0.15.0).
 To follow the look:
 1. First in the app's `init()` and in the widget bundle's `init()`, before `SharedTheme.appDefault`:
    `SharedLook.current = SharedLook(appGroup: "<the app group>")`.
@@ -1589,3 +1591,16 @@ A new system theme, `.lore`, for Lore: the platform's grounds, lines and text wi
 as the accent (dark `#E08A62` with `#2A1518` on it, light `#A8492A` with white). It is exactly what
 `SharedTheme.system(name:dark:light:)` makes from those accents, so Lore can swap its own for `.sharedTheme(.lore)`
 and drop the `RGB(0x…)` literals with nothing changing on screen. Every other theme is unchanged.
+
+## Moving from 0.14.2 to 0.15.0
+
+Early winter gives Forge its own screens. Forge draws on its ambient ground behind glass cards, so winter's `screens`
+rule alone couldn't be seen there. In winter, Forge's grounds, bar, raised and line are slate blue at its own lightness
+(OKLCH hue 250, chroma 0.035), the gradient is blue-black, the glow is ice blue (`#7aa8d8` at 9%, so the orange still
+reads 4.5:1 on a card under it), and the glass is a cold white (`#eef5ff`); card and field are that glass over the
+background, as Forge's always are. The orange accent stays the one warm spark. Text inks come from the `screens` rule.
+
+New: `SharedTheme.Ambient.glowColor` (`"glowColor"` in a look file), the glow's colour where it isn't the accent, and
+`Ambient.glow(accent:)`, the colour drawn. Every theme today leaves it unset and glows in its accent as before.
+
+Forge: bump; nothing in code. Other apps: nothing changes (the standard look is unchanged).

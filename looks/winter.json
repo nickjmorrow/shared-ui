@@ -1,5 +1,5 @@
 {
-  "_note": "Early winter: colder element grounds and colours (cranberry fire, snowy spruce, lilac frost, glacier ice), silver line work and snow text, the elements' winter signs (ember, evergreen sprig, snowflake, ice crystal), six snow sparkles on the plate icons' fine stipple rings. Earth cools too, but to a pewter with a little green left in it (his call, 2026-12-13): plain silver turns it grey and it reads as air. Vermilion stays the one warm spark. App screens turn cold at the same lightness: snow-white and slate grounds, blue-grey lines, ink-blue text (\"screens\"); each app keeps its accent and status colours.",
+  "_note": "Early winter: colder element grounds and colours (cranberry fire, snowy spruce, lilac frost, glacier ice), silver line work and snow text, the elements' winter signs (ember, evergreen sprig, snowflake, ice crystal), six snow sparkles on the plate icons' fine stipple rings. Earth cools too, but to a pewter with a little green left in it (his call, 2026-12-13): plain silver turns it grey and it reads as air. Vermilion stays the one warm spark. App screens turn cold at the same lightness: snow-white and slate grounds, blue-grey lines, ink-blue text (\"screens\"); each app keeps its accent and status colours. Forge is drawn on a glowing ground behind glass, where that rule can't be seen, so it gets its own (\"themes\", his request through Forge, 2026-12-28): slate grounds at its own lightness with more blue (OKLCH 250, chroma 0.035), an ice-blue glow (softer, 9%, so the orange still reads 4.5:1 on a card under it) and a cold white glass, card and field being that glass over the background; its orange accent stays the one warm spark.",
   "extends": "standard",
   "name": "Early winter",
   "screens": {
@@ -7,6 +7,13 @@
     "chroma": {"surface": [0.008, 0.016], "line": [0.014, 0.022], "ink": [0.025, 0.014]},
     "floor": {"surface": [0, 0.13], "ink": [0.2, 0]},
     "ceiling": {"surface": [0.99, 1], "ink": [1, 0.97]}
+  },
+  "themes": {
+    "forge": {
+      "dark": {"background": "#010a17", "bar": "#04111f", "card": "#0c1521", "field": "#121a27", "raised": "#162534", "line": "#2d3b4a"},
+      "ambient": {"top": "#030e1c", "bottom": "#010710", "glow": 0.09, "glowColor": "#7aa8d8"},
+      "glass": {"tint": "#eef5ff"}
+    }
   },
   "plate": {
     "elements": {
